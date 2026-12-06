@@ -157,6 +157,10 @@ OBJ = {
     'spiga_estate': (32, 96, (6, 0, 24, 95), "one single tall wheat plant with a ripe golden ear at the top and a slim yellow-green stalk with two thin leaves, straight, standing upright"),
     'spiga_primavera': (32, 96, (6, 0, 24, 95), "one single tall young wheat plant, green, with a young green ear at the top and a slim fresh-green stalk with two thin leaves, standing upright"),
 }
+for _s, _l in {'primavera': "spring: fresh light green leaves, a few tiny white or pink blossoms", 'estate': "summer: lush full dark-green leaves", 'autunno': "autumn: orange, ochre and russet leaves, some bare twigs showing", 'inverno': "winter: bare brown twigs with snow on top and a few dry leaves"}.items():
+    OBJ['cespuglio_' + _s] = (48, 40, (0, 0, 48, 40), "a single small generic bush (shrub), rounded and compact, low to the ground, with a few visible branches at the base. " + _l)
+for _s, _l in {'primavera': "spring: fresh bright green blades with a couple of tiny wildflowers", 'estate': "summer: lush green and yellow-green blades", 'autunno': "autumn: dry golden-brown and ochre blades", 'inverno': "winter: pale dry yellowish blades half covered with snow"}.items():
+    OBJ['erba_' + _s] = (40, 32, (0, 0, 40, 32), "a single small tuft of wild grass: a clump of tall thin curved blades growing from one point, wider at the top, seen from slightly above. " + _l)
 OPROMPT = """Oggetto da gioco per un gioco da tavolo storico di ambientazione napoleonica.
 Soggetto: {sogg}.
 * Un solo oggetto, intero, isolato e centrato, non tagliato, su sfondo completamente trasparente, senza terreno, senza ombra a terra, senza cornice, senza testo.
@@ -263,7 +267,7 @@ def save_raw(data, name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--cosa', nargs='*', choices=['terreno', 'alberi', 'case', 'oggetti'], help='default: tutto'); ap.add_argument('--stagioni', nargs='*', choices=STAG)
+    ap.add_argument('--solo', nargs='*', help='con --cosa oggetti: solo questi oggetti (nome intero o prefisso, es. cespuglio erba)'); ap.add_argument('--cosa', nargs='*', choices=['terreno', 'alberi', 'case', 'oggetti'], help='default: tutto'); ap.add_argument('--stagioni', nargs='*', choices=STAG)
     ap.add_argument('--terreno', nargs='*'); ap.add_argument('--regione', nargs='*', choices=list(REG)); ap.add_argument('--stile', nargs='*'); ap.add_argument('--rifai', action='store_true'); ap.add_argument('--riprocessa', action='store_true', help='rifa il ritaglio dalle immagini gia\' scaricate in raw_battle/ SENZA chiamare l\'API (gratis)')
     a = ap.parse_args(); cosa = a.cosa or ['terreno', 'alberi', 'case', 'oggetti']; stagioni = a.stagioni or STAG
     try: from openai import OpenAI
@@ -340,6 +344,7 @@ def main():
     if 'oggetti' in cosa:
         for name, spec in OBJ.items():
             if name == 'muro_vert': continue   # fatto sotto, dal muro diagonale
+            if a.solo and not any(name.startswith(x) for x in a.solo): continue
             outp = os.path.join(OUT, 'objects', name + '.png')
             if ex(outp): continue
             print('-> oggetto', name, flush=True)
@@ -350,6 +355,7 @@ def main():
                 variants(name, base, OUT)
                 if name == 'muro_diag_dx':   # la diagonale opposta e' lo specchio
                     sx = ImageOps.mirror(base); variants('muro_diag_sx', sx, OUT)
+        if a.solo: print('Fatto (solo: ' + ' '.join(a.solo) + ').'); return
         # muro verticale: ridisegnato dall'IA partendo dal muro diagonale (stesso stile, ma senza prospettiva che si stringe)
         outv = os.path.join(OUT, 'objects', 'muro_vert.png'); rawd = os.path.join(RAW, 'obj_muro_diag_dx.png')
         if not ex(outv) and os.path.exists(rawd):
