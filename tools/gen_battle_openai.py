@@ -1,0 +1,362 @@
+#!/usr/bin/env python3
+"""Genera con l'API di OpenAI TUTTI gli elementi grafici del campo di battaglia (non la mappa d'Europa), nello stesso stile a olio delle unita':
+  * tessere del terreno (pianura, collina, bosco, mare, costa, fiume, guado, ponte, scoglio) x 4 stagioni      -> out_battle/terrain/
+  * case e palazzi isometrici per ogni stile di citta' (18 capitali + generico + medio-oriente): versione base + versione invernale con neve    -> out_battle/bhouses/
+    (la versione invernale e' ricavata dalla STESSA casa: stesse case nella stessa posizione, con neve; si usa solo quando nevica, negli altri casi la base)
+  * alberi singoli per REGIONE (temperato, freddo/conifere, mediterraneo, arido/palme) x 3 specie x 4 stagioni; stesso albero in ogni stagione  -> out_battle/objects/albero_<regione>_<n>_<stagione>.png
+    e il bosco delle tessere per regione (bosco, bosco_freddo, bosco_mediterraneo, bosco_arido)
+  * oggetti: mura (vert, diagonali, torretta: integro, crepe, rotto, +neve), macerie, palizzata, grano          -> out_battle/objects/
+ATTENZIONE: queste grafiche sono SOLO per la battaglia; la mappa d'Europa ha uno stile del terreno piu' stilizzato (tipo mappa) e non le usa.
+Le cartelle sono DIVERSE da quelle delle unita' (out/units): out_battle/terrain, out_battle/bhouses, out_battle/objects, coi nomi gia' giusti per il repo EuropaArt
+(cartelle terrain/, bhouses/, objects/). Le immagini grezze sono in raw_battle/.
+
+Prerequisiti: Python, `pip install openai pillow numpy`, chiave in $env:OPENAI_API_KEY, art_process.py nella stessa cartella.
+Uso:
+  python gen_battle_openai.py                          # tutto (circa 500 immagini; i file gia' fatti vengono saltati, si puo' interrompere e riprendere)
+  python gen_battle_openai.py --cosa terreno           # solo tessere   (terreno | alberi | case | oggetti, anche piu' d'uno)
+  python gen_battle_openai.py --cosa alberi --regione freddo --stagioni inverno
+  python gen_battle_openai.py --cosa case --stile Roma Paris --stagioni estate inverno
+  python gen_battle_openai.py --cosa terreno --terreno bosco pianura --stagioni autunno
+  python gen_battle_openai.py --cosa terreno --terreno pavimento      # selciato delle citta' (4 stagioni) -> out_battle/terrain/<stagione>_pavimento.png
+  python gen_battle_openai.py --rifai ...              # rigenera anche i file gia' esistenti (chiama l'API)
+  python gen_battle_openai.py --riprocessa --cosa oggetti   # rifa solo il ritaglio dalle immagini gia' scaricate in raw_battle/ (GRATIS, nessuna chiamata)
+Variabili opzionali: IMG_MODEL (default gpt-image-2.5-sunburst), QUALITY (low|medium|high, default medium)."""
+import os, random, sys, base64, argparse, math, random, zlib
+import numpy as np
+from PIL import Image, ImageDraw, ImageChops, ImageOps
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from art_process import remove_bg, process
+
+MODEL = os.environ.get('IMG_MODEL', 'gpt-image-2.5-sunburst'); QUALITY = os.environ.get('QUALITY', 'medium')
+OUT = 'out_battle'; RAW = 'raw_battle'
+STAG = ['primavera', 'estate', 'autunno', 'inverno']
+
+STYLE = """Stile: dipinto a olio di epoca napoleonica, pennellate organiche, colori storici caldi e moderatamente desaturati, ombre morbide e pittoriche, contorni morbidi senza linee nere artificiali, nessun aspetto da immagine generata dall'IA, niente cartoon, niente vettoriale, niente rendering 3D, niente testo."""
+
+# ---------------------------------------------------------------- TESSERE DEL TERRENO (esagono con la punta in alto, 99x114 -> qui 198x228)
+TW, TH = 198, 228
+SEASON_LOOK = {
+    'primavera': "spring: fresh light green, small wildflowers, soft bright morning light",
+    'estate': "summer: lush full green and yellow-green, warm golden light",
+    'autunno': "autumn: ochre, russet and orange tones, dry grass, scattered fallen leaves",
+    'inverno': "winter: covered by white snow with pale blue shadows, cold light",
+}
+TERR = {  # nome -> descrizione del soggetto ({s} = look stagionale); le chiavi con '*' non sono nell'elenco predefinito (sostituite da case/palazzi)
+    'pianura': "open flat meadow ground, gentle grass texture with a few tufts. {s}",
+    'campo': "a ploughed farmland field seen from above filling the whole tile: neat straight parallel furrows of tilled earth, all running in the same diagonal direction, bare soil only, absolutely NO crops, NO wheat ears, NO standing plants (the ears of grain are added separately in the game). {s} (spring: dark moist soil with the faintest green sprouts in the furrows; summer: dry warm brown soil; autumn: golden-brown stubble and dry earth; winter: furrows with snow in the grooves and dusted ridges).",
+    'palude': "a flooded marsh / swamp seen from above filling the whole tile: MOSTLY WATER (about 65% of the tile is shallow dark murky water with reflections of the sky), with only small scattered islets of tussocky grass, reeds, sedge and a few cattails, patches of green duckweed and algae on the water, wet dark mud edges. A real waterlogged bog, clearly wet everywhere, not meadow with puddles. No deep open lake, no trees, no buildings. {s} (spring: fresh green reeds, bright water; summer: lush reeds, warm greenish-brown water; autumn: rusty brown reeds, dull grey-brown water; winter: mostly frozen water with pale ice and snow on the tussocks).",
+    'collina': "a gently rolling hill with soft ridge shading and short grass, slightly drier earth showing. {s}",
+    'bosco': "{g}. {s} {w}",   # il bosco dipende anche dalla REGIONE (vedi REG)
+    'mare': "calm open sea water, deep blue, with a few very subtle brush-stroke ripples, absolutely no land, no foam, no boats. {s} (in winter: cold grey-blue sea, NO ice).",
+    'mare_battaglia': "plain open sea water seen from above, deep blue, perfectly smooth and uniform, no waves drawn, no land, no foam. {s} (in winter: cold grey-blue sea, NO ice).",
+    'costa': "a sandy beach ground: warm pale sand with small pebbles and dry sea-grass tufts. {s} (in winter: sand with light patches of snow).",
+    'costa_terra': "a coastal dune ground: pale sand mixed with sparse grass and small stones. {s} (in winter: sand with light patches of snow).",
+    'fiume': "river water seen from above, flowing horizontally from the left edge to the right edge of the picture, blue-green with a few soft light ripple strokes. The water fills the whole middle and reaches the left and right edges; ONLY along the TOP edge and the BOTTOM edge of the picture there is a narrow natural river bank (a thin strip of pebbles, small stones and bare earth with a few tufts of grass), nothing on the left and right edges. {s} (in winter: cold grey-blue water with thin sheets of pale ice and small ice floes along the edges, patches of white frost, the dark flowing water still visible in the middle).",
+    'guado': "a shallow river ford: the river flows horizontally from the left edge to the right edge of the picture; blue river water, deeper at the left and right sides, with a pale shoal of gravel and flat stones crossing it in the middle, running from the TOP edge to the BOTTOM edge of the picture. A narrow natural river bank (pebbles, stones, bare earth, a few grass tufts) ONLY along the top edge and the bottom edge of the picture, where the shoal meets the banks. {s} (in winter: cold grey-blue water with thin sheets of pale ice and small ice floes around the shoal and along the edges, patches of white frost, the dark flowing water still visible in the middle).",
+    'ponte': "river water filling the tile with a wide wooden plank bridge crossing it straight from the top edge to the bottom edge of the picture, the bridge deck is VERY WIDE: it covers almost the whole width of the tile (about 4/5 of the width, 80%), with only a thin strip of water visible on each side, planks laid side by side across it, seen from above, low wooden side rails at the very edges. {s} (in winter: snow on the planks, and thin ice with small ice floes on the thin strips of water beside the bridge).",
+    'scoglio': "sea water filling the tile with a cluster of grey rocks and reefs emerging in the centre, small foam at their base. {s} (in winter: cold sea, snow on the rock tops, NO ice).",
+    'pavimento': "the cobblestone paving of an 18th century European town square seen from above filling the whole tile: small irregular hand-cut granite and limestone setts (about 40 to 60 setts across the picture), tightly fitted, in warm grey and beige with slightly different tones, dark narrow mortar joints, worn and weathered, a few chips and tiny weeds in the joints, no buildings, no people, no puddles, no large objects. Uniform texture all the way to the edges so that many tiles can be placed side by side. {s} (spring/summer/autumn: dry clean stone, in autumn a few fallen leaves; winter: the stone is mostly bare and wet-dark with thin snow only in the joints and a few light patches of snow, NOT fully covered).",
+    '*villaggio': "meadow ground with three small old farm houses with red roofs on it, isometric. {s}",
+    '*palazzi': "meadow ground with a stately palace and a small church with a bell tower, isometric. {s}",
+}
+TPROMPT = """Tessera di terreno per un gioco da tavolo storico di ambientazione napoleonica.
+Soggetto: {sogg}
+Composizione:
+* Vista dall'alto (leggermente inclinata), l'immagine QUADRATA e' interamente riempita dal terreno fino ai bordi, a tutto campo, senza cornice, senza bordo, senza vignettatura, senza ombra ai margini: devono poterne essere accostate tante una di fianco all'altra.
+* Luce uniforme e morbida, nessun elemento tagliato in modo brusco, nessun oggetto isolato attaccato al bordo.
+* Dettagli semplici e leggibili anche se la tessera viene rimpicciolita molto.
+""" + STYLE
+
+def hex_mask(w, h, ss=4):
+    m = Image.new('L', (w * ss, h * ss), 0)
+    ImageDraw.Draw(m).polygon([(w / 2 * ss, 0), (w * ss, h / 4 * ss), (w * ss, 3 * h / 4 * ss), (w / 2 * ss, h * ss), (0, 3 * h / 4 * ss), (0, h / 4 * ss)], fill=255)
+    return m.resize((w, h), Image.LANCZOS)
+
+def fit_tile(raw, out_png):
+    im = Image.open(raw).convert('RGBA'); w, h = im.size
+    cw = round(h * TW / TH); x0 = (w - cw) // 2                      # striscia centrale con le proporzioni dell'esagono
+    im = im.crop((x0, 0, x0 + cw, h)).resize((TW, TH), Image.LANCZOS)
+    a = ImageChops.multiply(Image.new('L', (TW, TH), 255), hex_mask(TW, TH)); im.putalpha(a)
+    os.makedirs(os.path.dirname(out_png), exist_ok=True); im.save(out_png)
+
+# ---------------------------------------------------------------- REGIONI (alberi coerenti con luogo e stagione)
+# nome -> (suffisso file bosco, bosco della tessera, 3 alberi singoli, note stagionali per le versioni dello STESSO albero)
+REG = {
+    'temperato': ('', "a dense grove of broadleaf deciduous trees (oak, beech) of central/western Europe seen from above at a slight angle, rounded crowns with shadows between them, grass at the edges",
+        ["a single mature oak tree with a thick trunk and broad rounded crown", "a single tall beech tree with a smooth trunk and a dense oval crown", "a single poplar-like slender tall tree with a narrow crown"],
+        {'primavera': "spring: fresh light green young leaves, a few white blossoms", 'estate': "summer: full deep green leaves", 'autunno': "autumn: leaves orange, red, gold and brown, a few already bare branches", 'inverno': "winter: completely bare branches with a little snow on the boughs and a snow patch at the foot"}),
+    'freddo': ('_freddo', "a dense forest of tall spruces, firs and pines with a few white birches, northern Europe / Russia / Scandinavia, seen from above at a slight angle, dark conical crowns, grass and moss at the edges",
+        ["a single tall Norway spruce, dark green, conical, drooping branches", "a single Scots pine with a reddish trunk and a flat irregular crown", "a single white birch tree with white bark and light small leaves"],
+        {'primavera': "spring: conifers fresh with light-green new tips, birch with tiny fresh leaves", 'estate': "summer: full deep green, birch full leaves", 'autunno': "autumn: conifers unchanged dark green, birch leaves bright yellow", 'inverno': "winter: conifers heavily laden with thick white snow on all the branches, birch bare and covered with frost, snow at the foot"}),
+    'mediterraneo': ('_mediterraneo', "a grove of Mediterranean trees: umbrella pines, cypresses and silvery olive trees, southern Europe, seen from above at a slight angle, dry golden-brown grass and rocky ground at the edges",
+        ["a single umbrella (stone) pine with a tall bare trunk and a flat wide dark-green canopy", "a single old gnarled olive tree with silver-green leaves", "a single tall narrow dark-green Italian cypress"],
+        {'primavera': "spring: fresh, the olive with tiny white flowers, brighter greens", 'estate': "summer: deep green, dry and sunny", 'autunno': "autumn: evergreens unchanged, slightly warmer tones, a few fallen leaves", 'inverno': "winter: mild Mediterranean winter, evergreens unchanged, NO snow at all, slightly cooler and greyer light"}),
+    'arido': ('_arido', "a palm grove oasis: date palms and a few acacias and olive trees, North Africa / Middle East, seen from above at a slight angle, dry sandy ground with sparse grass at the edges",
+        ["a single tall date palm with a slim curved trunk and a crown of long feathery fronds, with date clusters", "a single shorter fan palm with a thick trunk and a round crown of fronds", "a single flat-topped acacia tree with a thin dark twisted trunk"],
+        {'primavera': "spring: fresh green fronds and leaves", 'estate': "summer: green, dry and sunny", 'autunno': "autumn: nearly unchanged, slightly yellow-golden tips", 'inverno': "winter: mild, evergreen, absolutely NO snow, slightly paler light"}),
+}
+TREE = (128, 192, (4, 4, 124, 188))   # tela, riquadro occupato (base del tronco in basso al centro)
+TRPROMPT = """Albero singolo per un gioco da tavolo storico di ambientazione napoleonica.
+Soggetto: {sogg}.
+* Un solo albero, intero, non tagliato, isolato e centrato, visto di lato con una leggera vista dall'alto, tronco con la base in basso, su sfondo completamente trasparente, senza terreno, senza erba, senza ombra a terra, senza cornice, senza testo.
+* Deve rimanere leggibile anche se rimpicciolito: chioma dalla forma chiara, volumi semplici.
+""" + STYLE
+TREE_EDIT = "Ridisegna ESATTAMENTE lo stesso albero, identico per forma, dimensione, posizione e tronco, ma cambia la stagione: {n}. Sfondo trasparente, nessun terreno. " 
+
+# ---------------------------------------------------------------- CASE E PALAZZI (stessa geometria di tools/make_city_icons.py, tela 256x450)
+STILI = {  # stile = nome della citta' (come nei file bhouses/) -> architettura tipica
+    'Paris': "Parisian 18th century stone townhouses in cream limestone with grey slate mansard roofs and tall chimneys",
+    'London': "Georgian London brick townhouses, brown-yellow brick, white sash windows, slate roofs, chimney pots",
+    'Madrid': "Bourbon Madrid houses in ochre and terracotta-red plaster with brick trim, shallow clay tile roofs, iron balconies",
+    'Lisboa': "Pombaline Lisbon houses in white and pale yellow with blue-white tile accents, orange clay tile roofs",
+    'Wien': "Viennese baroque townhouses in yellow and cream plaster, steep tile roofs, white window frames",
+    'Venezia': "Venetian houses in pink, ochre and terracotta plaster, pointed Gothic windows, red tile roofs, wooden chimney tops",
+    'Berlin': "Prussian houses in pale yellow and grey plaster, steep red tile roofs, sober neoclassical windows",
+    'Warszawa': "Polish baroque townhouses in pastel plaster, high tiled roofs with decorative gables",
+    'Sankt-Peterburg': "Saint Petersburg neoclassical houses in pastel yellow, green and white plaster, with white columns, green iron roofs",
+    'Roma': "Roman houses in ochre, terracotta and faded orange plaster, shallow terracotta tile roofs, shutters",
+    'Napoli': "Neapolitan houses in pastel pink, ochre and white plaster, flat terraces, clay tile roofs",
+    'Firenze': "Florentine houses in warm stone and plaster, deep overhanging terracotta tile eaves, shuttered windows",
+    'Torino': "Piedmontese Savoy houses in ochre and orange plaster with arcades, slate-grey roofs",
+    'Kobenhavn': "Copenhagen houses in yellow and red-brown brick plaster, steep red tile roofs, some copper-green roofs",
+    'Stockholm': "Stockholm Old Town houses in ochre, red and cream plaster with dark steep roofs",
+    'Konstantiniyye': "Ottoman wooden houses with projecting upper floors, red clay tile roofs, some domes and a small minaret",
+    'Amsterdam': "Amsterdam tall narrow gabled canal houses in dark brown and red brick with white window frames and stepped gables",
+    'El-Djazair': "Algiers Ottoman-Mediterranean white-washed cube houses with flat terrace roofs, small blue windows, an arched doorway",
+    'gen': "central European village houses: timber-framed and plaster walls, steep tiled roofs, small chimneys",
+    'bal': "Balkan and Greek 18th century town houses (NOT Ottoman, NO minarets, NO domes, NO wooden jettied upper floors): whitewashed and pale ochre stone-and-plaster walls, low-pitched terracotta clay tile roofs with wide eaves, small shuttered windows with wooden shutters in blue-grey or green, stone ground floors, a few two-storey houses with a simple wooden balcony, an arched doorway, rustic whitewashed chimneys; a Byzantine-style small church with a red tile roof and a short bell tower may stand among them",
+    'me': "Middle Eastern and North African mud-brick and whitewashed flat-roofed houses in sand and ochre colours, small arched windows, a dome here and there",
+}
+KINDS = {  # tipo -> (descrizione, varianti)
+    'casa': ("TWO small separate houses of different sizes, one slightly in front of the other, with little space between them", 2),
+    'case': ("a dense group of FIVE or SIX houses of different sizes and heights, closely packed like a small city block, one or two with an extra floor", 2),
+    'palazzo': ("ONE large imposing stately building (a town palace of three floors, with a small cupola or pediment) and one small house in front of it", 1),
+}
+HPROMPT = """Edifici isometrici per un gioco da tavolo storico di ambientazione napoleonica (1785-1815), da appoggiare su una tessera esagonale di terreno.
+Soggetto: {sogg}. Architettura: {arch}.
+Composizione:
+* Prospettiva isometrica a 30 gradi, vista dall'alto, luce dall'alto a sinistra.
+* Gli edifici stanno interamente dentro un'area approssimativamente esagonale, larga quanto alta, senza uscirne.
+* SOLO gli edifici: nessun terreno, nessun prato, nessun albero, nessuna strada, nessun basamento, nessuna ombra lunga, nessun cielo.
+* Sfondo completamente trasparente, nessun testo.
+* Proporzioni naturali ma semplificate per essere leggibili anche molto piccoli.
+""" + STYLE
+SEASON_EDIT = {
+    'inverno': "Ridisegna ESATTAMENTE questi stessi edifici, identici per forma, numero, dimensione e posizione, ma in pieno inverno: spesso strato di neve bianca su tutti i tetti, sui camini e sui bordi dei cornicioni, piccoli cumuli di neve alla base dei muri, qualche finestra con luce calda. Muri e colori sotto la neve invariati.",
+}
+
+# ---------------------------------------------------------------- OGGETTI (stesse misure degli sprite del gioco: il codice li disegna a dimensione fissa)
+# nome -> (larghezza, altezza, riquadro occupato x0,y0,x1,y1, descrizione)
+OBJ = {
+    'muro_vert': (16, 86, (0, 3, 15, 86), "a straight 18th-century bastion fortress wall segment running VERTICALLY (from bottom to top of the image), long and narrow, seen from slightly above and from the side. Vauban-style, NOT medieval: reddish-brown fired brick with a thin pale stone cordon band near the top, NO crenellations, NO battlements, flat rounded coping on top, slightly sloped battered face, mortar lines, weathered"),
+    'muro_diag_dx': (57, 58, (0, 3, 56, 58), "a straight 18th-century bastion fortress wall segment running diagonally, rising from the bottom-left to the top-right, seen from slightly above in isometric view. Vauban-style, NOT medieval: reddish-brown fired brick with a thin pale stone cordon band near the top, NO crenellations, NO battlements, flat rounded coping, slightly sloped battered face, weathered"),
+    'muro_torretta': (14, 36, (0, 1, 14, 35), "a small 18th-century brick sentry turret (guerite) at the corner of a bastion wall, seen from slightly above. Vauban-style, NOT medieval: reddish-brown fired brick, small round pepper-pot turret with a conical slate roof and a tiny slit window, pale stone cordon at its base, NO crenellations, NO battlements, narrow"),
+    'muro_macerie': (56, 24, (0, 4, 56, 21), "a low heap of broken stone and brick rubble, wide and flat, generic rubble from any collapsed building or wall, mixed grey-beige stone blocks, a few reddish brick fragments and dust"),
+    'palizzata_palo': (10, 32, (0, 2, 10, 32), "one sharpened wooden palisade stake with a short horizontal binding crossbar, brown weathered wood, standing upright, seen slightly from above, narrow"),
+    'palizzata_macerie': (56, 24, (0, 4, 56, 21), "a low heap of broken splintered wooden stakes and planks from a collapsed palisade, wide and flat, brown wood"),
+    'spiga_estate': (32, 96, (6, 0, 24, 95), "one single tall wheat plant with a ripe golden ear at the top and a slim yellow-green stalk with two thin leaves, straight, standing upright"),
+    'spiga_primavera': (32, 96, (6, 0, 24, 95), "one single tall young wheat plant, green, with a young green ear at the top and a slim fresh-green stalk with two thin leaves, standing upright"),
+}
+OPROMPT = """Oggetto da gioco per un gioco da tavolo storico di ambientazione napoleonica.
+Soggetto: {sogg}.
+* Un solo oggetto, intero, isolato e centrato, non tagliato, su sfondo completamente trasparente, senza terreno, senza ombra a terra, senza cornice, senza testo.
+* Deve rimanere leggibile anche se rimpicciolito a pochi pixel: forme semplici, volumi chiari.
+""" + STYLE
+
+VERT_EDIT = ("Ridisegna lo STESSO muro di mattoni di una fortezza settecentesca (stessi mattoni rossi, stessa fascia di pietra chiara, stessa pittura, stessa luce), "
+             "ma ruotato in modo che corra in linea retta VERTICALMENTE nell'immagine, dal basso verso l'alto. Proiezione isometrica/ortografica, SENZA prospettiva: "
+             "i due lati del muro devono restare PARALLELI e la larghezza COSTANTE dal basso all'alto (non deve restringersi verso l'alto). "
+             "Visto da leggermente sopra: si vede il coronamento come una lunga striscia verticale e, in basso, la testata di mattoni del muro. "
+             "Un solo muro alto e stretto, circa 5 volte piu' alto che largo. Sfondo trasparente, nessun terreno, nessuna ombra a terra, nessun testo. ")
+
+def fit_obj(raw, spec, out_png, bb=None):
+    w, h, (x0, y0, x1, y1) = spec[:3]; ss = 4   # bb: ritaglio della versione base (le varianti stagionali restano allineate)
+    im = remove_bg(Image.open(raw)).convert('RGBA'); im = im.crop(bb or im.getbbox())   # remove_bg toglie gia' il rumore quasi invisibile
+    bw, bh = (x1 - x0) * ss, (y1 - y0) * ss; s = min(bw / im.width, bh / im.height)
+    im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
+    c = Image.new('RGBA', (w * ss, h * ss), (0, 0, 0, 0))
+    c.alpha_composite(im, (round(x0 * ss + (bw - im.width) / 2), round(y1 * ss - im.height)))
+    c = c.resize((w, h), Image.LANCZOS); os.makedirs(os.path.dirname(out_png), exist_ok=True); c.save(out_png); return c
+
+def _rng(name): return random.Random(zlib.crc32(name.encode()))
+
+def snow(im):
+    """neve sulle superfici in alto: in ogni colonna il tratto piu' alto diventa bianco-azzurrino."""
+    a = np.array(im).astype(float); h = a.shape[0]
+    for x in range(a.shape[1]):
+        ys = np.nonzero(a[:, x, 3] > 40)[0]
+        if len(ys) == 0: continue
+        t = ys[0]; band = max(2, round(.2 * len(ys)))
+        for k in range(band):
+            y = t + k
+            if y < h and a[y, x, 3] > 0:
+                f = .9 * (1 - k / (band + 1)); a[y, x, :3] = a[y, x, :3] * (1 - f) + np.array([244, 248, 252]) * f
+    return Image.fromarray(a.astype(np.uint8))
+
+def cut_top(im, frac, seed, jag=1):
+    """abbassa la cima di una frazione dell'altezza, con bordo irregolare (parte crollata)."""
+    a = np.array(im); h = a.shape[0]; r = _rng(seed); ys0 = np.nonzero(a[..., 3].max(axis=1) > 40)[0]
+    top, bot = ys0[0], ys0[-1]; cut = round(frac * (bot - top + 1)); off = 0
+    for x in range(a.shape[1]):
+        off = max(-jag, min(jag, off + r.choice((-1, 0, 1)))); lim = top + cut + off
+        a[:max(0, lim), x, 3] = 0
+    return Image.fromarray(a)
+
+def cracks(im, seed, n=3):
+    r = _rng(seed); a = im.copy(); d = ImageDraw.Draw(a); al = np.array(im)[..., 3] > 40; w, h = im.size; ys, xs = np.nonzero(al)
+    cr = Image.new('RGBA', im.size, (0, 0, 0, 0)); cd = ImageDraw.Draw(cr)
+    for _ in range(n):
+        i = r.randrange(len(ys)); x, y = xs[i], ys[i]; pts = [(x, y)]
+        for _ in range(4): x += r.choice((-2, -1, 0, 1, 2)); y += r.choice((1, 2, 3)); pts.append((x, y))
+        cd.line(pts, fill=(45, 36, 30, 220), width=1)
+    cr.putalpha(ImageChops.multiply(cr.split()[3], im.split()[3])); a.alpha_composite(cr); return a
+
+
+def draw_vert():
+    """Muro verticale (lungo l'asse verticale dello schermo): in proiezione isometrica le facce lunghe sono di taglio, quindi si vede solo
+    il coronamento (striscia a lati paralleli) e la testata di mattoni in basso. Disegnato a mano per evitare l'effetto 'si stringe' dell'IA."""
+    W, H = 16, 86; im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im); r = random.Random(7)
+    x0, x1 = 2, 13; cap0 = 62
+    for y in range(3, cap0):   # coronamento: pietra chiara con bordi piu' scuri
+        for x in range(x0, x1 + 1):
+            e = x in (x0, x1); v = r.randint(-6, 6)
+            c = (112, 96, 72) if e else (146 + v, 126 + v, 96 + v)
+            d.point((x, y), fill=c + (255,))
+    for y in range(cap0, H):   # testata di mattoni
+        row = (y - cap0) // 4
+        for x in range(x0, x1 + 1):
+            mortar = (y - cap0) % 4 == 3 or (x - x0 + (3 if row % 2 else 0)) % 6 == 5
+            v = r.randint(-9, 9)
+            c = (176, 156, 126) if mortar else (156 + v, 92 + v // 2, 62 + v // 2)
+            if x in (x0, x1): c = tuple(int(q * .8) for q in c)
+            d.point((x, y), fill=c + (255,))
+    for x in range(x0, x1 + 1): d.point((x, cap0), fill=(190, 172, 140, 255)); d.point((x, cap0 + 1), fill=(120, 100, 78, 255))   # cordone
+    return im
+
+FR = {'muro_vert': (.07, .17), 'muro_diag_dx': (.1, .22), 'muro_diag_sx': (.1, .22), 'muro_torretta': (.2, .45), 'palizzata_palo': (0, .5)}
+
+def variants(name, base, out):
+    """da una base integra ricava: _crepe, _rotto e le versioni _neve (come i file del gioco)."""
+    fc, fr = FR[name]; V = {'': base}
+    if fc: V['_crepe'] = cracks(cut_top(base, fc, name + 'c'), name + 'k')
+    V['_rotto'] = cut_top(base, fr, name + 'r', 2)
+    for k, im in list(V.items()):
+        p = os.path.join(out, 'objects', name + k + '_neve.png'); snow(im).save(p)
+    for k, im in V.items():
+        p = os.path.join(out, 'objects', name + k + '.png'); im.save(p)
+
+# ---------------------------------------------------------------- chiamate API
+def call(client, prompt, ref=None, size='1024x1024'):
+    r = None
+    for bg in ('transparent', 'opaque'):
+        p = prompt + ("" if bg == 'transparent' else "\nSfondo: tinta unita grigio medio uniforme (#808080), senza ombre sullo sfondo.")
+        try:
+            if ref:
+                with open(ref, 'rb') as fh: r = client.images.edit(model=MODEL, image=fh, prompt=p, size=size, quality=QUALITY, background=bg)
+            else: r = client.images.generate(model=MODEL, prompt=p, size=size, quality=QUALITY, background=bg)
+            return base64.b64decode(r.data[0].b64_json)
+        except Exception as ex: print('   ', bg, 'non riuscito:', str(ex)[:160])
+    return None
+
+def save_raw(data, name):
+    os.makedirs(RAW, exist_ok=True); p = os.path.join(RAW, name + '.png'); open(p, 'wb').write(data); return p
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--cosa', nargs='*', choices=['terreno', 'alberi', 'case', 'oggetti'], help='default: tutto'); ap.add_argument('--stagioni', nargs='*', choices=STAG)
+    ap.add_argument('--terreno', nargs='*'); ap.add_argument('--regione', nargs='*', choices=list(REG)); ap.add_argument('--stile', nargs='*'); ap.add_argument('--rifai', action='store_true'); ap.add_argument('--riprocessa', action='store_true', help='rifa il ritaglio dalle immagini gia\' scaricate in raw_battle/ SENZA chiamare l\'API (gratis)')
+    a = ap.parse_args(); cosa = a.cosa or ['terreno', 'alberi', 'case', 'oggetti']; stagioni = a.stagioni or STAG
+    try: from openai import OpenAI
+    except ImportError: from openai_lite import OpenAI   # Termux: nessuna libreria openai necessaria
+    client = OpenAI(); ex = lambda p: os.path.exists(p) and not a.rifai and not a.riprocessa
+    def obtain(rawname, prompt, ref=None):   # con --riprocessa usa il file grezzo se c'e', altrimenti chiama l'API
+        p = os.path.join(RAW, rawname + '.png')
+        if a.riprocessa and os.path.exists(p): return open(p, 'rb').read()
+        return call(client, prompt, ref)
+
+    if 'terreno' in cosa:
+        jobs = []   # (nome file, chiave, regione)
+        for t in (a.terreno or [k for k in TERR if not k.startswith('*') and k != 'bosco']):   # il bosco di default non serve: nel gioco sotto gli alberi c'e' la tessera di pianura (si puo' chiedere con --terreno bosco)
+            if t == 'bosco': jobs += [('bosco' + REG[r][0], 'bosco', r) for r in (a.regione or REG)]   # temperato: 'bosco' (nome storico); le altre: bosco_freddo ecc.
+            else: jobs.append((t, t if t in TERR else '*' + t, None))
+        for t, key, rg in jobs:
+            for s in stagioni:
+                out = os.path.join(OUT, 'terrain', f'{s}_{t}.png')
+                if ex(out): continue
+                print('-> terreno', s, t, flush=True)
+                if rg: txt = TERR[key].format(g=REG[rg][1], s=SEASON_LOOK[s] if rg != 'arido' and rg != 'mediterraneo' else REG[rg][3][s], w='' if rg != 'temperato' else "In winter the trees are bare or snow-laden, in autumn crowns are orange, red and gold.")
+                else: txt = TERR[key].format(s=SEASON_LOOK[s])
+                d = obtain(f'terr_{s}_{t}', TPROMPT.format(sogg=txt))
+                if d:
+                    try: fit_tile(save_raw(d, f'terr_{s}_{t}'), out)
+                    except Exception as e: print('    errore:', e)
+
+    if 'case' in cosa:
+        for st in (a.stile or list(STILI)):
+            for kind, (desc, nv) in KINDS.items():
+                for v in range(nv):
+                    base = f'{kind}_{st}_{v}'; rawb = os.path.join(RAW, 'house_' + base + '.png')
+                    if 'estate' in stagioni or not os.path.exists(rawb) or a.rifai:
+                        if not (os.path.exists(rawb) and ex(os.path.join(OUT, 'bhouses', base + '.png'))):
+                            print('-> casa', base, flush=True)
+                            extra = f" Variante {v + 1}: disposizione e altezze diverse dalle altre varianti." if nv > 1 else ""
+                            d = obtain('house_' + base, HPROMPT.format(sogg=desc, arch=STILI[st]) + extra)
+                            if not d: continue
+                            rawb = save_raw(d, 'house_' + base)
+                    if not os.path.exists(rawb): continue
+                    bb = remove_bg(Image.open(rawb)).getbbox()
+                    if 'estate' in stagioni and not ex(os.path.join(OUT, 'bhouses', base + '.png')): process(rawb, 'bhouse', base, OUT, bb)
+                    for s in [x for x in stagioni if x == 'inverno']:   # case: solo la base (usata in tutte le stagioni) e l'inverno (usata solo con la neve)
+                        name = f'{base}_{s}'
+                        if ex(os.path.join(OUT, 'bhouses', name + '.png')): continue
+                        print('-> casa', name, flush=True)
+                        d = obtain('house_' + name, SEASON_EDIT[s] + "\n" + STYLE + "\nSfondo trasparente, nessun terreno.", ref=rawb)
+                        if not d: continue
+                        rawi = save_raw(d, 'house_' + name)
+                        # ritaglio comune = unione dei due ingombri: stessa posizione e scala nelle due versioni, e niente viene tagliato
+                        # (la versione con la neve puo' uscire un po' spostata o piu' larga della base)
+                        bi = remove_bg(Image.open(rawi)).getbbox()
+                        bbu = (min(bb[0], bi[0]), min(bb[1], bi[1]), max(bb[2], bi[2]), max(bb[3], bi[3]))
+                        process(rawb, 'bhouse', base, OUT, bbu); process(rawi, 'bhouse', name, OUT, bbu)
+
+    if 'alberi' in cosa:
+        for rg in (a.regione or REG):
+            for n, desc in enumerate(REG[rg][2]):
+                base = f'albero_{rg}_{n}'; rawb = os.path.join(RAW, 'tree_' + base + '.png'); outb = os.path.join(OUT, 'objects', base + '_estate.png')
+                if not os.path.exists(rawb) or a.rifai:
+                    print('-> albero', base, flush=True)
+                    d = obtain('tree_' + base, TRPROMPT.format(sogg=desc + ". " + REG[rg][3]['estate']))
+                    if not d: continue
+                    rawb = save_raw(d, 'tree_' + base)
+                bb = remove_bg(Image.open(rawb)).getbbox()
+                if not ex(outb): fit_obj(rawb, TREE, outb, bb)
+                for s_ in [x for x in stagioni if x != 'estate']:
+                    name = f'{base}_{s_}'; outp = os.path.join(OUT, 'objects', name + '.png')
+                    if ex(outp): continue
+                    print('-> albero', name, flush=True)
+                    d = obtain('tree_' + name, TREE_EDIT.format(n=REG[rg][3][s_]) + STYLE, ref=rawb)
+                    if d: fit_obj(save_raw(d, 'tree_' + name), TREE, outp, bb)
+
+    if 'oggetti' in cosa:
+        for name, spec in OBJ.items():
+            if name == 'muro_vert': continue   # fatto sotto, dal muro diagonale
+            outp = os.path.join(OUT, 'objects', name + '.png')
+            if ex(outp): continue
+            print('-> oggetto', name, flush=True)
+            d = obtain('obj_' + name, OPROMPT.format(sogg=spec[3]))
+            if not d: continue
+            base = fit_obj(save_raw(d, 'obj_' + name), spec, outp)
+            if name in FR:
+                variants(name, base, OUT)
+                if name == 'muro_diag_dx':   # la diagonale opposta e' lo specchio
+                    sx = ImageOps.mirror(base); variants('muro_diag_sx', sx, OUT)
+        # muro verticale: ridisegnato dall'IA partendo dal muro diagonale (stesso stile, ma senza prospettiva che si stringe)
+        outv = os.path.join(OUT, 'objects', 'muro_vert.png'); rawd = os.path.join(RAW, 'obj_muro_diag_dx.png')
+        if not ex(outv) and os.path.exists(rawd):
+            print('-> oggetto muro_vert (dal muro diagonale)', flush=True)
+            d = obtain('obj_muro_vert', VERT_EDIT + STYLE, ref=rawd)
+            if d:
+                base = fit_obj(save_raw(d, 'obj_muro_vert'), OBJ['muro_vert'], outv); variants('muro_vert', base, OUT)
+    print(f'Fatto: carica il contenuto di {OUT}/ (terrain, bhouses, objects) nelle cartelle omonime del repo EuropaArt.')
+
+if __name__ == '__main__': main()
