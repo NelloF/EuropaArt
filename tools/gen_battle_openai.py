@@ -135,9 +135,13 @@ KINDS = {  # tipo -> (descrizione, varianti)
     'case': ("a dense group of FIVE or SIX houses of different sizes and heights, closely packed like a small city block, one or two with an extra floor", 2),
     'palazzo': ("ONE large imposing stately building (a town palace of three floors, with a small cupola or pediment) and one small house in front of it", 1),
     'chiesa_piccola': ("ONE small parish church or village church: a simple single-nave church with a modest facade and ONE small bell tower or bellcote, no surrounding houses", 2),
-    'chiesa_grande': ("ONE large imposing cathedral or city church: a grand facade, a tall prominent bell tower or dome, richer architectural detail than the parish church, no surrounding houses", 2),
+    'chiesa_grande': ("ONE large imposing cathedral or city church: a grand facade, a tall prominent bell tower or dome, richer architectural detail than the parish church, no surrounding houses", 1),
 }
 # nelle citta' ottomane e nordafricane il luogo di culto e' una moschea, non una chiesa (stesso ruolo nel gioco: edificio-simbolo unico della citta')
+CHIESA_VARIANT = {   # chiesa_piccola: le due varianti si distinguono per la posizione del campanile
+    ('chiesa_piccola', 0): " The bell tower (or bellcote) stands on the RIGHT side of the facade, as seen in the picture.",
+    ('chiesa_piccola', 1): " The bell tower (or bellcote) stands on the LEFT side of the facade, or centred above/behind it, clearly different in position from a tower on the right.",
+}
 CHIESA_OVERRIDE = {
     ('Konstantiniyye', 'chiesa_piccola'): "ONE small Ottoman neighbourhood mosque: modest stone/plaster building with a single slender minaret and a small dome, no surrounding houses",
     ('Konstantiniyye', 'chiesa_grande'): "ONE large imperial Ottoman mosque: grand facade, one or two tall slender minarets and a large central dome with smaller domes around it, richer architectural detail, no surrounding houses",
@@ -316,7 +320,7 @@ def main():
                         if not (os.path.exists(rawb) and ex(os.path.join(OUT, 'bhouses', base + '.png'))):
                             print('-> casa', base, flush=True)
                             desc0 = CHIESA_OVERRIDE.get((st, kind), desc)
-                            extra = f" Variante {v + 1}: disposizione e altezze diverse dalle altre varianti." if nv > 1 else ""
+                            extra = (f" Variante {v + 1}: disposizione e altezze diverse dalle altre varianti." if nv > 1 else "") + CHIESA_VARIANT.get((kind, v), "")
                             d = obtain('house_' + base, HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra)
                             if not d: continue
                             rawb = save_raw(d, 'house_' + base)
