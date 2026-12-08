@@ -274,7 +274,8 @@ FR = {'muro_vert': (.07, .17), 'muro_diag_dx': (.1, .22), 'muro_diag_sx': (.1, .
 
 # elementi decorativi nuovi (muretto, tronchi, staccionata, barricata): niente crepe/rotto per ora (non ostacolano le truppe), solo lo specchio diagonale e la neve.
 DECOR_DIAG_DX = ['muretto_diag_dx', 'tronchi_diag_dx', 'staccionata_diag_dx', 'barricata_diag_dx']
-DECOR_NEVE = ['muretto_vert', 'tronchi_vert', 'staccionata_vert', 'barricata_vert', 'statua_cavallo', 'statua_piedi', 'statua_fontana']   # + i diag_dx/diag_sx, aggiunti sotto
+DECOR_NEVE = ['muretto_vert', 'tronchi_vert', 'staccionata_vert', 'barricata_vert', 'statua_cavallo', 'statua_piedi', 'statua_fontana',
+              'muretto_diag_dx', 'tronchi_diag_dx', 'staccionata_diag_dx', 'barricata_diag_dx']   # i diag_sx neve sono poi solo lo specchio del diag_dx neve (vedi sotto)
 
 def variants(name, base, out):
     """da una base integra ricava: _crepe, _rotto e le versioni _neve (come i file del gioco)."""
