@@ -205,6 +205,11 @@ VERT_EDIT = ("Ridisegna lo STESSO muro di mattoni di una fortezza settecentesca 
              "Visto da leggermente sopra: si vede il coronamento come una lunga striscia verticale e, in basso, la testata di mattoni del muro. "
              "Un solo muro alto e stretto, circa 5 volte piu' alto che largo. Sfondo trasparente, nessun terreno, nessuna ombra a terra, nessun testo. ")
 
+SNOW_EDIT = ("Ridisegna lo STESSO oggetto della foto di riferimento, identico in ogni dettaglio: stessa identica forma, stessi materiali, stessa posa, "
+             "stessa identica inquadratura/prospettiva/angolazione e proporzioni, nessun elemento aggiunto o tolto, "
+             "ma ora coperto da un sottile strato di neve fresca sulle superfici rivolte verso l'alto (neve leggera, non seppellisce l'oggetto), con una luce fredda invernale. "
+             "Sfondo trasparente, nessun terreno, nessuna ombra a terra, nessun testo. ")
+
 def fit_obj(raw, spec, out_png, bb=None):
     w, h, (x0, y0, x1, y1) = spec[:3]; ss = 4   # bb: ritaglio della versione base (le varianti stagionali restano allineate)
     im = remove_bg(Image.open(raw)).convert('RGBA'); im = im.crop(bb or im.getbbox())   # remove_bg toglie gia' il rumore quasi invisibile
@@ -387,18 +392,25 @@ def main():
             print('-> oggetto', name, flush=True)
             d = obtain('obj_' + name, OPROMPT.format(sogg=spec[3]))
             if not d: continue
-            base = fit_obj(save_raw(d, 'obj_' + name), spec, outp)
+            rawp = save_raw(d, 'obj_' + name)
+            base = fit_obj(rawp, spec, outp)
             if name in FR:
                 variants(name, base, OUT)
                 if name == 'muro_diag_dx':   # la diagonale opposta e' lo specchio
                     sx = ImageOps.mirror(base); variants('muro_diag_sx', sx, OUT)
-            if name in DECOR_NEVE and not ex(os.path.join(OUT, 'objects', name + '_neve.png')):
-                snow(base).save(os.path.join(OUT, 'objects', name + '_neve.png'))
-            if name in DECOR_DIAG_DX:   # la diagonale opposta e' lo specchio (come per il muro), stesso trattamento neve
+            if name in DECOR_NEVE:   # versione invernale: generata dall'IA (non piu' un filtro locale), partendo dalla stessa immagine come riferimento
+                outn = os.path.join(OUT, 'objects', name + '_neve.png')
+                if not ex(outn):
+                    dn = obtain('obj_' + name + '_neve', SNOW_EDIT + STYLE, ref=rawp)
+                    if dn: fit_obj(save_raw(dn, 'obj_' + name + '_neve'), spec, outn)
+            if name in DECOR_DIAG_DX:   # la diagonale opposta e' lo specchio (come per il muro), stesso trattamento per la versione con neve
                 sxn = name.replace('_diag_dx', '_diag_sx'); outsx = os.path.join(OUT, 'objects', sxn + '.png')
                 if not ex(outsx):
                     sx = ImageOps.mirror(base); sx.save(outsx)
-                    if not ex(os.path.join(OUT, 'objects', sxn + '_neve.png')): snow(sx).save(os.path.join(OUT, 'objects', sxn + '_neve.png'))
+                outsxn = os.path.join(OUT, 'objects', sxn + '_neve.png')
+                if not ex(outsxn):
+                    basen_path = os.path.join(OUT, 'objects', name + '_neve.png')
+                    if os.path.exists(basen_path): ImageOps.mirror(Image.open(basen_path)).save(outsxn)
         if a.solo: print('Fatto (solo: ' + ' '.join(a.solo) + ').'); return
         # muro verticale: ridisegnato dall'IA partendo dal muro diagonale (stesso stile, ma senza prospettiva che si stringe)
         outv = os.path.join(OUT, 'objects', 'muro_vert.png'); rawd = os.path.join(RAW, 'obj_muro_diag_dx.png')
