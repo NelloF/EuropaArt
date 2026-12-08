@@ -205,10 +205,6 @@ VERT_EDIT = ("Ridisegna lo STESSO muro di mattoni di una fortezza settecentesca 
              "Visto da leggermente sopra: si vede il coronamento come una lunga striscia verticale e, in basso, la testata di mattoni del muro. "
              "Un solo muro alto e stretto, circa 5 volte piu' alto che largo. Sfondo trasparente, nessun terreno, nessuna ombra a terra, nessun testo. ")
 
-SNOW_EDIT = ("Ridisegna lo STESSO oggetto della foto di riferimento, identico in ogni dettaglio: stessa identica forma, stessi materiali, stessa posa, "
-             "stessa identica inquadratura/prospettiva/angolazione e proporzioni, nessun elemento aggiunto o tolto, "
-             "ma ora coperto da un sottile strato di neve fresca sulle superfici rivolte verso l'alto (neve leggera, non seppellisce l'oggetto), con una luce fredda invernale. "
-             "Sfondo trasparente, nessun terreno, nessuna ombra a terra, nessun testo. ")
 
 def fit_obj(raw, spec, out_png, bb=None):
     w, h, (x0, y0, x1, y1) = spec[:3]; ss = 4   # bb: ritaglio della versione base (le varianti stagionali restano allineate)
@@ -398,10 +394,11 @@ def main():
                 variants(name, base, OUT)
                 if name == 'muro_diag_dx':   # la diagonale opposta e' lo specchio
                     sx = ImageOps.mirror(base); variants('muro_diag_sx', sx, OUT)
-            if name in DECOR_NEVE:   # versione invernale: generata dall'IA (non piu' un filtro locale), partendo dalla stessa immagine come riferimento
+            if name in DECOR_NEVE:   # versione invernale: generazione NUOVA e indipendente (non un fotoritocco/edit dell'immagine estiva), con la neve descritta fin dal soggetto
                 outn = os.path.join(OUT, 'objects', name + '_neve.png')
                 if not ex(outn):
-                    dn = obtain('obj_' + name + '_neve', SNOW_EDIT + STYLE, ref=rawp)
+                    soggn = spec[3] + " The whole object is blanketed in a layer of fresh white snow sitting on every upward-facing surface, small icicles where plausible, cold pale winter light."
+                    dn = obtain('obj_' + name + '_neve', OPROMPT.format(sogg=soggn))
                     if dn: fit_obj(save_raw(dn, 'obj_' + name + '_neve'), spec, outn)
             if name in DECOR_DIAG_DX:   # la diagonale opposta e' lo specchio (come per il muro), stesso trattamento per la versione con neve
                 sxn = name.replace('_diag_dx', '_diag_sx'); outsx = os.path.join(OUT, 'objects', sxn + '.png')
