@@ -16,6 +16,7 @@ Uso:
   python gen_battle_openai.py --cosa terreno           # solo tessere   (terreno | alberi | case | oggetti, anche piu' d'uno)
   python gen_battle_openai.py --cosa alberi --regione freddo --stagioni inverno
   python gen_battle_openai.py --cosa case --stile Roma Paris --stagioni estate inverno
+  python gen_battle_openai.py --cosa case --stile gen Roma --stagioni estate inverno   # include anche chiesa_piccola/chiesa_grande (stesse varianti delle case)
   python gen_battle_openai.py --cosa terreno --terreno bosco pianura --stagioni autunno
   python gen_battle_openai.py --cosa terreno --terreno pavimento      # selciato delle citta' (4 stagioni) -> out_battle/terrain/<stagione>_pavimento.png
   python gen_battle_openai.py --rifai ...              # rigenera anche i file gia' esistenti (chiama l'API)
@@ -131,6 +132,15 @@ KINDS = {  # tipo -> (descrizione, varianti)
     'casa': ("TWO small separate houses of different sizes, one slightly in front of the other, with little space between them", 2),
     'case': ("a dense group of FIVE or SIX houses of different sizes and heights, closely packed like a small city block, one or two with an extra floor", 2),
     'palazzo': ("ONE large imposing stately building (a town palace of three floors, with a small cupola or pediment) and one small house in front of it", 1),
+    'chiesa_piccola': ("ONE small parish church or village church: a simple single-nave church with a modest facade and ONE small bell tower or bellcote, no surrounding houses", 2),
+    'chiesa_grande': ("ONE large imposing cathedral or city church: a grand facade, a tall prominent bell tower or dome, richer architectural detail than the parish church, no surrounding houses", 2),
+}
+# nelle citta' ottomane e nordafricane il luogo di culto e' una moschea, non una chiesa (stesso ruolo nel gioco: edificio-simbolo unico della citta')
+CHIESA_OVERRIDE = {
+    ('Konstantiniyye', 'chiesa_piccola'): "ONE small Ottoman neighbourhood mosque: modest stone/plaster building with a single slender minaret and a small dome, no surrounding houses",
+    ('Konstantiniyye', 'chiesa_grande'): "ONE large imperial Ottoman mosque: grand facade, one or two tall slender minarets and a large central dome with smaller domes around it, richer architectural detail, no surrounding houses",
+    ('me', 'chiesa_piccola'): "ONE small North African / Middle Eastern neighbourhood mosque: simple whitewashed building with a modest square minaret and a small dome, no surrounding houses",
+    ('me', 'chiesa_grande'): "ONE large North African / Middle Eastern Friday mosque: grand whitewashed facade, a tall square minaret and a larger dome, richer architectural detail, no surrounding houses",
 }
 HPROMPT = """Edifici isometrici per un gioco da tavolo storico di ambientazione napoleonica (1785-1815), da appoggiare su una tessera esagonale di terreno.
 Soggetto: {sogg}. Architettura: {arch}.
@@ -303,8 +313,9 @@ def main():
                     if 'estate' in stagioni or not os.path.exists(rawb) or a.rifai:
                         if not (os.path.exists(rawb) and ex(os.path.join(OUT, 'bhouses', base + '.png'))):
                             print('-> casa', base, flush=True)
+                            desc0 = CHIESA_OVERRIDE.get((st, kind), desc)
                             extra = f" Variante {v + 1}: disposizione e altezze diverse dalle altre varianti." if nv > 1 else ""
-                            d = obtain('house_' + base, HPROMPT.format(sogg=desc, arch=STILI[st]) + extra)
+                            d = obtain('house_' + base, HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra)
                             if not d: continue
                             rawb = save_raw(d, 'house_' + base)
                     if not os.path.exists(rawb): continue
