@@ -19,6 +19,8 @@ Uso:
   python gen_battle_openai.py --cosa case --stile gen Roma --stagioni estate inverno   # include anche chiesa_piccola/chiesa_grande (stesse varianti delle case)
   python gen_battle_openai.py --cosa case --tipi chiesa_piccola chiesa_grande --stagioni estate inverno   # SOLO le chiese, tutti gli stili
   python gen_battle_openai.py --cosa case --tipi chiesa_piccola chiesa_grande --stile gen --stagioni estate inverno   # solo le chiese di un singolo stile
+  python gen_battle_openai.py --cosa oggetti --solo muretto tronchi staccionata barricata   # solo i nuovi elementi decorativi (muretto, pila di tronchi, staccionata, barricata)
+  python gen_battle_openai.py --cosa oggetti --solo statua                                   # solo le statue/fontane di piazza
   python gen_battle_openai.py --cosa terreno --terreno bosco pianura --stagioni autunno
   python gen_battle_openai.py --cosa terreno --terreno pavimento      # selciato delle citta' (4 stagioni) -> out_battle/terrain/<stagione>_pavimento.png
   python gen_battle_openai.py --rifai ...              # rigenera anche i file gia' esistenti (chiama l'API)
@@ -170,6 +172,20 @@ OBJ = {
     'muro_macerie': (56, 24, (0, 4, 56, 21), "a low heap of broken stone and brick rubble, wide and flat, generic rubble from any collapsed building or wall, mixed grey-beige stone blocks, a few reddish brick fragments and dust"),
     'palizzata_palo': (10, 32, (0, 2, 10, 32), "one sharpened wooden palisade stake with a short horizontal binding crossbar, brown weathered wood, standing upright, seen slightly from above, narrow"),
     'palizzata_macerie': (56, 24, (0, 4, 56, 21), "a low heap of broken splintered wooden stakes and planks from a collapsed palisade, wide and flat, brown wood"),
+    # elementi decorativi di contorno (NON ostacolano ancora le truppe): stessa geometria dei muri (vert/diag_dx, la diag_sx e' lo specchio),
+    # cosi' si compongono lungo i lati degli esagoni allo stesso modo; niente crepe/rotto per ora, solo base + neve.
+    'muretto_vert': (16, 86, (0, 3, 15, 86), "a low rustic dry-stone field wall, roughly waist-high, running VERTICALLY (from bottom to top of the image), long and narrow, seen from slightly above and from the side. Rough uneven mixed grey and ochre fieldstones, NOT a military fortification, no crenellations, flat uneven mossy top, weathered. Orthographic/isometric projection, NO perspective narrowing: the two sides stay parallel and the width constant from bottom to top."),
+    'muretto_diag_dx': (57, 58, (0, 3, 56, 58), "a low rustic dry-stone field wall, roughly waist-high, running diagonally, rising from the bottom-left to the top-right, seen from slightly above in isometric view. Rough uneven mixed grey and ochre fieldstones, NOT a military fortification, no crenellations, flat uneven mossy top, weathered."),
+    'tronchi_vert': (16, 86, (0, 3, 15, 86), "a neat stack of cut timber logs piled roughly waist-high, forming a long low woodpile, running VERTICALLY (from bottom to top of the image), long and narrow, seen from slightly above and from the side. Rough brown-grey bark, round cut log ends visible at the stacked ends, rustic farm/forest woodpile. Orthographic/isometric projection, NO perspective narrowing: the two sides stay parallel and the width constant from bottom to top."),
+    'tronchi_diag_dx': (57, 58, (0, 3, 56, 58), "a neat stack of cut timber logs piled roughly waist-high, forming a long low woodpile, running diagonally, rising from the bottom-left to the top-right, seen from slightly above in isometric view. Rough brown-grey bark, round cut log ends visible at the stacked ends, rustic farm/forest woodpile."),
+    'staccionata_vert': (16, 86, (0, 3, 15, 86), "a simple rustic wooden picket fence, roughly waist-high, running VERTICALLY (from bottom to top of the image), long and narrow, seen from slightly above and from the side. Weathered grey-brown wooden stakes with horizontal rails, gaps between the pickets, simple farm fence. Orthographic/isometric projection, NO perspective narrowing: the two sides stay parallel and the width constant from bottom to top."),
+    'staccionata_diag_dx': (57, 58, (0, 3, 56, 58), "a simple rustic wooden picket fence, roughly waist-high, running diagonally, rising from the bottom-left to the top-right, seen from slightly above in isometric view. Weathered grey-brown wooden stakes with horizontal rails, gaps between the pickets, simple farm fence."),
+    'barricata_vert': (16, 86, (0, 3, 15, 86), "a makeshift improvised street barricade, roughly chest-high, running VERTICALLY (from bottom to top of the image), long and narrow, seen from slightly above and from the side. A chaotic pile of overturned cart, barrels, cobblestones, broken furniture, wooden planks and a cartwheel, in the style of a 19th-century popular-uprising street barricade (like the Cinque Giornate di Milano or a Paris revolution barricade). Orthographic/isometric projection, NO perspective narrowing: the two sides stay parallel and the width constant from bottom to top."),
+    'barricata_diag_dx': (57, 58, (0, 3, 56, 58), "a makeshift improvised street barricade, roughly chest-high, running diagonally, rising from the bottom-left to the top-right, seen from slightly above in isometric view. A chaotic pile of overturned cart, barrels, cobblestones, broken furniture, wooden planks and a cartwheel, in the style of a 19th-century popular-uprising street barricade (like the Cinque Giornate di Milano or a Paris revolution barricade)."),
+    # statue/fontane: da mettere al centro delle piazze (esagoni di pavimentazione circondati da 4+ lati di case)
+    'statua_cavallo': (110, 170, (5, 10, 105, 165), "ONE bronze equestrian statue on a stone pedestal: a Napoleonic-era general or ruler on horseback, modest town-square monument scale, dark weathered bronze, grey stone base"),
+    'statua_piedi': (100, 170, (5, 10, 95, 165), "ONE bronze statue of a standing historical figure on a stone pedestal, Napoleonic-era dress, modest town-square monument scale, dark weathered bronze, grey stone base"),
+    'statua_fontana': (110, 130, (5, 15, 105, 125), "ONE small stone town-square fountain: a round or polygonal carved stone basin with a central low spout or small pedestal, water, NO human or animal figures, modest size, weathered grey-beige stone"),
     'spiga_estate': (32, 96, (6, 0, 24, 95), "one single tall wheat plant with a ripe golden ear at the top and a slim yellow-green stalk with two thin leaves, straight, standing upright"),
     'spiga_primavera': (32, 96, (6, 0, 24, 95), "one single tall young wheat plant, green, with a young green ear at the top and a slim fresh-green stalk with two thin leaves, standing upright"),
 }
@@ -254,6 +270,10 @@ def draw_vert():
     return im
 
 FR = {'muro_vert': (.07, .17), 'muro_diag_dx': (.1, .22), 'muro_diag_sx': (.1, .22), 'muro_torretta': (.2, .45), 'palizzata_palo': (0, .5)}
+
+# elementi decorativi nuovi (muretto, tronchi, staccionata, barricata): niente crepe/rotto per ora (non ostacolano le truppe), solo lo specchio diagonale e la neve.
+DECOR_DIAG_DX = ['muretto_diag_dx', 'tronchi_diag_dx', 'staccionata_diag_dx', 'barricata_diag_dx']
+DECOR_NEVE = ['muretto_vert', 'tronchi_vert', 'staccionata_vert', 'barricata_vert', 'statua_cavallo', 'statua_piedi', 'statua_fontana']   # + i diag_dx/diag_sx, aggiunti sotto
 
 def variants(name, base, out):
     """da una base integra ricava: _crepe, _rotto e le versioni _neve (come i file del gioco)."""
@@ -372,6 +392,13 @@ def main():
                 variants(name, base, OUT)
                 if name == 'muro_diag_dx':   # la diagonale opposta e' lo specchio
                     sx = ImageOps.mirror(base); variants('muro_diag_sx', sx, OUT)
+            if name in DECOR_NEVE and not ex(os.path.join(OUT, 'objects', name + '_neve.png')):
+                snow(base).save(os.path.join(OUT, 'objects', name + '_neve.png'))
+            if name in DECOR_DIAG_DX:   # la diagonale opposta e' lo specchio (come per il muro), stesso trattamento neve
+                sxn = name.replace('_diag_dx', '_diag_sx'); outsx = os.path.join(OUT, 'objects', sxn + '.png')
+                if not ex(outsx):
+                    sx = ImageOps.mirror(base); sx.save(outsx)
+                    if not ex(os.path.join(OUT, 'objects', sxn + '_neve.png')): snow(sx).save(os.path.join(OUT, 'objects', sxn + '_neve.png'))
         if a.solo: print('Fatto (solo: ' + ' '.join(a.solo) + ').'); return
         # muro verticale: ridisegnato dall'IA partendo dal muro diagonale (stesso stile, ma senza prospettiva che si stringe)
         outv = os.path.join(OUT, 'objects', 'muro_vert.png'); rawd = os.path.join(RAW, 'obj_muro_diag_dx.png')
