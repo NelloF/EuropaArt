@@ -17,6 +17,8 @@ Uso:
   python gen_battle_openai.py --cosa alberi --regione freddo --stagioni inverno
   python gen_battle_openai.py --cosa case --stile Roma Paris --stagioni estate inverno
   python gen_battle_openai.py --cosa case --stile gen Roma --stagioni estate inverno   # include anche chiesa_piccola/chiesa_grande (stesse varianti delle case)
+  python gen_battle_openai.py --cosa case --tipi chiesa_piccola chiesa_grande --stagioni estate inverno   # SOLO le chiese, tutti gli stili
+  python gen_battle_openai.py --cosa case --tipi chiesa_piccola chiesa_grande --stile gen --stagioni estate inverno   # solo le chiese di un singolo stile
   python gen_battle_openai.py --cosa terreno --terreno bosco pianura --stagioni autunno
   python gen_battle_openai.py --cosa terreno --terreno pavimento      # selciato delle citta' (4 stagioni) -> out_battle/terrain/<stagione>_pavimento.png
   python gen_battle_openai.py --rifai ...              # rigenera anche i file gia' esistenti (chiama l'API)
@@ -278,7 +280,7 @@ def save_raw(data, name):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--solo', nargs='*', help='con --cosa oggetti: solo questi oggetti (nome intero o prefisso, es. cespuglio erba)'); ap.add_argument('--cosa', nargs='*', choices=['terreno', 'alberi', 'case', 'oggetti'], help='default: tutto'); ap.add_argument('--stagioni', nargs='*', choices=STAG)
-    ap.add_argument('--terreno', nargs='*'); ap.add_argument('--regione', nargs='*', choices=list(REG)); ap.add_argument('--stile', nargs='*'); ap.add_argument('--rifai', action='store_true'); ap.add_argument('--riprocessa', action='store_true', help='rifa il ritaglio dalle immagini gia\' scaricate in raw_battle/ SENZA chiamare l\'API (gratis)')
+    ap.add_argument('--terreno', nargs='*'); ap.add_argument('--regione', nargs='*', choices=list(REG)); ap.add_argument('--stile', nargs='*'); ap.add_argument('--tipi', nargs='*', choices=list(KINDS), help="con --cosa case: solo questi tipi (es. --tipi chiesa_piccola chiesa_grande)"); ap.add_argument('--rifai', action='store_true'); ap.add_argument('--riprocessa', action='store_true', help='rifa il ritaglio dalle immagini gia\' scaricate in raw_battle/ SENZA chiamare l\'API (gratis)')
     a = ap.parse_args(); cosa = a.cosa or ['terreno', 'alberi', 'case', 'oggetti']; stagioni = a.stagioni or STAG
     try: from openai import OpenAI
     except ImportError: from openai_lite import OpenAI   # Termux: nessuna libreria openai necessaria
@@ -307,7 +309,7 @@ def main():
 
     if 'case' in cosa:
         for st in (a.stile or list(STILI)):
-            for kind, (desc, nv) in KINDS.items():
+            for kind, (desc, nv) in ((k, KINDS[k]) for k in (a.tipi or list(KINDS))):
                 for v in range(nv):
                     base = f'{kind}_{st}_{v}'; rawb = os.path.join(RAW, 'house_' + base + '.png')
                     if 'estate' in stagioni or not os.path.exists(rawb) or a.rifai:
