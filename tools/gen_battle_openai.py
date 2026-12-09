@@ -165,12 +165,12 @@ CHIESA_OVERRIDE = {
 }
 # riferimento di angolazione: l'immagine grezza di un'altra chiesa riuscita, usata SOLO per camera e proiezione (non per l'architettura)
 CHIESA_REF = {('Konstantiniyye', 'chiesa_grande'): 'house_chiesa_grande_Firenze_0'}
-RUIN_REF = 'house_casa_gen_0'   # casa riuscita da cui ricavare le macerie: stessa camera isometrica, stessa scala
-RUIN_EDIT = ("Redraw THIS SAME house, seen from EXACTLY the same isometric camera angle, with the same projection, scale, light and painting style, "
-             "but as it looks after being destroyed by artillery in a Napoleonic battle: the roof has caved in and is gone, the walls have collapsed down to broken stumps "
-             "of different heights (the tallest about half a storey, with jagged tops and empty window openings), and the inside is filled with a heap of rubble - broken stone and brick, "
-             "piles of red-brown roof tiles, one or two fallen half-burnt wooden beams, splintered planks, a little grey dust. The rubble also spills out a short way all around the base of the house, "
-             "with an uneven, natural, irregular outline (no straight border, no geometric shape), staying roughly within the footprint of one hexagonal board tile. "
+RUIN_REF = 'obj_muro_macerie'   # mucchio di macerie gia' riuscito: stesso stile e materiali, solo visto piu' dall'alto e piu' grande
+RUIN_EDIT = ("Redraw THIS SAME kind of rubble heap - same painting style, same materials (grey-beige cut stone blocks, red bricks, a short broken stub of brick wall), same light and colours - "
+             "but seen a little MORE FROM ABOVE, in the classic isometric view of the other buildings of the game (camera about 35-40 degrees above the horizon instead of almost eye-level, "
+             "strictly parallel lines, no perspective), so that the top of the heap and its ground footprint are clearly visible: the footprint is a wide, irregular, natural-looking oval patch "
+             "about 1.6 times as wide as it is deep, with loose stones and bricks scattered unevenly at its edges (no straight border, no geometric shape). "
+             "It is the rubble of a whole small collapsed house, so make the heap a bit larger and fuller than the reference, with one or two short broken stumps of wall and a fallen wooden beam. "
              "No fire, no smoke, no people, no grass, no ground texture beyond the debris, transparent background.")
 REF_NOTE = ("REFERENCE IMAGE = CAMERA ONLY. Use the attached image ONLY as a guide for the camera angle, the isometric projection and the size on the canvas: "
             "draw a COMPLETELY DIFFERENT building (described below) with EXACTLY the same isometric camera angle, the same orientation of the base (nearest corner at the bottom centre, "
