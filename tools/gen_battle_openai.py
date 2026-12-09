@@ -26,6 +26,7 @@ Uso:
   python gen_battle_openai.py --cosa terreno --terreno bosco pianura --stagioni autunno
   python gen_battle_openai.py --cosa terreno --terreno pavimento      # selciato delle citta' (4 stagioni) -> out_battle/terrain/<stagione>_pavimento.png
   python gen_battle_openai.py --rifai ...              # rigenera anche i file gia' esistenti (chiama l'API)
+  python gen_battle_openai.py --cosa oggetti --solo rovine_casa   # macerie della casa crollata (base + neve)
   python gen_battle_openai.py --riprocessa --cosa oggetti   # rifa solo il ritaglio dalle immagini gia' scaricate in raw_battle/ (GRATIS, nessuna chiamata)
 Variabili opzionali: IMG_MODEL (default gpt-image-2.5-sunburst), QUALITY (low|medium|high, default medium)."""
 import os, random, sys, base64, argparse, math, random, zlib
@@ -190,6 +191,7 @@ OBJ = {
     'muro_macerie': (56, 24, (0, 4, 56, 21), "a low heap of broken stone and brick rubble, wide and flat, generic rubble from any collapsed building or wall, mixed grey-beige stone blocks, a few reddish brick fragments and dust"),
     'palizzata_palo': (10, 32, (0, 2, 10, 32), "one sharpened wooden palisade stake with a short horizontal binding crossbar, brown weathered wood, standing upright, seen slightly from above, narrow"),
     'palizzata_macerie': (56, 24, (0, 4, 56, 21), "a low heap of broken splintered wooden stakes and planks from a collapsed palisade, wide and flat, brown wood"),
+    'rovine_casa': (256, 176, (4, 6, 252, 172), "the ruins of ONE collapsed 18th-century European town house, seen from above in the SAME classic 2:1 isometric view as all the other buildings of the set (camera about 30 degrees above the horizon, strictly parallel lines, no perspective): a wide, low, sprawling heap of rubble covering roughly the footprint of a hexagonal tile - a flat irregular diamond/hexagon-ish patch about TWICE as wide as it is tall - but with a RAGGED, broken, uneven outline (NOT a neat hexagon, no straight geometric border, stones and debris spilling out unevenly at the edges). On it: broken stumps of plastered and stone walls of different heights (the tallest only about a third of a storey), a fallen half-burnt wooden roof beam or two, scattered red-brown roof tiles, cut stone blocks, bricks, splintered planks and a little grey dust and soot. Muted natural colours, no fire, no smoke, no people, no grass, no ground texture beyond the debris itself"),
     # elementi decorativi di contorno (NON ostacolano ancora le truppe): stessa geometria dei muri (vert/diag_dx, la diag_sx e' lo specchio),
     # cosi' si compongono lungo i lati degli esagoni allo stesso modo; niente crepe/rotto per ora, solo base + neve.
     'muretto_vert': (16, 86, (0, 3, 15, 86), "a low rustic dry-stone field wall, roughly waist-high, running VERTICALLY (from bottom to top of the image), long and narrow, seen from slightly above and from the side. Rough uneven mixed grey and ochre fieldstones, NOT a military fortification, no crenellations, flat uneven mossy top, weathered. Orthographic/isometric projection, NO perspective narrowing: the two sides stay parallel and the width constant from bottom to top."),
@@ -292,7 +294,7 @@ FR = {'muro_vert': (.07, .17), 'muro_diag_dx': (.1, .22), 'muro_diag_sx': (.1, .
 
 # elementi decorativi nuovi (muretto, tronchi, staccionata, barricata): niente crepe/rotto per ora (non ostacolano le truppe), solo lo specchio diagonale e la neve.
 DECOR_DIAG_DX = ['muretto_diag_dx', 'tronchi_diag_dx', 'staccionata_diag_dx', 'barricata_diag_dx']
-DECOR_NEVE = ['muretto_vert', 'tronchi_vert', 'staccionata_vert', 'barricata_vert', 'statua_cavallo', 'statua_piedi', 'statua_fontana',
+DECOR_NEVE = ['rovine_casa', 'muretto_vert', 'tronchi_vert', 'staccionata_vert', 'barricata_vert', 'statua_cavallo', 'statua_piedi', 'statua_fontana',
               'muretto_diag_dx', 'tronchi_diag_dx', 'staccionata_diag_dx', 'barricata_diag_dx']   # i diag_sx neve sono poi solo lo specchio del diag_dx neve (vedi sotto)
 
 def variants(name, base, out):
