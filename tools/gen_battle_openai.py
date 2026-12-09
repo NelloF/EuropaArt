@@ -18,6 +18,7 @@ Uso:
   python gen_battle_openai.py --cosa case --stile Roma Paris --stagioni estate inverno
   python gen_battle_openai.py --cosa case --stile gen Roma --stagioni estate inverno   # include anche chiesa_piccola/chiesa_grande (stesse varianti delle case)
   python gen_battle_openai.py --cosa case --tipi chiesa_piccola chiesa_grande --stagioni estate inverno   # SOLO le chiese, tutti gli stili
+  python gen_battle_openai.py --cosa case --tipi chiesa_grande --stagioni estate inverno --riprocessa   # rifa' le chiese grandi a risoluzione doppia dai file grezzi gia' scaricati (senza chiamare l'API se ci sono)
   python gen_battle_openai.py --cosa case --tipi chiesa_piccola chiesa_grande --stile gen --stagioni estate inverno   # solo le chiese di un singolo stile
   python gen_battle_openai.py --cosa oggetti --solo muretto tronchi staccionata barricata   # solo i nuovi elementi decorativi (muretto, pila di tronchi, staccionata, barricata)
   python gen_battle_openai.py --cosa oggetti --solo statua                                   # solo le statue/fontane di piazza
@@ -358,7 +359,8 @@ def main():
                             rawb = save_raw(d, 'house_' + base)
                     if not os.path.exists(rawb): continue
                     bb = remove_bg(Image.open(rawb)).getbbox()
-                    if 'estate' in stagioni and not ex(os.path.join(OUT, 'bhouses', base + '.png')): process(rawb, 'bhouse', base, OUT, bb)
+                    hk = 'bhouse2' if kind == 'chiesa_grande' else 'bhouse'   # la chiesa grande occupa 3 esagoni: tela a risoluzione doppia
+                    if 'estate' in stagioni and not ex(os.path.join(OUT, 'bhouses', base + '.png')): process(rawb, hk, base, OUT, bb)
                     for s in [x for x in stagioni if x == 'inverno']:   # case: solo la base (usata in tutte le stagioni) e l'inverno (usata solo con la neve)
                         name = f'{base}_{s}'
                         if ex(os.path.join(OUT, 'bhouses', name + '.png')): continue
@@ -370,7 +372,7 @@ def main():
                         # (la versione con la neve puo' uscire un po' spostata o piu' larga della base)
                         bi = remove_bg(Image.open(rawi)).getbbox()
                         bbu = (min(bb[0], bi[0]), min(bb[1], bi[1]), max(bb[2], bi[2]), max(bb[3], bi[3]))
-                        process(rawb, 'bhouse', base, OUT, bbu); process(rawi, 'bhouse', name, OUT, bbu)
+                        process(rawb, hk, base, OUT, bbu); process(rawi, hk, name, OUT, bbu)
 
     if 'alberi' in cosa:
         for rg in (a.regione or REG):
