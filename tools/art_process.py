@@ -2,7 +2,7 @@
 """Prepara un'immagine (es. generata da ChatGPT) per il gioco: toglie lo sfondo chiaro, ritaglia, scala e la
 posiziona nella tela giusta (stessa geometria delle icone generate da make_city_icons.py).
 Uso: art_process.py input.png tipo nome [cartella_repo_arte]
-  tipo: capital | city | town | bhouse
+  tipo: capital | city | town | bhouse | bhouse2 (chiesa grande, tela doppia 512x900)
   nome: nome file senza .png (es. capital_Firenze, city_FR, town_FR, casa_Roma_0)
 Scrive <cartella_repo_arte>/<icons|bhouses>/<nome>.png (default: ./out)."""
 import sys, os
@@ -15,6 +15,7 @@ SPEC = {  # tela W,H ; centro esagono cx,cy ; raggio esagono R ; cartella
     'city': (224, 256, 112, 154, 100, 'icons'),
     'town': (192, 224, 96, 134, 85, 'icons'),
     'bhouse': (256, 450, 128, 300, 140, 'bhouses'),
+    'bhouse2': (512, 900, 256, 600, 280, 'bhouses'),   # chiesa grande (occupa 3 esagoni in battaglia): stessa geometria, risoluzione doppia
 }
 
 def remove_bg(im, tol=34):
@@ -45,7 +46,7 @@ def process(src, kind, name, out='out', bb=None):
     im = remove_bg(Image.open(src)); bb = bb or im.getbbox(); im = im.crop(bb)
     hexw = 2 * R * .866
     s = hexw / im.width
-    if kind == 'bhouse':
+    if kind in ('bhouse', 'bhouse2'):
         # case delle battaglie: NESSUN taglio a esagono. La casa resta intera, scalata alla larghezza dell'esagono (o meno se troppo alta),
         # centrata e con la base appoggiata nella parte bassa dell'esagono (a cy + 0.55 R, dove l'esagono e' ancora largo quanto la casa).
         base_y = round(cy + R * .55); maxh = base_y - 4
