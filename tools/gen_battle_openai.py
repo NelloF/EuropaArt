@@ -165,6 +165,13 @@ CHIESA_OVERRIDE = {
 }
 # riferimento di angolazione: l'immagine grezza di un'altra chiesa riuscita, usata SOLO per camera e proiezione (non per l'architettura)
 CHIESA_REF = {('Konstantiniyye', 'chiesa_grande'): 'house_chiesa_grande_Firenze_0'}
+RUIN_REF = 'house_casa_gen_0'   # casa riuscita da cui ricavare le macerie: stessa camera isometrica, stessa scala
+RUIN_EDIT = ("Redraw THIS SAME house, seen from EXACTLY the same isometric camera angle, with the same projection, scale, light and painting style, "
+             "but as it looks after being destroyed by artillery in a Napoleonic battle: the roof has caved in and is gone, the walls have collapsed down to broken stumps "
+             "of different heights (the tallest about half a storey, with jagged tops and empty window openings), and the inside is filled with a heap of rubble - broken stone and brick, "
+             "piles of red-brown roof tiles, one or two fallen half-burnt wooden beams, splintered planks, a little grey dust. The rubble also spills out a short way all around the base of the house, "
+             "with an uneven, natural, irregular outline (no straight border, no geometric shape), staying roughly within the footprint of one hexagonal board tile. "
+             "No fire, no smoke, no people, no grass, no ground texture beyond the debris, transparent background.")
 REF_NOTE = ("REFERENCE IMAGE = CAMERA ONLY. Use the attached image ONLY as a guide for the camera angle, the isometric projection and the size on the canvas: "
             "draw a COMPLETELY DIFFERENT building (described below) with EXACTLY the same isometric camera angle, the same orientation of the base (nearest corner at the bottom centre, "
             "both base edges receding at the same shallow angle as in the reference), the same strictly parallel lines (no perspective convergence) and the same overall footprint size. "
@@ -191,7 +198,8 @@ OBJ = {
     'muro_macerie': (56, 24, (0, 4, 56, 21), "a low heap of broken stone and brick rubble, wide and flat, generic rubble from any collapsed building or wall, mixed grey-beige stone blocks, a few reddish brick fragments and dust"),
     'palizzata_palo': (10, 32, (0, 2, 10, 32), "one sharpened wooden palisade stake with a short horizontal binding crossbar, brown weathered wood, standing upright, seen slightly from above, narrow"),
     'palizzata_macerie': (56, 24, (0, 4, 56, 21), "a low heap of broken splintered wooden stakes and planks from a collapsed palisade, wide and flat, brown wood"),
-    'rovine_casa': (256, 256, (4, 4, 252, 252), "the ruins of ONE collapsed 18th-century European town house, seen from HIGH above in a steep three-quarter isometric view (camera about 50-60 degrees above the horizon, strictly parallel lines, no perspective convergence). The collapsed house sits in the middle, and the debris has been BLOWN OUTWARD all around it: the overall outline of the rubble is a very IRREGULAR, ORGANIC, SPLATTERED shape with uneven lobes and tongues of debris reaching out in different directions, scattered loose stones, bricks, tiles and splinters thinning out towards the edges - like an explosion splash seen from above. The whole spread is roughly as tall as it is wide, but it must NOT look like a hexagon, diamond, square or any geometric shape, with NO straight edges and NO neat border. In the centre: broken stumps of plastered and stone walls of different heights (tallest about half a storey), one or two fallen half-burnt wooden roof beams, piles of red-brown roof tiles, cut stone blocks, bricks, splintered planks, a little grey dust and soot. Muted natural colours, no fire, no smoke, no people, no grass, no ground texture beyond the debris itself"),
+    'rovine_casa': (256, 200, (4, 4, 252, 196), "rovine di una casa crollata (vedi RUIN_EDIT: si ottiene ridisegnando una casa gia' riuscita)"),
+
 
 
     # elementi decorativi di contorno (NON ostacolano ancora le truppe): stessa geometria dei muri (vert/diag_dx, la diag_sx e' lo specchio),
@@ -412,7 +420,9 @@ def main():
             outp = os.path.join(OUT, 'objects', name + '.png')
             if ex(outp): continue
             print('-> oggetto', name, flush=True)
-            d = obtain('obj_' + name, OPROMPT.format(sogg=spec[3]))
+            rref = os.path.join(RAW, RUIN_REF + '.png')
+            if name == 'rovine_casa' and os.path.exists(rref): d = obtain('obj_' + name, RUIN_EDIT + "\n" + STYLE, ref=rref)   # macerie: la casa riuscita, distrutta
+            else: d = obtain('obj_' + name, OPROMPT.format(sogg=spec[3]))
             if not d: continue
             rawp = save_raw(d, 'obj_' + name)
             base = fit_obj(rawp, spec, outp)
@@ -424,7 +434,8 @@ def main():
                 outn = os.path.join(OUT, 'objects', name + '_neve.png')
                 if not ex(outn):
                     soggn = spec[3] + " The whole object is blanketed in a layer of fresh white snow sitting on every upward-facing surface, small icicles where plausible, cold pale winter light."
-                    dn = obtain('obj_' + name + '_neve', OPROMPT.format(sogg=soggn))
+                    if name == 'rovine_casa': dn = obtain('obj_' + name + '_neve', SEASON_EDIT['inverno'] + "\n" + STYLE + "\nSfondo trasparente, nessun terreno.", ref=os.path.join(RAW, 'obj_rovine_casa.png'))   # la stessa macerie con la neve
+                    else: dn = obtain('obj_' + name + '_neve', OPROMPT.format(sogg=soggn))
                     if dn: fit_obj(save_raw(dn, 'obj_' + name + '_neve'), spec, outn)
             if name in DECOR_DIAG_DX:   # la diagonale opposta e' lo specchio (come per il muro), stesso trattamento per la versione con neve
                 sxn = name.replace('_diag_dx', '_diag_sx'); outsx = os.path.join(OUT, 'objects', sxn + '.png')
