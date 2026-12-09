@@ -165,7 +165,8 @@ CHIESA_OVERRIDE = {
     ('Tbilisi', 'chiesa_grande'): "ONE large Georgian Orthodox cathedral, in the style of Svetitskhoveli Cathedral or Sioni Cathedral in Tbilisi (NOT Russian, NO onion domes, NO Western pointed bell tower/campanile): a grand cross-in-square building of golden-brown and ochre tufa stone, with tall blind stone arcades and carved stone relief crosses on the facade, ONE large conical or pyramidal stone dome on a tall drum pierced by narrow slit windows, standing clearly above and behind the roofline (NOT sunken into or merged with the roof, its full shape clearly visible against the sky), a simple carved stone Georgian cross on top, richer architectural detail than the parish church, no surrounding houses",
 }
 # riferimento di angolazione: l'immagine grezza di un'altra chiesa riuscita, usata SOLO per camera e proiezione (non per l'architettura)
-CHIESA_REF = {('Konstantiniyye', 'chiesa_grande'): 'house_chiesa_grande_Firenze_0'}
+CHIESA_REF = {('Konstantiniyye', 'chiesa_grande'): 'house_chiesa_grande_Firenze_0',
+              ('Firenze', 'chiesa_grande'): 'house_palazzo_gen_0'}   # Firenze: angolo preso da un palazzo (lati che salgono a ~26 gradi, 2:1)
 MARKET_REF = 'house_casa_gen_0'   # angolazione delle case per le bancarelle del mercato
 RUIN_REF = 'obj_muro_macerie'   # mucchio di macerie gia' riuscito: stesso stile e materiali, solo visto piu' dall'alto e piu' grande
 RUIN_EDIT = ("Redraw THIS SAME kind of rubble heap - same painting style, same materials (grey-beige cut stone blocks, red bricks, a short broken stub of brick wall), same light and colours - "
@@ -176,7 +177,7 @@ RUIN_EDIT = ("Redraw THIS SAME kind of rubble heap - same painting style, same m
              "No fire, no smoke, no people, no grass, no ground texture beyond the debris, transparent background.")
 REF_NOTE = ("REFERENCE IMAGE = CAMERA ONLY. Use the attached image ONLY as a guide for the camera angle, the isometric projection and the size on the canvas: "
             "draw a COMPLETELY DIFFERENT building (described below) with EXACTLY the same isometric camera angle, the same orientation of the base (nearest corner at the bottom centre, "
-            "both base edges receding at the same shallow angle as in the reference), the same strictly parallel lines (no perspective convergence) and the same overall footprint size. "
+            "both base edges receding at the same shallow angle as in the reference - in true 2:1 isometric the long side walls rise only about 26 degrees from horizontal, NOT 35-45 degrees), the same strictly parallel lines (no perspective convergence) and the same overall footprint size. "
             "Do NOT copy the reference building's architecture, shape, materials, colours or roofs.\n")
 HPROMPT = """Edifici isometrici per un gioco da tavolo storico di ambientazione napoleonica (1785-1815), da appoggiare su una tessera esagonale di terreno.
 Soggetto: {sogg}. Architettura: {arch}.
