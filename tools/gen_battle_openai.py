@@ -27,6 +27,7 @@ Uso:
   python gen_battle_openai.py --cosa terreno --terreno pavimento      # selciato delle citta' (4 stagioni) -> out_battle/terrain/<stagione>_pavimento.png
   python gen_battle_openai.py --rifai ...              # rigenera anche i file gia' esistenti (chiama l'API)
   python gen_battle_openai.py --cosa oggetti --solo rovine_casa   # macerie della casa crollata (base + neve)
+  python gen_battle_openai.py --cosa oggetti --solo mercato   # mercato con le bancarelle sui lati dell'esagono (base + neve)
   python gen_battle_openai.py --riprocessa --cosa oggetti   # rifa solo il ritaglio dalle immagini gia' scaricate in raw_battle/ (GRATIS, nessuna chiamata)
 Variabili opzionali: IMG_MODEL (default gpt-image-2.5-sunburst), QUALITY (low|medium|high, default medium)."""
 import os, random, sys, base64, argparse, math, random, zlib
@@ -165,6 +166,7 @@ CHIESA_OVERRIDE = {
 }
 # riferimento di angolazione: l'immagine grezza di un'altra chiesa riuscita, usata SOLO per camera e proiezione (non per l'architettura)
 CHIESA_REF = {('Konstantiniyye', 'chiesa_grande'): 'house_chiesa_grande_Firenze_0'}
+MARKET_REF = 'house_casa_gen_0'   # angolazione delle case per le bancarelle del mercato
 RUIN_REF = 'obj_muro_macerie'   # mucchio di macerie gia' riuscito: stesso stile e materiali, solo visto piu' dall'alto e piu' grande
 RUIN_EDIT = ("Redraw THIS SAME kind of rubble heap - same painting style, same materials (grey-beige cut stone blocks, red bricks, a short broken stub of brick wall), same light and colours - "
              "but seen a little MORE FROM ABOVE, in the classic isometric view of the other buildings of the game (camera about 35-40 degrees above the horizon instead of almost eye-level, "
@@ -198,6 +200,7 @@ OBJ = {
     'muro_macerie': (56, 24, (0, 4, 56, 21), "a low heap of broken stone and brick rubble, wide and flat, generic rubble from any collapsed building or wall, mixed grey-beige stone blocks, a few reddish brick fragments and dust"),
     'palizzata_palo': (10, 32, (0, 2, 10, 32), "one sharpened wooden palisade stake with a short horizontal binding crossbar, brown weathered wood, standing upright, seen slightly from above, narrow"),
     'palizzata_macerie': (56, 24, (0, 4, 56, 21), "a low heap of broken splintered wooden stakes and planks from a collapsed palisade, wide and flat, brown wood"),
+    'mercato': (256, 256, (2, 2, 254, 254), "an open-air 18th-century town market on a cobbled square: six to eight simple wooden market stalls with striped or plain canvas awnings (muted red, ochre, cream and faded green), with crates, baskets of vegetables and fruit, barrels, sacks, a few hanging cloths and pots. The stalls are arranged in a ring that FOLLOWS THE OUTLINE OF A POINTY-TOP HEXAGON (a hexagonal board-game tile standing on one of its points), one stall along each side of the hexagon, leaving a small empty space in the middle; every stall is aligned with its side of the hexagon. Seen from above in the SAME classic 2:1 isometric view as the other buildings of the game (strictly parallel lines, no perspective), so the whole arrangement looks like a hexagon seen in isometric. Only the stalls and their goods: NO cobblestones or ground drawn, NO people, NO animals, NO buildings, transparent background"),
     'rovine_casa': (256, 200, (4, 4, 252, 196), "rovine di una casa crollata (vedi RUIN_EDIT: si ottiene ridisegnando una casa gia' riuscita)"),
 
 
@@ -304,7 +307,7 @@ FR = {'muro_vert': (.07, .17), 'muro_diag_dx': (.1, .22), 'muro_diag_sx': (.1, .
 
 # elementi decorativi nuovi (muretto, tronchi, staccionata, barricata): niente crepe/rotto per ora (non ostacolano le truppe), solo lo specchio diagonale e la neve.
 DECOR_DIAG_DX = ['muretto_diag_dx', 'tronchi_diag_dx', 'staccionata_diag_dx', 'barricata_diag_dx']
-DECOR_NEVE = ['rovine_casa', 'muretto_vert', 'tronchi_vert', 'staccionata_vert', 'barricata_vert', 'statua_cavallo', 'statua_piedi', 'statua_fontana',
+DECOR_NEVE = ['rovine_casa', 'mercato', 'muretto_vert', 'tronchi_vert', 'staccionata_vert', 'barricata_vert', 'statua_cavallo', 'statua_piedi', 'statua_fontana',
               'muretto_diag_dx', 'tronchi_diag_dx', 'staccionata_diag_dx', 'barricata_diag_dx']   # i diag_sx neve sono poi solo lo specchio del diag_dx neve (vedi sotto)
 
 def variants(name, base, out):
@@ -421,7 +424,9 @@ def main():
             if ex(outp): continue
             print('-> oggetto', name, flush=True)
             rref = os.path.join(RAW, RUIN_REF + '.png')
+            mref = os.path.join(RAW, MARKET_REF + '.png')
             if name == 'rovine_casa' and os.path.exists(rref): d = obtain('obj_' + name, RUIN_EDIT + "\n" + STYLE, ref=rref)   # macerie: la casa riuscita, distrutta
+            elif name == 'mercato' and os.path.exists(mref): d = obtain('obj_' + name, REF_NOTE + OPROMPT.format(sogg=spec[3]), ref=mref)   # mercato: stessa camera delle case
             else: d = obtain('obj_' + name, OPROMPT.format(sogg=spec[3]))
             if not d: continue
             rawp = save_raw(d, 'obj_' + name)
@@ -434,7 +439,7 @@ def main():
                 outn = os.path.join(OUT, 'objects', name + '_neve.png')
                 if not ex(outn):
                     soggn = spec[3] + " The whole object is blanketed in a layer of fresh white snow sitting on every upward-facing surface, small icicles where plausible, cold pale winter light."
-                    if name == 'rovine_casa': dn = obtain('obj_' + name + '_neve', SEASON_EDIT['inverno'] + "\n" + STYLE + "\nSfondo trasparente, nessun terreno.", ref=os.path.join(RAW, 'obj_rovine_casa.png'))   # la stessa macerie con la neve
+                    if name in ('rovine_casa', 'mercato'): dn = obtain('obj_' + name + '_neve', SEASON_EDIT['inverno'] + "\n" + STYLE + "\nSfondo trasparente, nessun terreno.", ref=os.path.join(RAW, 'obj_' + name + '.png'))   # la stessa macerie con la neve
                     else: dn = obtain('obj_' + name + '_neve', OPROMPT.format(sogg=soggn))
                     if dn: fit_obj(save_raw(dn, 'obj_' + name + '_neve'), spec, outn)
             if name in DECOR_DIAG_DX:   # la diagonale opposta e' lo specchio (come per il muro), stesso trattamento per la versione con neve
