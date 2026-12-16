@@ -41,12 +41,30 @@ def remove_bg(im, tol=34):
     al = Image.fromarray(alpha).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8))   # toglie l'alone chiaro sul bordo
     a[..., 3] = np.array(al); return Image.fromarray(a)
 
+def fit_base(c, cx, cy, R):
+    """Isolato: l'IA non rispetta l'angolo dei lati (disegna le facciate piu' ripide o piu' piatte dei 30 gradi della tessera).
+    Sposto ogni colonna di pixel in verticale (i muri restano verticali) in modo che la base del blocco segua esattamente i due lati bassi
+    dell'esagono; la parte piatta davanti (la casa che taglia la punta) resta piatta e larga come l'ha disegnata l'IA."""
+    a = np.array(c); al = a[..., 3] > 100; Wd = a.shape[1]
+    cols = [x for x in range(Wd) if al[:, x].any()]
+    if not cols: return c
+    yb = np.full(Wd, -1.0)
+    for x in cols: yb[x] = np.where(al[:, x])[0].max()
+    ymax = yb.max(); flat = [x for x in cols if yb[x] >= ymax - 2]
+    half = max(abs(min(flat) - cx), abs(max(flat) - cx)) if flat else 0
+    t30 = math.tan(math.radians(30)); ycut = cy + R - half * t30
+    out = np.zeros_like(a)
+    for x in cols:
+        yt = min(cy + R - abs(x - cx) * t30, ycut)          # base voluta: lati bassi dell'esagono, punta tagliata in piano
+        dy = int(round(yt - yb[x]))
+        if dy >= 0: out[dy:, x] = a[:a.shape[0] - dy, x]
+        else: out[:dy, x] = a[-dy:, x]
+    return Image.fromarray(out)
+
 def process(src, kind, name, out='out', bb=None):
     """bb: ritaglio da usare al posto di quello automatico (serve per le varianti stagionali: stessa posizione/scala della versione base)."""
     W, H, cx, cy, R, folder = SPEC[kind]
     im = remove_bg(Image.open(src)); bb = bb or im.getbbox(); im = im.crop(bb)
-    if kind == 'bblock':   # isolato: l'IA disegna in isometria 2:1 (lati a 26,6 gradi), la tessera ha i lati a 30 gradi: allungo in verticale di tan30/tan26,6 = 1,155 perche' le facciate siano parallele ai lati dell'esagono
-        im = im.resize((im.width, round(im.height * 1.1547)), Image.LANCZOS)
     hexw = 2 * R * .866
     s = hexw / im.width
     if kind in ('bhouse', 'bhouse2', 'bblock'):
@@ -56,6 +74,7 @@ def process(src, kind, name, out='out', bb=None):
         if im.height * s > maxh: s = maxh / im.height
         im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
         c = Image.new('RGBA', (W, H), (0, 0, 0, 0)); c.alpha_composite(im, (round(cx - im.width / 2), base_y - im.height))
+        if kind == 'bblock': c = fit_base(c, cx, cy, R)
         d = os.path.join(out, folder); os.makedirs(d, exist_ok=True); p = os.path.join(d, name + '.png'); c.save(p); return p
     maxh = cy + R - 4                                  # dalla cima della tela alla punta bassa dell'esagono
     if im.height * s > maxh: s = maxh / im.height
