@@ -41,7 +41,7 @@ def remove_bg(im, tol=34):
     al = Image.fromarray(alpha).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8))   # toglie l'alone chiaro sul bordo
     a[..., 3] = np.array(al); return Image.fromarray(a)
 
-def fit_base(c, cx, cy, R):
+def fit_base(c, cx, cy, R, lift=None):
     """Isolato: l'IA non rispetta l'angolo dei lati (disegna le facciate piu' ripide o piu' piatte dei 30 gradi della tessera).
     Sposto ogni colonna di pixel in verticale (i muri restano verticali) in modo che la base del blocco segua esattamente i due lati bassi
     dell'esagono; la parte piatta davanti (la casa che taglia la punta) resta piatta e larga come l'ha disegnata l'IA."""
@@ -53,9 +53,10 @@ def fit_base(c, cx, cy, R):
     ymax = yb.max(); flat = [x for x in cols if yb[x] >= ymax - 2]
     half = max(abs(min(flat) - cx), abs(max(flat) - cx)) if flat else 0
     t30 = math.tan(math.radians(30)); ycut = cy + R - half * t30
+    if lift is None: lift = R * .08   # striscia d'erba visibile sotto il blocco
     out = np.zeros_like(a)
     for x in cols:
-        yt = min(cy + R - abs(x - cx) * t30, ycut)          # base voluta: lati bassi dell'esagono, punta tagliata in piano
+        yt = min(cy + R - abs(x - cx) * t30, ycut) - lift   # base voluta: lati bassi dell'esagono (alzata di 'lift' per lasciare un po' d'erba sotto), punta tagliata in piano
         dy = int(round(yt - yb[x]))
         if dy >= 0: out[dy:, x] = a[:a.shape[0] - dy, x]
         else: out[:dy, x] = a[-dy:, x]
