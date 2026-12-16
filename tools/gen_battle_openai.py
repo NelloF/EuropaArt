@@ -200,6 +200,10 @@ def hex_ref(path):   # riferimento per l'isolato: plastico grigio del blocco (es
     d.line([v[5], v[4], b0, b1, v[2], v[1]], fill=(90, 90, 90), width=3)         # impronta a terra
     for p in (v[4], b0, b1, v[2]): d.line([p, up(p)], fill=(90, 90, 90), width=2)
     im.save(path); return path
+GUIDA_ISOLATO = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guida_isolato.png')   # isolato gia' riuscito e corretto (lati a 30 gradi, muri alti): forma da copiare
+GUIDE_NOTE = ("REFERENCE IMAGE = EXACT SHAPE TO COPY. The attached image is a finished city block of this game with the correct shape. Redraw it as a NEW block in the architectural style described below, "
+              "keeping EXACTLY the same outline, footprint, angles of every edge (the lower facades slant at the same angle), wall heights, number of floors and window rows, size and position on the canvas, and the same camera. "
+              "Change only the architecture and materials to the requested style, and make the roof details stronger: TALLER chimneys, LARGER and more projecting dormers, eaves and cornices that clearly overhang. Plain transparent/white background.\n")
 BLOCK_NOTE = ("REFERENCE IMAGE = MASSING MODEL. The attached grey shape is a plain clay model of the city block seen from the game camera: the light top face is where the roofs go, "
               "the three shaded faces are the street facades (one parallel to the lower-left edge, one small one facing the viewer, one parallel to the lower-right edge), and the dark line at the bottom is the ground footprint. "
               "Turn this model into houses KEEPING EXACTLY ITS SHAPE, ANGLES, PROPORTIONS AND POSITION: every facade stays in the plane of its grey face, wall bottoms on the footprint line; roofs, chimneys and dormers may rise a little above the top face. Do not draw the grey model itself.\n")
@@ -408,14 +412,15 @@ def main():
                             desc0 = CHIESA_OVERRIDE.get((st, kind), desc)
                             extra = (f" Variante {v + 1}: disposizione e altezze diverse dalle altre varianti." if nv > 1 else "") + CHIESA_VARIANT.get((kind, v), "")
                             rf = CHIESA_REF.get((st, kind)); rfp = os.path.join(RAW, rf + '.png') if rf else None
-                            if kind == 'isolato': d = obtain('house_' + base, BLOCK_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=hex_ref(os.path.join(RAW, 'ref_isolato.png')))   # isolato: l'esagono come impronta
+                            if kind == 'isolato' and os.path.exists(GUIDA_ISOLATO): d = obtain('house_' + base, GUIDE_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=GUIDA_ISOLATO)   # isolato: ridisegnato sulla guida (forma gia' giusta)
+                            elif kind == 'isolato': d = obtain('house_' + base, BLOCK_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=hex_ref(os.path.join(RAW, 'ref_isolato.png')))   # isolato: l'esagono come impronta
                             elif rfp and os.path.exists(rfp): d = obtain('house_' + base, REF_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=rfp)   # angolazione presa da una chiesa riuscita
                             else: d = obtain('house_' + base, HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra)
                             if not d: continue
                             rawb = save_raw(d, 'house_' + base)
                     if not os.path.exists(rawb): continue
                     bb = remove_bg(Image.open(rawb)).getbbox()
-                    hk = 'bhouse2' if kind == 'chiesa_grande' else 'bblock' if kind == 'isolato' else 'bhouse'   # isolato: riempie tutto l'esagono, base sul vertice basso   # la chiesa grande occupa 3 esagoni: tela a risoluzione doppia
+                    hk = 'bhouse2' if kind == 'chiesa_grande' else ('bblockg' if os.path.exists(GUIDA_ISOLATO) else 'bblock') if kind == 'isolato' else 'bhouse'   # isolato: riempie tutto l'esagono, base sul vertice basso   # la chiesa grande occupa 3 esagoni: tela a risoluzione doppia
                     if 'estate' in stagioni and not ex(os.path.join(OUT, 'bhouses', base + '.png')): process(rawb, hk, base, OUT, bb)
                     for s in [x for x in stagioni if x == 'inverno']:   # case: solo la base (usata in tutte le stagioni) e l'inverno (usata solo con la neve)
                         name = f'{base}_{s}'
