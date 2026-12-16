@@ -139,7 +139,7 @@ STILI = {  # stile = nome della citta' (come nei file bhouses/) -> architettura 
     'Torino': "Piedmontese Savoy houses in ochre and orange plaster with arcades, slate-grey roofs",
     'Kobenhavn': "Copenhagen houses in yellow and red-brown brick plaster, steep red tile roofs, some copper-green roofs",
     'Stockholm': "Stockholm Old Town houses in ochre, red and cream plaster with dark steep roofs",
-    'Konstantiniyye': "Ottoman wooden houses with projecting upper floors, red clay tile roofs, some domes and a small minaret",
+    'Konstantiniyye': "realistic 18th century Istanbul houses, NOT cartoonish (same realism, irregularity and weathering as European houses): rubble-stone or brick ground floor, upper floors of plaster or of weathered unpainted or faded-paint wooden boards projecting on simple wooden brackets, a few closed bay windows (cumba) with wooden lattice shutters, moderately pitched red-brown Turkish clay tile hipped roofs with wide plain wooden eaves, only a few short discreet chimneys; muted, dusty colours; NO domes, NO minarets, NO towers on the houses",
     'Amsterdam': "Amsterdam tall narrow gabled canal houses in dark brown and red brick with white window frames and stepped gables",
     'El-Djazair': "Algiers Ottoman-Mediterranean white-washed cube houses with flat terrace roofs, small blue windows, an arched doorway",
     'gen': "central European village houses: timber-framed and plaster walls, steep tiled roofs, small chimneys",
