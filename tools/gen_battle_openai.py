@@ -209,6 +209,7 @@ GUIDE_ROOF = {   # stili senza tetti europei: della guida si copia solo la piant
     'me': "flat roof terraces with low parapets at different levels, a few small domes, wooden roof beams sticking out of the walls, NO pitched roofs, NO roof tiles, NO dormers, NO chimneys",
     'El-Djazair': "flat whitewashed roof terraces with low parapets at different levels, NO pitched roofs, NO roof tiles, NO dormers, NO chimneys",
     'Tbilisi': "low-pitched or almost flat roofs of weathered reddish tile and metal sheet, long carved wooden balconies and loggias on the upper floors, NO dormers, only a few short chimneys",
+    'Konstantiniyye': "low-pitched Ottoman hipped roofs of red-brown clay tile with VERY wide overhanging wooden eaves, NO dormers, NO mansards, only a few short chimneys; upper floors of painted wooden boards (ochre, oxblood red, faded blue, grey) projecting over the street on curved wooden brackets, with many closed wooden bay windows (cumba) and lattice shutters, stone ground floor",
     'bal': "low-pitched terracotta tile hipped roofs with wide eaves, NO dormers, only a few short chimneys",
 }
 GUIDE_ROOF_NOTE = ("REFERENCE IMAGE = SHAPE OF THE WALLS ONLY. Copy from the attached image ONLY the footprint, the angles of the lower facades (about 30 degrees), the wall heights, number of floors, size and position on the canvas and the camera. "
