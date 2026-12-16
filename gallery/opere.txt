@@ -1,0 +1,140 @@
+Paris|L'incoronazione di Napoleone|Jacques-Louis David|1805-07
+Lyon|Ritratto di Madame Récamier|Jacques-Louis David|1800
+Marseille|L'entrata del porto di Marsiglia (Porti di Francia)|Claude-Joseph Vernet|1754
+Bordeaux|Prima veduta del porto di Bordeaux (Porti di Francia)|Claude-Joseph Vernet|1758
+Brest|Veduta del porto di Brest|Louis-Nicolas van Blarenberghe|1774
+Nantes|Veduta di Nantes|Nicolas Ozanne|1776
+Lille|La Grand-Place di Lille durante l'assedio del 1792|François-Louis-Joseph Watteau|1793 ca.
+Strasbourg|Rouget de Lisle canta la Marsigliese|Isidore Pils|1849
+Toulouse|La sventurata famiglia Calas|Carmontelle (inc. Delafosse)|1765
+Metz|Ritratto del maresciallo Ney|François Gérard|1805 ca.
+Nancy|Napoleone nel parco della Malmaison|Jean-Baptiste Isabey|1804
+Besançon|Ritratto di Charles Fourier|Jean Gigoux|1836
+Ajaccio|Bonaparte al ponte di Arcole|Antoine-Jean Gros|1796
+Avignon|Tempesta in mare|Claude-Joseph Vernet|1770 ca.
+London|Il Tamigi e la City da Richmond House|Canaletto|1747
+Liverpool|Whistlejacket|George Stubbs|1762
+Edinburgh|Il reverendo Walker pattina sul lago di Duddingston|Henry Raeburn|1795 ca.
+Dublin|Veduta di Dublino (serie di vedute)|James Malton|1790-99
+Gibilterra|La sortita della guarnigione di Gibilterra|John Trumbull|1789
+Plymouth|Napoleone a bordo del Bellerophon|Charles Lock Eastlake|1815
+Glasgow|Il Trongate di Glasgow|John Knox|1826 ca.
+Newcastle|Newcastle sul Tyne|J. M. W. Turner|1823 ca.
+Madrid|Il 3 maggio 1808|Francisco Goya|1814
+Barcelona|L'assedio di Barcellona del 1714|Jacques Rigaud|1714 ca.
+Valencia|Ritratto di Goya|Vicente López Portaña|1826
+Sevilla|Immacolata Concezione "di Soult"|Bartolomé Esteban Murillo|1678
+Bilbao|Veduta di Bilbao|Luis Paret y Alcázar|1784
+Las Palmas|Nelson ferito a Tenerife|Richard Westall|1806
+Palma|Veduta del porto e della città di Palma col castello di Bellver|anonimo|1900 ca.
+Ibiza|La famiglia di Carlo IV|Francisco Goya|1800
+Lisboa|Allegoria del terremoto di Lisbona|João Glama Ströberle|1760 ca.
+Porto|La ritirata di Soult da Porto, 12 maggio 1809|anonimo|1809 ca.
+Faro|Junot protegge la città di Lisbona|Domingos Sequeira|1808
+Wien|Vienna vista dal Belvedere|Bernardo Bellotto|1759-60
+Praha|La festa del Rosario|Albrecht Dürer|1506
+Budapest|L'assedio di Buda del 1686|Frans Geffels|1686 ca.
+Milano|Napoleone re d'Italia|Andrea Appiani|1805
+Lemberg|Ritratto di Francesco I d'Austria|Friedrich von Amerling|1832
+Zagreb|Ritratto di Maria Teresa|Martin van Meytens|1759 ca.
+Antwerpen|L'innalzamento della croce|Peter Paul Rubens|1610
+Bruxelles|La battaglia di Waterloo|Clément-Auguste Andrieux|1852
+Luxembourg|L'arciduca Carlo nella battaglia di Aspern|Johann Peter Krafft|1812
+Venezia|Il Bucintoro al molo nel giorno dell'Ascensione|Canaletto|1730 ca.
+Verona|Il martirio di San Giorgio|Paolo Veronese|1565
+Zara|Il banchetto di Cleopatra|Giovanni Battista Tiepolo|1744
+Berlin|Napoleone entra a Berlino|Charles Meynier|1810
+Breslau|Il concerto per flauto di Federico il Grande|Adolph Menzel|1852
+Hamburg|Il mattino|Philipp Otto Runge|1808
+Königsberg|Ritratto di Immanuel Kant|Johann Gottlieb Becker|1768
+Gdańsk|Il Giudizio Universale|Hans Memling|1467-71
+Leipzig|La battaglia di Lipsia|Vladimir Moshkov|1815
+Köln|L'altare dei patroni della città|Stefan Lochner|1442 ca.
+Dresden|Dresda dalla riva destra dell'Elba|Bernardo Bellotto|1748
+München|Ritratto di Massimiliano I di Baviera|Joseph Karl Stieler|1822
+Regensburg|Napoleone ferito a Ratisbona|Pierre Gautherot|1810
+Nürnberg|Autoritratto con pelliccia|Albrecht Dürer|1500
+Stuttgart|Ritratto di Friedrich Schiller|Anton Graff|1786-91
+Frankfurt|Goethe nella campagna romana|Johann Heinrich Wilhelm Tischbein|1787
+Münster|La ratifica della pace di Münster|Gerard ter Borch|1648
+Kassel|Ritratto di Girolamo Bonaparte re di Vestfalia|François-Joseph Kinson|1808 ca.
+Trier|Viandante sul mare di nebbia|Caspar David Friedrich|1818
+Warszawa|Veduta di Varsavia dalla terrazza del Castello Reale|Bernardo Bellotto|1773
+Kraków|Kościuszko giura sulla piazza del Mercato|Michał Stachowicz|1797 ca.
+Wilno|Veduta di Vilnius|Franciszek Smuglewicz|1790 ca.
+Minsk|Ritratto di Tadeusz Kościuszko|Karl Gottlieb Schweikart|1802
+Mitau|Ritratto di Luigi XVIII|Antoine-Jean Gros|1814
+Kowno|Napoleone passa il Niemen||1812 ca.
+Łuck|La battaglia di Grunwald|Jan Matejko|1878
+Kamieniec Podolski|Ritratto di Giovanni III Sobieski|Daniel Schultz|1677 ca.
+Żytomierz|Stanislao Augusto in abito dell'incoronazione|Marcello Bacciarelli|1768 ca.
+Poznań|Ritratto del principe Józef Poniatowski|Josef Grassi|1810
+Lublin|L'unione di Lublino|Jan Matejko|1869
+Grodno|Rejtan, la caduta della Polonia|Jan Matejko|1866
+Sankt-Peterburg|Veduta della piazza del Palazzo|Benjamin Paterssen|1801
+Moskva|Napoleone nella Mosca in fiamme|Albrecht Adam|1841
+Smolensk|La battaglia di Smolensk|Albrecht Adam|1820 ca.
+Kharkov|La nona onda|Ivan Aivazovsky|1850
+Rostov|Ritratto di Aleksandr Puškin|Orest Kiprensky|1827
+Sevastopol|La flotta del Mar Nero a Sebastopoli|Ivan Aivazovsky|1846
+Riga|Ritratto di Barclay de Tolly|George Dawe|1829
+Reval|Ritratto di Caterina d'Aragona|Michael Sittow|1502 ca.
+Kiev|Ritratto di Kutuzov|George Dawe|1829
+Odessa|Ritratto del duca di Richelieu|Thomas Lawrence|1818
+Nizhny Novgorod|Minin e Pozharsky|Mikhail Scotti|1850
+Kazan|Ritratto di Gavrila Derzhavin|Vladimir Borovikovsky|1811
+Roma|Galleria di vedute di Roma antica|Giovanni Paolo Panini|1758
+Napoli|Eruzione del Vesuvio|Pierre-Jacques Volaire|1777
+Palermo|Veduta di Palermo|Jakob Philipp Hackert|1790 ca.
+Messina|Il terremoto di Messina del 1783||1783
+Bari|Ritratto di Gioacchino Murat|Antoine-Jean Gros|1812
+Firenze|La Tribuna degli Uffizi|Johann Zoffany|1772-77
+Livorno|Ritratto di Elisa Bonaparte|Pietro Benvenuti|1809 ca.
+Genova|Andrea Doria come Nettuno|Agnolo Bronzino|1540 ca.
+Torino|Veduta di Torino dal lato dei giardini reali|Bernardo Bellotto|1745
+Nizza|Ritratto del maresciallo Masséna||1800 ca.
+Chambéry|Ritratto di Joseph de Maistre|Carl Christian Vogel von Vogelstein|1810
+Cagliari|Ritratto di Vittorio Emanuele I||1802 ca.
+Bologna|L'estasi di Santa Cecilia|Raffaello|1514-16
+Ancona|Ritratto di papa Pio VII|Jacques-Louis David|1805
+København|La battaglia di Copenaghen|Nicholas Pocock|1806 ca.
+Christiania|Veduta di Christiania|Johan Christian Dahl|1830 ca.
+Bergen|Veduta di Bergen|Johan Christian Dahl|1830 ca.
+Trondhjem|Naufragio sulla costa norvegese|Johan Christian Dahl|1832
+Stockholm|L'incoronazione di Gustavo III|Carl Gustaf Pilo|1782-93
+Göteborg|La signora col velo|Alexander Roslin|1768
+Helsingfors|La battaglia di Svensksund|Johan Tietrich Schoultz|1790 ca.
+Åbo|Ritratto di Gustavo III|Alexander Roslin|1777
+Vasa|Illustrazioni dei Racconti dell'alfiere Stål|Albert Edelfelt|1898-1900
+Umeå|La cucina|Pehr Hilleström|1780 ca.
+Luleå|Linneo in costume lappone|Martin Hoffman|1737
+Amsterdam|La ronda di notte|Rembrandt|1642
+Rotterdam|Ritratto di Erasmo da Rotterdam|Hans Holbein il Giovane|1523
+Groningen|I figli del mare|Jozef Israëls|1872
+Bern|Napoleone valica le Alpi|Jacques-Louis David|1801
+Zürich|La battaglia di Zurigo|François Bouchot|1837
+Genève|Ritratto di Jean-Jacques Rousseau|Allan Ramsay|1766
+Konstantiniyye|L'ambasciatore ricevuto dal sultano al Topkapı|Jean-Baptiste Vanmour|1727 ca.
+Atina|L'Acropoli di Atene|Leo von Klenze|1846
+Selânik|Dama turca con la serva|Jean-Étienne Liotard|1742 ca.
+Sofya|Danza turca|Jean-Baptiste Vanmour|1720 ca.
+București|Veduta presso Bucarest|Luigi Mayer|1810
+Belgrad|L'assedio di Belgrado del 1789|Friedrich Ludwig Neubauer (incisione)|1789
+İzmir|Veduta della città e della baia di Smirne|Havil (incisione)|1818
+Halep|La moschea di Latakia|Luigi Mayer|1810
+Lefkoşa|Veduta di Costantinopoli (Vedute dei domini ottomani)|Luigi Mayer|1810
+Kandiye|Veduta di Toledo|El Greco|1596-1600
+İskenderiye|La battaglia di Abukir|Antoine-Jean Gros|1806
+Kahire|Vue du Sphinx et de la grande pyramide (tavola della Description de l'Égypte)|Commissione delle scienze e delle arti d'Egitto|1822
+Süveyş|Bonaparte davanti alla Sfinge|Jean-Léon Gérôme|1886
+Kudüs|Bonaparte visita gli appestati di Giaffa|Antoine-Jean Gros|1804
+Tunisi|Ritratto di Mulay Ahmad, re di Tunisi|Peter Paul Rubens|1609 ca.
+El-Djazaïr|Il bombardamento di Algeri|George Chambers|1836
+Tarabulus|L'incendio della fregata Philadelphia|Edward Moran|1897
+Fès|Il sultano del Marocco e il suo seguito|Eugène Delacroix|1845
+Rabat|Fantasia araba|Eugène Delacroix|1833
+Marrakech|Cavalieri marocchini|Eugène Delacroix|1832 ca.
+Tbilisi|Ritratto del re Eraclio II|anonimo georgiano|XVIII sec.
+Kutaisi|Ritratto del principe Alessandro d'Imerezia|anonimo|XVIII sec.
+Nalchik|L'assalto di Akhulgo|Franz Roubaud|1888
+Maikop|Episodio della guerra del Caucaso|Franz Roubaud|1890 ca.
