@@ -205,6 +205,15 @@ GUIDA_ISOLATO = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'guida_
 GUIDE_NOTE = ("REFERENCE IMAGE = EXACT SHAPE TO COPY. The attached image is a finished city block of this game with the correct shape. Redraw it as a NEW block in the architectural style described below, "
               "keeping EXACTLY the same outline, footprint, angles of every edge (the lower facades slant at the same angle), wall heights, number of floors and window rows, size and position on the canvas, and the same camera. "
               "Change only the architecture and materials to the requested style, and make the roof details stronger: TALLER chimneys, LARGER and more projecting dormers, eaves and cornices that clearly overhang. ONLY ordinary townhouses: NO domes, NO minarets, NO towers, NO church or mosque, even if the style below mentions them. The two side facades must slant exactly like the lower edges of the reference (about 30 degrees), NOT frontal. Plain transparent/white background.\n")
+GUIDE_ROOF = {   # stili senza tetti europei: della guida si copia solo la pianta e i muri, i tetti seguono lo stile
+    'me': "flat roof terraces with low parapets at different levels, a few small domes, wooden roof beams sticking out of the walls, NO pitched roofs, NO roof tiles, NO dormers, NO chimneys",
+    'El-Djazair': "flat whitewashed roof terraces with low parapets at different levels, NO pitched roofs, NO roof tiles, NO dormers, NO chimneys",
+    'Tbilisi': "low-pitched or almost flat roofs of weathered reddish tile and metal sheet, long carved wooden balconies and loggias on the upper floors, NO dormers, only a few short chimneys",
+    'bal': "low-pitched terracotta tile hipped roofs with wide eaves, NO dormers, only a few short chimneys",
+}
+GUIDE_ROOF_NOTE = ("REFERENCE IMAGE = SHAPE OF THE WALLS ONLY. Copy from the attached image ONLY the footprint, the angles of the lower facades (about 30 degrees), the wall heights, number of floors, size and position on the canvas and the camera. "
+                   "IGNORE its roofs, dormers and chimneys completely: the roofs must be typical of the style described below: {roof}. "
+                   "ONLY ordinary townhouses: NO minarets, NO towers, NO church or mosque. Plain transparent/white background.\n")
 BLOCK_NOTE = ("REFERENCE IMAGE = MASSING MODEL. The attached grey shape is a plain clay model of the city block seen from the game camera: the light top face is where the roofs go, "
               "the three shaded faces are the street facades (one parallel to the lower-left edge, one small one facing the viewer, one parallel to the lower-right edge), and the dark line at the bottom is the ground footprint. "
               "Turn this model into houses KEEPING EXACTLY ITS SHAPE, ANGLES, PROPORTIONS AND POSITION: every facade stays in the plane of its grey face, wall bottoms on the footprint line; roofs, chimneys and dormers may rise a little above the top face. Do not draw the grey model itself.\n")
@@ -413,7 +422,7 @@ def main():
                             desc0 = CHIESA_OVERRIDE.get((st, kind), desc)
                             extra = (f" Variante {v + 1}: disposizione e altezze diverse dalle altre varianti." if nv > 1 else "") + CHIESA_VARIANT.get((kind, v), "")
                             rf = CHIESA_REF.get((st, kind)); rfp = os.path.join(RAW, rf + '.png') if rf else None
-                            if kind == 'isolato' and os.path.exists(GUIDA_ISOLATO): d = obtain('house_' + base, GUIDE_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=GUIDA_ISOLATO)   # isolato: ridisegnato sulla guida (forma gia' giusta)
+                            if kind == 'isolato' and os.path.exists(GUIDA_ISOLATO): d = obtain('house_' + base, (GUIDE_ROOF_NOTE.format(roof=GUIDE_ROOF[st]) if st in GUIDE_ROOF else GUIDE_NOTE) + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=GUIDA_ISOLATO)   # isolato: ridisegnato sulla guida (forma gia' giusta)
                             elif kind == 'isolato': d = obtain('house_' + base, BLOCK_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=hex_ref(os.path.join(RAW, 'ref_isolato.png')))   # isolato: l'esagono come impronta
                             elif rfp and os.path.exists(rfp): d = obtain('house_' + base, REF_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=rfp)   # angolazione presa da una chiesa riuscita
                             else: d = obtain('house_' + base, HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra)
