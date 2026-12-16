@@ -16,6 +16,8 @@ Uso:
   python gen_battle_openai.py --cosa terreno           # solo tessere   (terreno | alberi | case | oggetti, anche piu' d'uno)
   python gen_battle_openai.py --cosa alberi --regione freddo --stagioni inverno
   python gen_battle_openai.py --cosa case --stile Roma Paris --stagioni estate inverno
+  python gen_battle_openai.py --cosa case --tipi isolato --stile gen --stagioni estate   # PROVA: isolato (blocco di case che riempie l'esagono) per lo stile generico
+  python gen_battle_openai.py --cosa case --tipi isolato --stagioni estate inverno            # isolati di tutti gli stili, con la neve
   python gen_battle_openai.py --cosa case --stile gen Roma --stagioni estate inverno   # include anche chiesa_piccola/chiesa_grande (stesse varianti delle case)
   python gen_battle_openai.py --cosa case --tipi chiesa_piccola chiesa_grande --stagioni estate inverno   # SOLO le chiese, tutti gli stili
   python gen_battle_openai.py --cosa case --stile Firenze Konstantiniyye --tipi chiesa_grande --stagioni estate inverno --rifai   # rigenera (a pagamento) le chiese grandi con l'angolo isometrico corretto
@@ -24,6 +26,7 @@ Uso:
   python gen_battle_openai.py --cosa oggetti --solo muretto tronchi staccionata barricata   # solo i nuovi elementi decorativi (muretto, pila di tronchi, staccionata, barricata)
   python gen_battle_openai.py --cosa oggetti --solo statua                                   # solo le statue/fontane di piazza
   python gen_battle_openai.py --cosa terreno --terreno bosco pianura --stagioni autunno
+  python gen_battle_openai.py --cosa terreno --terreno pianura_deserto collina_deserto --stagioni primavera estate autunno   # terreno desertico
   python gen_battle_openai.py --cosa terreno --terreno pavimento      # selciato delle citta' (4 stagioni) -> out_battle/terrain/<stagione>_pavimento.png
   python gen_battle_openai.py --rifai ...              # rigenera anche i file gia' esistenti (chiama l'API)
   python gen_battle_openai.py --cosa oggetti --solo rovine_casa   # macerie della casa crollata (base + neve)
@@ -44,6 +47,11 @@ STYLE = """Stile: dipinto a olio di epoca napoleonica, pennellate organiche, col
 
 # ---------------------------------------------------------------- TESSERE DEL TERRENO (esagono con la punta in alto, 99x114 -> qui 198x228)
 TW, TH = 198, 228
+DESERT_LOOK = {   # niente inverno: nelle zone desertiche si usa l'autunno
+    'primavera': "spring: pale warm ochre sand, a few tiny dry sprigs, soft clear light",
+    'estate': "summer: bleached pale sand and sun-baked stone, harsh bright golden light, strong dry look",
+    'autunno': "autumn: warm ochre, tan and reddish-brown earth and stone, soft low golden light",
+}
 SEASON_LOOK = {
     'primavera': "spring: fresh light green, small wildflowers, soft bright morning light",
     'estate': "summer: lush full green and yellow-green, warm golden light",
@@ -55,6 +63,8 @@ TERR = {  # nome -> descrizione del soggetto ({s} = look stagionale); le chiavi 
     'campo': "a ploughed farmland field seen from above filling the whole tile: neat straight parallel furrows of tilled earth, all running in the same diagonal direction, bare soil only, absolutely NO crops, NO wheat ears, NO standing plants (the ears of grain are added separately in the game). {s} (spring: dark moist soil with the faintest green sprouts in the furrows; summer: dry warm brown soil; autumn: golden-brown stubble and dry earth; winter: furrows with snow in the grooves and dusted ridges).",
     'palude': "a flooded marsh / swamp seen from above filling the whole tile: MOSTLY WATER (about 65% of the tile is shallow dark murky water with reflections of the sky), with only small scattered islets of tussocky grass, reeds, sedge and a few cattails, patches of green duckweed and algae on the water, wet dark mud edges. A real waterlogged bog, clearly wet everywhere, not meadow with puddles. No deep open lake, no trees, no buildings. {s} (spring: fresh green reeds, bright water; summer: lush reeds, warm greenish-brown water; autumn: rusty brown reeds, dull grey-brown water; winter: mostly frozen water with pale ice and snow on the tussocks).",
     'collina': "a gently rolling hill with soft ridge shading and short grass, slightly drier earth showing. {s}",
+    'pianura_deserto': "arid rocky desert plain seen from above filling the whole tile: packed sandy-ochre earth with cracked dry soil, scattered small stones and gravel, flat and open, with very few tiny dry tufts, NO green grass, NO dunes, NO large rocks. {s}",
+    'collina_deserto': "a desert dune hill seen from above filling the whole tile: soft rounded sand dunes with wind-rippled crests and gentle shading, a few exposed pale rocky outcrops and stones, almost no vegetation, NO green grass. {s}",
     'bosco': "{g}. {s} {w}",   # il bosco dipende anche dalla REGIONE (vedi REG)
     'mare': "calm open sea water, deep blue, with a few very subtle brush-stroke ripples, absolutely no land, no foam, no boats. {s} (in winter: cold grey-blue sea, NO ice).",
     'mare_battaglia': "plain open sea water seen from above, deep blue, perfectly smooth and uniform, no waves drawn, no land, no foam. {s} (in winter: cold grey-blue sea, NO ice).",
@@ -140,6 +150,7 @@ STILI = {  # stile = nome della citta' (come nei file bhouses/) -> architettura 
 KINDS = {  # tipo -> (descrizione, varianti)
     'casa': ("TWO small separate houses of different sizes, one slightly in front of the other, with little space between them", 2),
     'case': ("a dense group of FIVE or SIX houses of different sizes and heights, closely packed like a small city block, one or two with an extra floor", 2),
+    'isolato': ("ONE complete compact CITY BLOCK that fills the WHOLE hexagonal tile from edge to edge: a continuous ring of 8 to 12 attached townhouses of different widths and heights (two to four floors) built along all six sides of a hexagonal plot, walls and roofs touching each other with NO gaps between them, so that seen from above the whole block forms one single dense mass whose footprint is a flat hexagon about 1.75 times as wide as it is deep, covering the entire tile; a small inner courtyard is hidden behind the roofs; NO street, NO square, NO tree, NO space left empty around or inside the block", 2),
     'palazzo': ("ONE large imposing stately building (a town palace of three floors, with a small cupola or pediment) and one small house in front of it", 1),
     'chiesa_piccola': ("ONE small parish church or village church: a simple single-nave church with a modest facade and ONE small bell tower or bellcote, no surrounding houses", 2),
     'chiesa_grande': ("ONE large imposing cathedral or city church: a grand facade, a tall prominent bell tower or dome standing clearly above and behind the roofline (NOT sunken into or merged with the roof, its full rounded or drum shape clearly visible against the sky), richer architectural detail than the parish church, no surrounding houses", 1),
@@ -357,10 +368,12 @@ def main():
             else: jobs.append((t, t if t in TERR else '*' + t, None))
         for t, key, rg in jobs:
             for s in stagioni:
+                if t.endswith('_deserto') and s == 'inverno': continue   # l'inverno desertico usa l'autunno
                 out = os.path.join(OUT, 'terrain', f'{s}_{t}.png')
                 if ex(out): continue
                 print('-> terreno', s, t, flush=True)
                 if rg: txt = TERR[key].format(g=REG[rg][1], s=SEASON_LOOK[s] if rg != 'arido' and rg != 'mediterraneo' else REG[rg][3][s], w='' if rg != 'temperato' else "In winter the trees are bare or snow-laden, in autumn crowns are orange, red and gold.")
+                elif t.endswith('_deserto'): txt = TERR[key].format(s=DESERT_LOOK[s])
                 else: txt = TERR[key].format(s=SEASON_LOOK[s])
                 d = obtain(f'terr_{s}_{t}', TPROMPT.format(sogg=txt))
                 if d:
@@ -384,7 +397,7 @@ def main():
                             rawb = save_raw(d, 'house_' + base)
                     if not os.path.exists(rawb): continue
                     bb = remove_bg(Image.open(rawb)).getbbox()
-                    hk = 'bhouse2' if kind == 'chiesa_grande' else 'bhouse'   # la chiesa grande occupa 3 esagoni: tela a risoluzione doppia
+                    hk = 'bhouse2' if kind == 'chiesa_grande' else 'bblock' if kind == 'isolato' else 'bhouse'   # isolato: riempie tutto l'esagono, base sul vertice basso   # la chiesa grande occupa 3 esagoni: tela a risoluzione doppia
                     if 'estate' in stagioni and not ex(os.path.join(OUT, 'bhouses', base + '.png')): process(rawb, hk, base, OUT, bb)
                     for s in [x for x in stagioni if x == 'inverno']:   # case: solo la base (usata in tutte le stagioni) e l'inverno (usata solo con la neve)
                         name = f'{base}_{s}'
