@@ -209,8 +209,11 @@ GUIDE_ROOF = {   # stili senza tetti europei: della guida si copia solo la piant
     'me': "flat roof terraces with low parapets at different levels, a few small domes, wooden roof beams sticking out of the walls, NO pitched roofs, NO roof tiles, NO dormers, NO chimneys",
     'El-Djazair': "flat whitewashed roof terraces with low parapets at different levels, NO pitched roofs, NO roof tiles, NO dormers, NO chimneys",
     'Tbilisi': "low-pitched or almost flat roofs of weathered reddish tile and metal sheet, long carved wooden balconies and loggias on the upper floors, NO dormers, only a few short chimneys",
-    'Konstantiniyye': "low-pitched Ottoman hipped roofs of red-brown clay tile with VERY wide overhanging wooden eaves, NO dormers, NO mansards, only a few short chimneys; upper floors of painted wooden boards (ochre, oxblood red, faded blue, grey) projecting over the street on curved wooden brackets, with many closed wooden bay windows (cumba) and lattice shutters, stone ground floor",
     'bal': "low-pitched terracotta tile hipped roofs with wide eaves, NO dormers, only a few short chimneys",
+}
+GUIDE_EXTRA = {   # stili che copiano tutta la guida (forma e tetti alti) ma con dettagli propri
+    'Konstantiniyye': "STYLE OVERRIDE: keep the roofs as high, steep and large as in the reference (same roof outline and height), but make them Ottoman: red-brown clay tile hipped roofs with wide overhanging wooden eaves on curved brackets, NO dormers (replace them with plain tiled roof), a few chimneys. "
+                      "Walls: stone ground floor, upper floors of painted wooden boards (ochre, oxblood red, faded blue, grey) projecting on curved wooden brackets, many closed wooden bay windows (cumba) with lattice shutters. It must look clearly Ottoman Istanbul, NOT French or central European.\n",
 }
 GUIDE_ROOF_NOTE = ("REFERENCE IMAGE = SHAPE OF THE WALLS ONLY. Copy from the attached image ONLY the footprint, the angles of the lower facades (about 30 degrees), the wall heights, number of floors, size and position on the canvas and the camera. CAMERA EXACTLY AS IN THE REFERENCE: high view looking DOWN at about 30 degrees, the whole roof surface clearly seen from ABOVE and filling the upper part of the picture as in the reference, NOT a low side view; the block must be as TALL as the reference (same wall height in pixels, same number of floors) and the roofs as large on the canvas as the reference's roofs. "
                    "IGNORE the shape of its roofs, dormers and chimneys completely: the roofs must be typical of the style described below: {roof}. "
@@ -423,7 +426,7 @@ def main():
                             desc0 = CHIESA_OVERRIDE.get((st, kind), desc)
                             extra = (f" Variante {v + 1}: disposizione e altezze diverse dalle altre varianti." if nv > 1 else "") + CHIESA_VARIANT.get((kind, v), "")
                             rf = CHIESA_REF.get((st, kind)); rfp = os.path.join(RAW, rf + '.png') if rf else None
-                            if kind == 'isolato' and os.path.exists(GUIDA_ISOLATO): d = obtain('house_' + base, (GUIDE_ROOF_NOTE.format(roof=GUIDE_ROOF[st]) if st in GUIDE_ROOF else GUIDE_NOTE) + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=GUIDA_ISOLATO)   # isolato: ridisegnato sulla guida (forma gia' giusta)
+                            if kind == 'isolato' and os.path.exists(GUIDA_ISOLATO): d = obtain('house_' + base, (GUIDE_ROOF_NOTE.format(roof=GUIDE_ROOF[st]) if st in GUIDE_ROOF else GUIDE_NOTE + GUIDE_EXTRA.get(st, '')) + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=GUIDA_ISOLATO)   # isolato: ridisegnato sulla guida (forma gia' giusta)
                             elif kind == 'isolato': d = obtain('house_' + base, BLOCK_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=hex_ref(os.path.join(RAW, 'ref_isolato.png')))   # isolato: l'esagono come impronta
                             elif rfp and os.path.exists(rfp): d = obtain('house_' + base, REF_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=rfp)   # angolazione presa da una chiesa riuscita
                             else: d = obtain('house_' + base, HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra)
