@@ -33,7 +33,7 @@ Uso:
   python gen_battle_openai.py --cosa oggetti --solo mercato   # mercato con le bancarelle sui lati dell'esagono (base + neve)
   python gen_battle_openai.py --riprocessa --cosa oggetti   # rifa solo il ritaglio dalle immagini gia' scaricate in raw_battle/ (GRATIS, nessuna chiamata)
 Variabili opzionali: IMG_MODEL (default gpt-image-2.5-sunburst), QUALITY (low|medium|high, default medium)."""
-import os, random, sys, base64, argparse, math, random, zlib
+import os, math, random, sys, base64, argparse, zlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageChops, ImageOps
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -150,7 +150,7 @@ STILI = {  # stile = nome della citta' (come nei file bhouses/) -> architettura 
 KINDS = {  # tipo -> (descrizione, varianti)
     'casa': ("TWO small separate houses of different sizes, one slightly in front of the other, with little space between them", 2),
     'case': ("a dense group of FIVE or SIX houses of different sizes and heights, closely packed like a small city block, one or two with an extra floor", 2),
-    'isolato': ("ONE complete compact CITY BLOCK that fills the WHOLE hexagonal tile from edge to edge: a continuous ring of 8 to 12 attached townhouses of different widths and heights (two to four floors) built along all six sides of a hexagonal plot, walls and roofs touching each other with NO gaps between them, so that seen from above the whole block forms one single dense mass whose footprint is a flat hexagon about 1.75 times as wide as it is deep, covering the entire tile; a small inner courtyard is hidden behind the roofs; NO street, NO square, NO tree, NO space left empty around or inside the block", 2),
+    'isolato': ("ONE complete compact CITY BLOCK of 8 to 12 attached townhouses of different widths and heights (two or three floors, NOT taller), walls and roofs touching each other with NO gaps, forming one single dense mass. Its ground footprint must be EXACTLY the grey hexagon of the reference image (same shape, same proportions, same position on the canvas: pointed top, two vertical sides, pointed bottom; the hexagon is a little taller than wide): the house fronts stand along the edges of that hexagon and the roofs cover the whole hexagon; the front corner at the bottom may be cut flat by one house facing the viewer. A small inner courtyard is hidden behind the roofs. Do NOT draw the grey hexagon itself; NO street, NO square, NO tree, NOTHING outside the hexagon", 2),
     'palazzo': ("ONE large imposing stately building (a town palace of three floors, with a small cupola or pediment) and one small house in front of it", 1),
     'chiesa_piccola': ("ONE small parish church or village church: a simple single-nave church with a modest facade and ONE small bell tower or bellcote, no surrounding houses", 2),
     'chiesa_grande': ("ONE large imposing cathedral or city church: a grand facade, a tall prominent bell tower or dome standing clearly above and behind the roofline (NOT sunken into or merged with the roof, its full rounded or drum shape clearly visible against the sky), richer architectural detail than the parish church, no surrounding houses", 1),
@@ -186,6 +186,14 @@ RUIN_EDIT = ("Redraw THIS SAME kind of rubble heap - same painting style, same m
              "about 1.6 times as wide as it is deep, with loose stones and bricks scattered unevenly at its edges (no straight border, no geometric shape). "
              "It is the rubble of a whole small collapsed house, so make the heap a bit larger and fuller than the reference, with one or two short broken stumps of wall and a fallen wooden beam. "
              "No fire, no smoke, no people, no grass, no ground texture beyond the debris, transparent background.")
+def hex_ref(path):   # riferimento per l'isolato: l'esagono della tessera (198x228, punta in alto) in grigio su bianco, dove appoggiare il blocco di case
+    from PIL import ImageDraw
+    if os.path.exists(path): return path
+    im = Image.new('RGB', (1024, 1024), (255, 255, 255)); d = ImageDraw.Draw(im); R = 420; cx, cy = 512, 560
+    d.polygon([(cx + R * math.cos(math.radians(60 * k - 90)) * .99, cy + R * math.sin(math.radians(60 * k - 90)) * .985) for k in range(6)], fill=(170, 170, 170))
+    im.save(path); return path
+BLOCK_NOTE = ("REFERENCE IMAGE = FOOTPRINT ONLY. The grey hexagon in the attached image is the hexagonal ground tile as seen from the game camera. "
+              "Build the city block standing exactly on it (footprint = the grey hexagon, same proportions and placement), buildings rising upwards from it. Do not reproduce the grey colour.\n")
 REF_NOTE = ("REFERENCE IMAGE = CAMERA ONLY. Use the attached image ONLY as a guide for the camera angle, the isometric projection and the size on the canvas: "
             "draw a COMPLETELY DIFFERENT building (described below) with EXACTLY the same isometric camera angle, the same orientation of the base (nearest corner at the bottom centre, "
             "both base edges receding at the same shallow angle as in the reference - in true 2:1 isometric the long side walls rise only about 26 degrees from horizontal, NOT 35-45 degrees), the same strictly parallel lines (no perspective convergence) and the same overall footprint size. "
@@ -391,7 +399,8 @@ def main():
                             desc0 = CHIESA_OVERRIDE.get((st, kind), desc)
                             extra = (f" Variante {v + 1}: disposizione e altezze diverse dalle altre varianti." if nv > 1 else "") + CHIESA_VARIANT.get((kind, v), "")
                             rf = CHIESA_REF.get((st, kind)); rfp = os.path.join(RAW, rf + '.png') if rf else None
-                            if rfp and os.path.exists(rfp): d = obtain('house_' + base, REF_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=rfp)   # angolazione presa da una chiesa riuscita
+                            if kind == 'isolato': d = obtain('house_' + base, BLOCK_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=hex_ref(os.path.join(RAW, 'ref_esagono.png')))   # isolato: l'esagono come impronta
+                            elif rfp and os.path.exists(rfp): d = obtain('house_' + base, REF_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=rfp)   # angolazione presa da una chiesa riuscita
                             else: d = obtain('house_' + base, HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra)
                             if not d: continue
                             rawb = save_raw(d, 'house_' + base)
