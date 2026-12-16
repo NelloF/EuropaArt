@@ -150,7 +150,7 @@ STILI = {  # stile = nome della citta' (come nei file bhouses/) -> architettura 
 KINDS = {  # tipo -> (descrizione, varianti)
     'casa': ("TWO small separate houses of different sizes, one slightly in front of the other, with little space between them", 2),
     'case': ("a dense group of FIVE or SIX houses of different sizes and heights, closely packed like a small city block, one or two with an extra floor", 2),
-    'isolato': ("ONE complete compact CITY BLOCK of only 5 to 7 attached townhouses (fewer and larger houses, each one wide), TALL houses of three or four floors, walls and roofs touching each other with NO gaps, forming one single dense mass. Its ground footprint is EXACTLY the grey hexagon of the reference image (same shape, proportions and position; pointed top, two vertical sides, pointed bottom). Layout: at the front-bottom ONE house with its facade facing the viewer, cutting the bottom point of the hexagon flat; at the LEFT one house whose long front facade runs exactly PARALLEL to the lower-left edge of the hexagon (slanted wall along that edge, not facing the viewer); at the RIGHT one house whose long front facade runs exactly PARALLEL to the lower-right edge of the hexagon; the remaining houses stand along the upper edges at the back. Walls start exactly on the hexagon edges, and because the houses are tall their upper floors and roofs rise well ABOVE the top of the hexagon, overflowing it upwards (that is correct and wanted). A small inner courtyard is hidden behind the roofs. Do NOT draw the grey hexagon itself; NO street, NO square, NO tree, NOTHING outside the hexagon at ground level", 2),
+    'isolato': ("ONE complete compact CITY BLOCK of only 5 to 7 attached townhouses (fewer and larger houses, each one wide), TALL houses of three or four floors, walls and roofs touching each other with NO gaps, forming one single dense mass. It follows EXACTLY the grey massing model of the reference image. Layout: at the front-bottom ONE house with its facade facing the viewer (the small front face of the model); at the LEFT one house whose long facade lies on the face parallel to the lower-left edge; at the RIGHT one house whose long facade lies on the face parallel to the lower-right edge; the remaining houses fill the top face behind them, their roofs rising a little above it. A small inner courtyard is hidden behind the roofs. Do NOT draw the grey hexagon itself; NO street, NO square, NO tree, NOTHING outside the hexagon at ground level", 2),
     'palazzo': ("ONE large imposing stately building (a town palace of three floors, with a small cupola or pediment) and one small house in front of it", 1),
     'chiesa_piccola': ("ONE small parish church or village church: a simple single-nave church with a modest facade and ONE small bell tower or bellcote, no surrounding houses", 2),
     'chiesa_grande': ("ONE large imposing cathedral or city church: a grand facade, a tall prominent bell tower or dome standing clearly above and behind the roofline (NOT sunken into or merged with the roof, its full rounded or drum shape clearly visible against the sky), richer architectural detail than the parish church, no surrounding houses", 1),
@@ -186,14 +186,23 @@ RUIN_EDIT = ("Redraw THIS SAME kind of rubble heap - same painting style, same m
              "about 1.6 times as wide as it is deep, with loose stones and bricks scattered unevenly at its edges (no straight border, no geometric shape). "
              "It is the rubble of a whole small collapsed house, so make the heap a bit larger and fuller than the reference, with one or two short broken stumps of wall and a fallen wooden beam. "
              "No fire, no smoke, no people, no grass, no ground texture beyond the debris, transparent background.")
-def hex_ref(path):   # riferimento per l'isolato: l'esagono della tessera (198x228, punta in alto) in grigio su bianco, dove appoggiare il blocco di case
+def hex_ref(path):   # riferimento per l'isolato: plastico grigio del blocco (esagono della tessera 198x228 con la punta bassa tagliata, muri estrusi verso l'alto)
     from PIL import ImageDraw
     if os.path.exists(path): return path
-    im = Image.new('RGB', (1024, 1024), (255, 255, 255)); d = ImageDraw.Draw(im); R = 420; cx, cy = 512, 560
-    d.polygon([(cx + R * math.cos(math.radians(60 * k - 90)) * .99, cy + R * math.sin(math.radians(60 * k - 90)) * .985) for k in range(6)], fill=(170, 170, 170))
+    im = Image.new('RGB', (1024, 1024), (255, 255, 255)); d = ImageDraw.Draw(im); R = 360; cx, cy = 512, 640; Hh = R * .62   # altezza dei muri sullo schermo
+    v = [(cx + R * math.cos(math.radians(60 * k - 90)) * .99, cy + R * math.sin(math.radians(60 * k - 90)) * .985) for k in range(6)]   # 0 alto, 1 alto-dx, 2 basso-dx, 3 basso, 4 basso-sx, 5 alto-sx
+    t = .36; b1 = (v[3][0] + (v[2][0] - v[3][0]) * t, v[3][1] + (v[2][1] - v[3][1]) * t); b0 = (v[3][0] + (v[4][0] - v[3][0]) * t, v[3][1] + (v[4][1] - v[3][1]) * t)   # punta bassa tagliata piatta
+    base = [v[0], v[1], v[2], b1, b0, v[4], v[5]]; up = lambda p: (p[0], p[1] - Hh)
+    d.polygon([up(p) for p in base], fill=(205, 205, 205))                       # tetti (faccia in alto)
+    d.polygon([v[4], b0, up(b0), up(v[4])], fill=(185, 185, 185))                # facciata parallela al lato basso-sinistro
+    d.polygon([b0, b1, up(b1), up(b0)], fill=(160, 160, 160))                    # facciata davanti (taglia la punta)
+    d.polygon([b1, v[2], up(v[2]), up(b1)], fill=(130, 130, 130))                # facciata parallela al lato basso-destro
+    d.line([v[5], v[4], b0, b1, v[2], v[1]], fill=(90, 90, 90), width=3)         # impronta a terra
+    for p in (v[4], b0, b1, v[2]): d.line([p, up(p)], fill=(90, 90, 90), width=2)
     im.save(path); return path
-BLOCK_NOTE = ("REFERENCE IMAGE = FOOTPRINT ONLY. The grey hexagon in the attached image is the hexagonal ground tile as seen from the game camera. "
-              "Build the city block standing exactly on it (footprint = the grey hexagon, same proportions and placement), buildings rising upwards from it. Do not reproduce the grey colour.\n")
+BLOCK_NOTE = ("REFERENCE IMAGE = MASSING MODEL. The attached grey shape is a plain clay model of the city block seen from the game camera: the light top face is where the roofs go, "
+              "the three shaded faces are the street facades (one parallel to the lower-left edge, one small one facing the viewer, one parallel to the lower-right edge), and the dark line at the bottom is the ground footprint. "
+              "Turn this model into houses KEEPING EXACTLY ITS SHAPE, ANGLES, PROPORTIONS AND POSITION: every facade stays in the plane of its grey face, wall bottoms on the footprint line; roofs, chimneys and dormers may rise a little above the top face. Do not draw the grey model itself.\n")
 REF_NOTE = ("REFERENCE IMAGE = CAMERA ONLY. Use the attached image ONLY as a guide for the camera angle, the isometric projection and the size on the canvas: "
             "draw a COMPLETELY DIFFERENT building (described below) with EXACTLY the same isometric camera angle, the same orientation of the base (nearest corner at the bottom centre, "
             "both base edges receding at the same shallow angle as in the reference - in true 2:1 isometric the long side walls rise only about 26 degrees from horizontal, NOT 35-45 degrees), the same strictly parallel lines (no perspective convergence) and the same overall footprint size. "
@@ -399,7 +408,7 @@ def main():
                             desc0 = CHIESA_OVERRIDE.get((st, kind), desc)
                             extra = (f" Variante {v + 1}: disposizione e altezze diverse dalle altre varianti." if nv > 1 else "") + CHIESA_VARIANT.get((kind, v), "")
                             rf = CHIESA_REF.get((st, kind)); rfp = os.path.join(RAW, rf + '.png') if rf else None
-                            if kind == 'isolato': d = obtain('house_' + base, BLOCK_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=hex_ref(os.path.join(RAW, 'ref_esagono.png')))   # isolato: l'esagono come impronta
+                            if kind == 'isolato': d = obtain('house_' + base, BLOCK_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=hex_ref(os.path.join(RAW, 'ref_isolato.png')))   # isolato: l'esagono come impronta
                             elif rfp and os.path.exists(rfp): d = obtain('house_' + base, REF_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=rfp)   # angolazione presa da una chiesa riuscita
                             else: d = obtain('house_' + base, HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra)
                             if not d: continue
