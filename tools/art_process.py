@@ -41,6 +41,26 @@ def remove_bg(im, tol=34):
     al = Image.fromarray(alpha).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8))   # toglie l'alone chiaro sul bordo
     a[..., 3] = np.array(al); return Image.fromarray(a)
 
+WALL_K = 2.0   # isolato: i muri (stessi piani e finestre) diventano alti WALL_K volte; i tetti restano uguali e salgono
+
+def tall_walls(c, k):
+    """Allunga solo la fascia dei muri: per ogni colonna, dalla base fino all'altezza dei muri della facciata davanti (stimata sulla colonna centrale
+    come il 42% della sagoma), la fascia viene stirata di k in verticale; tutto quello che sta sopra (tetti) sale della stessa quantita' in ogni colonna, quindi non si deforma."""
+    a = np.array(c); al = a[..., 3] > 100; Hc, Wd = al.shape
+    cols = [x for x in range(Wd) if al[:, x].any()]
+    if not cols: return c
+    yb = {x: int(np.where(al[:, x])[0].max()) for x in cols}; yt = {x: int(np.where(al[:, x])[0].min()) for x in cols}
+    mid = cols[len(cols) // 2]; hw = int(round((yb[mid] - yt[mid]) * .42)); add = int(round(hw * (k - 1)))
+    out = np.zeros_like(a)
+    for x in cols:
+        b = yb[x]; top = max(0, b - hw); nt = top - add          # fascia dei muri: [top, b] -> [nt, b]
+        if nt > 0: out[0:nt, x] = a[add:top, x]                 # tetti e tutto il resto sopra: spostati su di 'add'
+        band = a[top:b + 1, x]; s0 = max(0, nt); nh = b + 1 - s0
+        if len(band) > 1 and nh > 1:
+            idx = np.clip(np.round(np.arange(nh) * (len(band) - 1) / (nh - 1)).astype(int), 0, len(band) - 1)
+            out[s0:b + 1, x] = band[idx]
+    return Image.fromarray(out)
+
 def base_slope(im):
     """Pendenza media (dy/dx) dei due lati bassi del blocco: bordo inferiore della sagoma tra il 5% e il 25% della larghezza da ciascun lato."""
     a = np.array(im)[..., 3] > 100; xs = [x for x in range(a.shape[1]) if a[:, x].any()]
@@ -87,6 +107,7 @@ def process(src, kind, name, out='out', bb=None):
         if im.height * s > maxh: s = maxh / im.height
         im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
         c = Image.new('RGBA', (W, H), (0, 0, 0, 0)); c.alpha_composite(im, (round(cx - im.width / 2), base_y - im.height))
+        if kind == 'bblock': c = tall_walls(c, WALL_K)
         d = os.path.join(out, folder); os.makedirs(d, exist_ok=True); p = os.path.join(d, name + '.png'); c.save(p); return p
     maxh = cy + R - 4                                  # dalla cima della tela alla punta bassa dell'esagono
     if im.height * s > maxh: s = maxh / im.height
