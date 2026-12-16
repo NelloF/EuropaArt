@@ -45,6 +45,8 @@ def process(src, kind, name, out='out', bb=None):
     """bb: ritaglio da usare al posto di quello automatico (serve per le varianti stagionali: stessa posizione/scala della versione base)."""
     W, H, cx, cy, R, folder = SPEC[kind]
     im = remove_bg(Image.open(src)); bb = bb or im.getbbox(); im = im.crop(bb)
+    if kind == 'bblock':   # isolato: l'IA disegna in isometria 2:1 (lati a 26,6 gradi), la tessera ha i lati a 30 gradi: allungo in verticale di tan30/tan26,6 = 1,155 perche' le facciate siano parallele ai lati dell'esagono
+        im = im.resize((im.width, round(im.height * 1.1547)), Image.LANCZOS)
     hexw = 2 * R * .866
     s = hexw / im.width
     if kind in ('bhouse', 'bhouse2', 'bblock'):
