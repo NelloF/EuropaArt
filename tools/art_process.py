@@ -93,12 +93,37 @@ def fit_base(c, cx, cy, R, lift=None):
         else: out[:dy, x] = a[-dy:, x]
     return Image.fromarray(out)
 
+def shear_sides(im):
+    """Isolato sulla guida: le due facciate laterali escono piu' ripide dei 30 gradi della tessera. Inclino (taglio verticale lineare)
+    solo le due fasce laterali, a sinistra e a destra degli spigoli della casa davanti: le verticali restano verticali,
+    le linee di gronda e di base diventano parallele ai lati bassi dell'esagono; la casa davanti non si tocca."""
+    a = np.array(im); al = a[..., 3] > 100; Wd, Hd = a.shape[1], a.shape[0]
+    cols = [x for x in range(Wd) if al[:, x].any()]
+    if len(cols) < 20: return im
+    yb = {x: np.where(al[:, x])[0].max() for x in cols}; x0, x1 = cols[0], cols[-1]; w = x1 - x0
+    ymax = max(yb.values()); flat = [x for x in cols if yb[x] >= ymax - 3 and x0 + .25 * w < x < x1 - .25 * w]
+    if not flat: return im
+    xl, xr = min(flat), max(flat); t = math.tan(math.radians(30))
+    L = [x for x in cols if x0 + .05 * w < x < xl - .1 * (xl - x0)]; Rr = [x for x in cols if xr + .1 * (x1 - xr) < x < x1 - .05 * w]
+    kl = np.polyfit(L, [yb[x] for x in L], 1)[0] if len(L) > 5 else t; kr = -np.polyfit(Rr, [yb[x] for x in Rr], 1)[0] if len(Rr) > 5 else t
+    dl, dr = max(0, kl - t), max(0, kr - t)
+    pad = int(max(dl * (xl - x0), dr * (x1 - xr))) + 2
+    out = np.zeros((Hd + pad, Wd, 4), a.dtype)
+    from PIL import Image as _I
+    for x in range(Wd):
+        dy = (xl - x) * dl if x < xl else (x - xr) * dr if x > xr else 0
+        i = int(dy); fr = dy - i; c0 = a[:, x].astype(np.float32)
+        sh = np.zeros((Hd + pad, 4), np.float32); sh[i:i + Hd] += c0 * (1 - fr); sh[i + 1:i + 1 + Hd] += c0 * fr
+        out[:, x] = np.clip(sh, 0, 255).astype(a.dtype)
+    return _I.fromarray(out)
+
 def process(src, kind, name, out='out', bb=None):
     """bb: ritaglio da usare al posto di quello automatico (serve per le varianti stagionali: stessa posizione/scala della versione base)."""
     W, H, cx, cy, R, folder = SPEC[kind]
     im = remove_bg(Image.open(src)); bb = bb or im.getbbox(); im = im.crop(bb)
     if kind == 'bblock':   # isolato: schiaccio (o allungo) in verticale tutta l'immagine finche' i lati bassi non hanno l'inclinazione della tessera (30 gradi); i tetti restano dritti
         k = base_slope(im); im = im.resize((im.width, max(1, round(im.height * math.tan(math.radians(30)) / k))), Image.LANCZOS)
+    if kind == 'bblockg': im = shear_sides(im); im = im.crop(im.getbbox())
     hexw = 2 * R * .866 * (1.05 if kind == 'bblockg' else 1)   # isolato sulla guida: raw intatto, solo scalato (5% piu' largo dell'esagono)
     s = hexw / im.width
     if kind in ('bhouse', 'bhouse2', 'bblock', 'bblockg'):
