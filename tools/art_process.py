@@ -97,14 +97,14 @@ def process(src, kind, name, out='out', bb=None):
     """bb: ritaglio da usare al posto di quello automatico (serve per le varianti stagionali: stessa posizione/scala della versione base)."""
     W, H, cx, cy, R, folder = SPEC[kind]
     im = remove_bg(Image.open(src)); bb = bb or im.getbbox(); im = im.crop(bb)
-    if kind in ('bblock', 'bblockg'):   # isolato: schiaccio (o allungo) in verticale tutta l'immagine finche' i lati bassi non hanno l'inclinazione della tessera (30 gradi); i tetti restano dritti
+    if kind == 'bblock':   # isolato: schiaccio (o allungo) in verticale tutta l'immagine finche' i lati bassi non hanno l'inclinazione della tessera (30 gradi); i tetti restano dritti
         k = base_slope(im); im = im.resize((im.width, max(1, round(im.height * math.tan(math.radians(30)) / k))), Image.LANCZOS)
-    hexw = 2 * R * .866
+    hexw = 2 * R * .866 * (1.05 if kind == 'bblockg' else 1)   # isolato sulla guida: raw intatto, solo scalato (5% piu' largo dell'esagono)
     s = hexw / im.width
     if kind in ('bhouse', 'bhouse2', 'bblock', 'bblockg'):
         # case delle battaglie: NESSUN taglio a esagono. La casa resta intera, scalata alla larghezza dell'esagono (o meno se troppo alta),
         # centrata e con la base appoggiata nella parte bassa dell'esagono (a cy + 0.55 R, dove l'esagono e' ancora largo quanto la casa).
-        base_y = round(cy + R * (.89 if kind in ('bblock', 'bblockg') else .55)); maxh = base_y - 4   # isolato: base un po' sopra la punta, un filo d'erba sotto
+        base_y = round(cy + R * (.72 if kind == 'bblockg' else .89 if kind == 'bblock' else .55)); maxh = base_y - 4   # isolato: base un po' sopra la punta, un filo d'erba sotto
         if im.height * s > maxh: s = maxh / im.height
         im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
         c = Image.new('RGBA', (W, H), (0, 0, 0, 0)); c.alpha_composite(im, (round(cx - im.width / 2), base_y - im.height))
