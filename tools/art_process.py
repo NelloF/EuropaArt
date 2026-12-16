@@ -107,8 +107,17 @@ def shear_sides(im, key=None):
         ymax = max(yb.values()); flat = [x for x in cols if yb[x] >= ymax - 3 and x0 + .25 * w < x < x1 - .25 * w]
         if not flat: return im
         xl, xr = min(flat), max(flat); t = math.tan(math.radians(30))
-        L = [x for x in cols if x0 + .05 * w < x < xl - .1 * (xl - x0)]; Rr = [x for x in cols if xr + .1 * (x1 - xr) < x < x1 - .05 * w]
-        kl = np.polyfit(L, [yb[x] for x in L], 1)[0] if len(L) > 5 else t; kr = -np.polyfit(Rr, [yb[x] for x in Rr], 1)[0] if len(Rr) > 5 else t
+        def fit(xs):   # retta robusta: scarto le colonne fuori linea (gronde dei tetti piu' larghe dei muri, ai bordi)
+            xs = list(xs)
+            for _ in range(4):
+                if len(xs) < 6: return None
+                m, q = np.polyfit(xs, [yb[x] for x in xs], 1); r = [abs(yb[x] - (m * x + q)) for x in xs]
+                keep = [x for x, e in zip(xs, r) if e < 6]
+                if len(keep) == len(xs): break
+                xs = keep
+            return m
+        L = [x for x in cols if xl - .6 * (xl - x0) < x < xl - .08 * (xl - x0)]; Rr = [x for x in cols if xr + .08 * (x1 - xr) < x < xr + .6 * (x1 - xr)]
+        kl = fit(L); kr = fit(Rr); kl = t if kl is None else kl; kr = t if kr is None else -kr
         dl, dr = max(0, kl - t), max(0, kr - t)
         if key is not None: _SHEAR[key] = (x0, x1, xl, xr, dl, dr)
     pad = int(max(dl * (xl - x0), dr * (x1 - xr))) + 2
