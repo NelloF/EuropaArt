@@ -41,6 +41,16 @@ def remove_bg(im, tol=34):
     al = Image.fromarray(alpha).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8))   # toglie l'alone chiaro sul bordo
     a[..., 3] = np.array(al); return Image.fromarray(a)
 
+def base_slope(im):
+    """Pendenza media (dy/dx) dei due lati bassi del blocco: bordo inferiore della sagoma tra il 5% e il 25% della larghezza da ciascun lato."""
+    a = np.array(im)[..., 3] > 100; xs = [x for x in range(a.shape[1]) if a[:, x].any()]
+    if len(xs) < 20: return math.tan(math.radians(30))
+    x0, x1 = xs[0], xs[-1]; w = x1 - x0; ys = {x: np.where(a[:, x])[0].max() for x in xs}
+    L = [x for x in xs if x0 + .05 * w < x < x0 + .25 * w]; Rr = [x for x in xs if x1 - .25 * w < x < x1 - .05 * w]
+    kl = np.polyfit(L, [ys[x] for x in L], 1)[0]; kr = -np.polyfit(Rr, [ys[x] for x in Rr], 1)[0]
+    k = (kl + kr) / 2
+    return k if k > .2 else math.tan(math.radians(30))
+
 def fit_base(c, cx, cy, R, lift=None):
     """Isolato: l'IA non rispetta l'angolo dei lati (disegna le facciate piu' ripide o piu' piatte dei 30 gradi della tessera).
     Sposto ogni colonna di pixel in verticale (i muri restano verticali) in modo che la base del blocco segua esattamente i due lati bassi
@@ -66,16 +76,17 @@ def process(src, kind, name, out='out', bb=None):
     """bb: ritaglio da usare al posto di quello automatico (serve per le varianti stagionali: stessa posizione/scala della versione base)."""
     W, H, cx, cy, R, folder = SPEC[kind]
     im = remove_bg(Image.open(src)); bb = bb or im.getbbox(); im = im.crop(bb)
+    if kind == 'bblock':   # isolato: schiaccio (o allungo) in verticale tutta l'immagine finche' i lati bassi non hanno l'inclinazione della tessera (30 gradi); i tetti restano dritti
+        k = base_slope(im); im = im.resize((im.width, max(1, round(im.height * math.tan(math.radians(30)) / k))), Image.LANCZOS)
     hexw = 2 * R * .866
     s = hexw / im.width
     if kind in ('bhouse', 'bhouse2', 'bblock'):
         # case delle battaglie: NESSUN taglio a esagono. La casa resta intera, scalata alla larghezza dell'esagono (o meno se troppo alta),
         # centrata e con la base appoggiata nella parte bassa dell'esagono (a cy + 0.55 R, dove l'esagono e' ancora largo quanto la casa).
-        base_y = round(cy + R * (.97 if kind == 'bblock' else .55)); maxh = base_y - 4
+        base_y = round(cy + R * (.89 if kind == 'bblock' else .55)); maxh = base_y - 4   # isolato: base un po' sopra la punta, un filo d'erba sotto
         if im.height * s > maxh: s = maxh / im.height
         im = im.resize((max(1, round(im.width * s)), max(1, round(im.height * s))), Image.LANCZOS)
         c = Image.new('RGBA', (W, H), (0, 0, 0, 0)); c.alpha_composite(im, (round(cx - im.width / 2), base_y - im.height))
-        if kind == 'bblock': c = fit_base(c, cx, cy, R)
         d = os.path.join(out, folder); os.makedirs(d, exist_ok=True); p = os.path.join(d, name + '.png'); c.save(p); return p
     maxh = cy + R - 4                                  # dalla cima della tela alla punta bassa dell'esagono
     if im.height * s > maxh: s = maxh / im.height
