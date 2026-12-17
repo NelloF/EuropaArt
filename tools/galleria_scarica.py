@@ -34,7 +34,7 @@ Q = {  # citta' -> ricerca su Commons (solo opere fino al 1829) (autore + sogget
 'Riga':'Dawe Barclay de Tolly','Reval':'Sittow Catherine of Aragon','Kiev':'Dawe Kutuzov','Odessa':'Lawrence Duc de Richelieu',
 'Nizhny Novgorod':'Ugryumov Mikhail Fyodorovich Romanov','Kazan':'Borovikovsky Derzhavin','Roma':'Panini Picture Gallery with Views of Ancient Rome',
 'Napoli':'Volaire Eruption of Vesuvius','Palermo':'Hackert Palermo','Messina':'Messina earthquake 1783','Bari':'Gros Joachim Murat',
-'Firenze':'Zoffany Tribuna of the Uffizi','Livorno':'Benvenuti Elisa Bonaparte','Genova':'Bronzino Andrea Doria as Neptune','Nizza':'Gros portrait Masséna',
+'Firenze':'Zoffany Tribuna of the Uffizi','Livorno':'Benvenuti Elisa Bonaparte','Genova':'Bronzino Andrea Doria as Neptune','Nizza':'Carle Van Loo Grand Turk concert mistress',
 'Chambéry':'Françoise-Louise de Warens portrait','Cagliari':'Carlo Felice re di Sardegna ritratto','Ancona':'David Pope Pius VII',
 'Bologna':'Raphael Ecstasy of Saint Cecilia','København':'Pocock Battle of Copenhagen','Christiania':'Jens Juel portrait Bernt Anker','Bergen':'Roselius Holberg',
 'Trondhjem':'Denner Tordenskjold','Stockholm':'Pilo Coronation of Gustav III','Göteborg':'Roslin Lady with the Veil',
