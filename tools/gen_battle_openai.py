@@ -160,6 +160,9 @@ CHIESA_VARIANT = {   # chiesa_piccola: le due varianti si distinguono per la pos
     ('chiesa_piccola', 0): " The bell tower (or bellcote) stands on the RIGHT side of the facade, as seen in the picture.",
     ('chiesa_piccola', 1): " The bell tower (or bellcote) stands on the LEFT side of the facade, or centred above/behind it, clearly different in position from a tower on the right.",
 }
+CHIESA_OVERRIDE_V = {   # per variante: (stile, tipo, n)
+    ('Firenze', 'chiesa_piccola', 1): "ONE small Florentine church with an UNFINISHED facade, like many churches in Florence (San Lorenzo, Santa Croce before 1863): the front is bare rough brick and stone, never clad in marble, with ONLY a carved white marble portal with a small pediment and a single round rose window above it; terracotta tile roof, a small plain bell tower at the side, a few steps in front",
+}
 CHIESA_OVERRIDE = {
     ('Venezia', 'chiesa_piccola'): "ONE small Venetian church, in the style of San Giorgio Maggiore or Santa Maria della Salute in Venice: the FRONT FACADE ONLY is built of gleaming white marble (Palladian/Venetian classical style, pilasters and statues), the side walls and rear of the church are plain exposed brick, NOT marble; ONE small bell tower or small dome with a slender spire, its roof covered in oxidised copper with a weathered blue-green verdigris patina, no surrounding houses",
     ('Venezia', 'chiesa_grande'): "ONE large Venetian basilica, in the style of Santa Maria della Salute or San Marco in Venice: the FRONT FACADE ONLY is built of gleaming white marble (Palladian/Venetian classical or Byzantine style, pilasters, statues and a grand portal), the side walls and rear of the building are plain exposed brick, NOT marble; one or more tall bell towers and domes with slender spires, standing clearly above and behind the roofline (NOT sunken into or merged with the roof, their full rounded shape clearly visible against the sky), their roofs covered in oxidised copper with a weathered blue-green verdigris patina, richer architectural detail than the parish church, no surrounding houses",
@@ -427,7 +430,7 @@ def main():
                     if 'estate' in stagioni or not os.path.exists(rawb) or a.rifai:
                         if not (os.path.exists(rawb) and ex(os.path.join(OUT, 'bhouses', base + '.png'))):
                             print('-> casa', base, flush=True)
-                            desc0 = CHIESA_OVERRIDE.get((st, kind), desc)
+                            desc0 = CHIESA_OVERRIDE_V.get((st, kind, v)) or CHIESA_OVERRIDE.get((st, kind), desc)
                             extra = (f" Variante {v + 1}: disposizione e altezze diverse dalle altre varianti." if nv > 1 else "") + CHIESA_VARIANT.get((kind, v), "")
                             rf = CHIESA_REF.get((st, kind, v)) or CHIESA_REF.get((st, kind)); rfp = os.path.join(RAW, rf + '.png') if rf else None
                             if kind == 'isolato' and os.path.exists(GUIDA_ISOLATO): d = obtain('house_' + base, (GUIDE_ROOF_NOTE.format(roof=GUIDE_ROOF[st]) if st in GUIDE_ROOF else GUIDE_NOTE + GUIDE_EXTRA.get(st, '')) + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=GUIDA_ISOLATO)   # isolato: ridisegnato sulla guida (forma gia' giusta)
