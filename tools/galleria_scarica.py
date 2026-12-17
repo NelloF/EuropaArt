@@ -8,7 +8,7 @@ import json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from PIL import Image, ImageDraw, ImageFont
 
 Q = {  # citta' -> ricerca su Commons (solo opere fino al 1829) (autore + soggetto, nella lingua dei titoli su Commons)
-'Paris':'David Coronation of Napoleon Louvre','Lyon':'David Portrait of Madame Recamier','Marseille':'Vernet Entrée du port de Marseille',
+'Paris':'Hubert Robert Grande Galerie du Louvre 1796','Lyon':'David Portrait of Madame Recamier','Marseille':'Vernet Entrée du port de Marseille',
 'Bordeaux':'Vernet port de Bordeaux','Brest':'Blarenberghe port de Brest','Nantes':'Ozanne Nantes 1776','Lille':'Watteau bombardement de Lille 1792',
 'Strasbourg':'portrait Jean-Baptiste Kléber','Toulouse':'Carmontelle famille Calas','Metz':'Gérard portrait maréchal Ney',
 'Nancy':'Van Loo Stanislas Leszczynski','Besançon':'Barbier-Walbonne Moncey','Ajaccio':'Gros Bonaparte au pont d\'Arcole','Avignon':'Claude-Joseph Vernet tempête',
