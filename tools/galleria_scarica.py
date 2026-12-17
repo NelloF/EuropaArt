@@ -18,7 +18,7 @@ Q = {  # citta' -> ricerca su Commons (solo opere fino al 1829) (autore + sogget
 'Valencia':'Vicente López Portaña retrato de Goya','Sevilla':'Murillo Immaculate Conception Soult','Bilbao':'Paret Vista de Bilbao','Las Palmas':'Westall Nelson wounded Tenerife',
 'Palma':'Goya Jovellanos 1798','Ibiza':'Goya Family of Charles IV','Lisboa':'Glama Ströberle terramoto Lisboa alegoria','Porto':'Passage of the Douro 1809',
 'Faro':'Sequeira Junot protegendo Lisboa','Wien':'Bellotto Vienna from the Belvedere','Praha':'Dürer Feast of the Rosary','Budapest':'Geffels siege of Buda 1686',
-'Milano':'Appiani Napoleone re d\'Italia','Lemberg':'Kreutzinger Franz I','Zagreb':'Meytens Maria Theresia','Antwerpen':'Rubens self-portrait with Isabella Brant',
+'Milano':'Appiani Napoleone re d\'Italia','Lemberg':'Zygmunt Vogel painting','Zagreb':'Meytens Maria Theresia','Antwerpen':'Rubens self-portrait with Isabella Brant',
 'Bruxelles':'Navez famille de Hemptinne','Luxembourg':'Krafft Erzherzog Carl Aspern','Venezia':'Canaletto Bucintoro Ascension Day',
 'Verona':'Veronese Martyrdom of Saint George','Zara':'Tiepolo Banquet of Cleopatra','Berlin':'Meynier entrée de Napoléon à Berlin',
 'Breslau':'Anton Graff Friedrich der Große','Hamburg':'Runge Hülsenbeck children','Königsberg':'Becker Kant 1768','Gdańsk':'Anton Möller Tribute Money Gdańsk',
