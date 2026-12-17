@@ -36,7 +36,7 @@ Q = {  # citta' -> ricerca su Commons (solo opere fino al 1829) (autore + sogget
 'Napoli':'Volaire Eruption of Vesuvius','Palermo':'Hackert Palermo','Messina':'Messina earthquake 1783','Bari':'Gros Joachim Murat',
 'Firenze':'Zoffany Tribuna of the Uffizi','Livorno':'Benvenuti Elisa Bonaparte','Genova':'Bronzino Andrea Doria as Neptune','Nizza':'Carle Van Loo Grand Turk concert mistress',
 'Chambéry':'Françoise-Louise de Warens portrait','Cagliari':'Carlo Felice re di Sardegna ritratto','Ancona':'David Pope Pius VII',
-'Bologna':'Raphael Ecstasy of Saint Cecilia','København':'Pocock Battle of Copenhagen','Christiania':'Jens Juel portrait Bernt Anker','Bergen':'Roselius Holberg',
+'Bologna':'Raphael Ecstasy of Saint Cecilia','København':'Pocock Battle of Copenhagen','Christiania':'Dahl View from Vaekero near Christiania','Bergen':'Roselius Holberg',
 'Trondhjem':'Denner Tordenskjold','Stockholm':'Pilo Coronation of Gustav III','Göteborg':'Roslin Lady with the Veil',
 'Helsingfors':'Schoultz Svensksund','Åbo':'Roslin Gustav III','Vasa':'Breda Döbeln portrait','Umeå':'Hilleström kitchen',
 'Luleå':'Hoffman Linnaeus Lapland dress','Amsterdam':'Rembrandt Night Watch','Rotterdam':'Holbein portrait of Erasmus','Groningen':'Avercamp Winter Landscape with Ice Skaters',
