@@ -31,7 +31,7 @@ Q = {  # citta' -> ricerca su Commons (solo opere fino al 1829) (autore + sogget
 'Żytomierz':'Bacciarelli Stanisław August coronation robes','Poznań':'Grassi Józef Poniatowski','Lublin':'Bacciarelli Union of Lublin','Grodno':'Bellotto Election of Stanisław August',
 'Sankt-Peterburg':'Paterssen Palace Square','Moskva':'Alekseyev Red Square Moscow','Smolensk':'Albrecht Adam Smolensk 1812',
 'Kharkov':'Borovikovsky Catherine II Tsarskoye Selo','Rostov':'Kiprensky portrait of Pushkin','Sevastopol':'Lampi portrait Potemkin',
-'Riga':'Dawe Barclay de Tolly','Reval':'Sittow Catherine of Aragon','Kiev':'Dawe Kutuzov','Odessa':'Lawrence Duc de Richelieu',
+'Riga':'Dawe Barclay de Tolly','Reval':'Carl Ferdinand von Kügelgen Tallinn','Kiev':'Dawe Kutuzov','Odessa':'Lawrence Duc de Richelieu',
 'Nizhny Novgorod':'Ugryumov Mikhail Fyodorovich Romanov','Kazan':'Borovikovsky Derzhavin','Roma':'Panini Picture Gallery with Views of Ancient Rome',
 'Napoli':'Volaire Eruption of Vesuvius','Palermo':'Hackert Palermo','Messina':'Messina earthquake 1783','Bari':'Gros Joachim Murat',
 'Firenze':'Zoffany Tribuna of the Uffizi','Livorno':'Benvenuti Elisa Bonaparte','Genova':'Bronzino Andrea Doria as Neptune','Nizza':'Carle Van Loo Grand Turk concert mistress',
