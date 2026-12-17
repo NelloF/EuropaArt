@@ -35,7 +35,7 @@ Wien|Vienna vista dal Belvedere|Bernardo Bellotto|1759-60
 Praha|La festa del Rosario|Albrecht Dürer|1506
 Budapest|L'assedio di Buda del 1686|Frans Geffels|1686 ca.
 Milano|Napoleone re d'Italia|Andrea Appiani|1805
-Lemberg|Ritratto di Francesco I d'Austria|Joseph Kreutzinger|1815 ca.
+Lemberg|Il palazzo Ordynacki a Varsavia|Zygmunt Vogel|1785
 Zagreb|Ritratto di Maria Teresa|Martin van Meytens|1759 ca.
 Antwerpen|Rubens e Isabella Brant nel pergolato di caprifoglio|Peter Paul Rubens|1609
 Bruxelles|Il censimento di Betlemme|Pieter Bruegel il Vecchio|1566
@@ -78,7 +78,7 @@ Kharkov|Caterina II a passeggio nel parco di Carskoe Selo|Vladimir Borovikovskij
 Rostov|Ritratto di Aleksandr Puškin|Orest Kiprensky|1827
 Sevastopol|Ritratto del principe Grigorij Potëmkin|anonimo|XVIII sec.
 Riga|Ritratto di Barclay de Tolly|George Dawe|1829
-Reval|Ritratto di Caterina d'Aragona|Michael Sittow|1502 ca.
+Reval|Sorgere della luna sul mare|Caspar David Friedrich|1822
 Kiev|Ritratto di Kutuzov|George Dawe|1829
 Odessa|Ritratto del duca di Richelieu|Thomas Lawrence|1818
 Nizhny Novgorod|La chiamata al trono di Michele Romanov|Grigorij Ugrjumov|1800 ca.
