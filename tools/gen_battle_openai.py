@@ -23,6 +23,7 @@ Uso:
   python gen_battle_openai.py --cosa case --stile Firenze Konstantiniyye --tipi chiesa_grande --stagioni estate inverno --rifai   # rigenera (a pagamento) le chiese grandi con l'angolo isometrico corretto
   python gen_battle_openai.py --cosa case --tipi chiesa_grande --stagioni estate inverno --riprocessa   # rifa' le chiese grandi a risoluzione doppia dai file grezzi gia' scaricati (senza chiamare l'API se ci sono)
   python gen_battle_openai.py --cosa case --tipi chiesa_piccola chiesa_grande --stile gen --stagioni estate inverno   # solo le chiese di un singolo stile
+  python gen_battle_openai.py --cosa case --stile Konstantiniyye --tipi casa case palazzo --stagioni estate inverno --rifai   # Istanbul: case alte e attaccate (disposizione presa da Wien, vedi DENSE_REF)
   python gen_battle_openai.py --cosa oggetti --solo muretto tronchi staccionata barricata   # solo i nuovi elementi decorativi (muretto, pila di tronchi, staccionata, barricata)
   python gen_battle_openai.py --cosa oggetti --solo statua                                   # solo le statue/fontane di piazza
   python gen_battle_openai.py --cosa terreno --terreno bosco pianura --stagioni autunno
@@ -139,7 +140,7 @@ STILI = {  # stile = nome della citta' (come nei file bhouses/) -> architettura 
     'Torino': "Piedmontese Savoy houses in ochre and orange plaster with arcades, slate-grey roofs",
     'Kobenhavn': "Copenhagen houses in yellow and red-brown brick plaster, steep red tile roofs, some copper-green roofs",
     'Stockholm': "Stockholm Old Town houses in ochre, red and cream plaster with dark steep roofs",
-    'Konstantiniyye': "realistic 18th century Istanbul houses, NOT cartoonish (same realism, irregularity and weathering as European houses): rubble-stone or brick ground floor, upper floors of plaster or of weathered unpainted or faded-paint wooden boards projecting on simple wooden brackets, a few closed bay windows (cumba) with wooden lattice shutters, moderately pitched red-brown Turkish clay tile hipped roofs with wide plain wooden eaves, only a few short discreet chimneys; muted, dusty colours; NO domes, NO minarets, NO towers on the houses",
+    'Konstantiniyye': "realistic 18th century Istanbul town houses (Fener / Balat / Galata), NOT cartoonish, NOT a village: TALL narrow houses of THREE floors, built wall to wall in a continuous street front like a European old town, sharing their side walls with NO gaps and NO space between them; rubble-stone or brick ground floor, upper floors of plaster or of weathered faded-paint wooden boards, each upper floor projecting a little over the street on wooden brackets, closed bay windows (cumba) with wooden lattice shutters; red-brown Turkish clay tile roofs, hipped, moderately pitched, whose eaves touch and join those of the neighbouring houses into one continuous, slightly stepped roofscape (NOT a cluster of separate small pyramid roofs), only a few short discreet chimneys; muted, dusty colours; NO domes, NO minarets, NO towers on the houses",
     'Amsterdam': "Amsterdam tall narrow gabled canal houses in dark brown and red brick with white window frames and stepped gables",
     'El-Djazair': "Algiers Ottoman-Mediterranean white-washed cube houses with flat terrace roofs, small blue windows, an arched doorway",
     'gen': "central European village houses: timber-framed and plaster walls, steep tiled roofs, small chimneys",
@@ -180,6 +181,18 @@ CHIESA_OVERRIDE = {
     ('Tbilisi', 'chiesa_grande'): "ONE large Georgian Orthodox cathedral, in the style of Svetitskhoveli Cathedral or Sioni Cathedral in Tbilisi (NOT Russian, NO onion domes, NO Western pointed bell tower/campanile): a grand cross-in-square building of golden-brown and ochre tufa stone, with tall blind stone arcades and carved stone relief crosses on the facade, ONE large conical or pyramidal stone dome on a tall drum pierced by narrow slit windows, standing clearly above and behind the roofline (NOT sunken into or merged with the roof, its full shape clearly visible against the sky), a simple carved stone Georgian cross on top, richer architectural detail than the parish church, no surrounding houses",
 }
 # riferimento di angolazione: l'immagine grezza di un'altra chiesa riuscita, usata SOLO per camera e proiezione (non per l'architettura)
+# stili le cui case uscivano sparse (casette basse separate): si ridisegnano sulla STESSA disposizione di uno stile riuscito (massa, altezze, case attaccate), cambiando solo l'architettura
+DENSE_REF = {'Konstantiniyye': 'Wien'}
+DENSE_NOTE = ("REFERENCE IMAGE = LAYOUT AND DENSITY TO COPY. The attached image is a finished group of town houses of this game with the correct compact urban fabric. "
+              "Redraw it as NEW houses in the architectural style described below, keeping the same number of houses, the same arrangement, footprint, size and position on the canvas, the same camera angle, "
+              "the same TALL wall heights and number of floors, and the same COMPACT massing: the houses are attached to each other, wall to wall, with no gaps and no empty space between them, like one piece of a dense old town. "
+              "Change only the architecture, the materials, the windows and the shape of the roofs to the requested style (no dormers if the style has none). Plain transparent/white background.\n")
+def dense_ref(st, kind, v):   # immagine di riferimento per DENSE_REF: grezza se c'e', altrimenti quella finita del repo
+    if kind not in ('casa', 'case', 'palazzo') or st not in DENSE_REF: return None
+    nm = f'{kind}_{DENSE_REF[st]}_{v}'; here = os.path.dirname(os.path.abspath(__file__))
+    for p in (os.path.join(RAW, 'house_' + nm + '.png'), os.path.join(OUT, 'bhouses', nm + '.png'), os.path.join(here, '..', 'bhouses', nm + '.png')):
+        if os.path.exists(p): return p
+    return None
 CHIESA_REF = {('Konstantiniyye', 'chiesa_grande'): 'house_chiesa_grande_Firenze_0',
               ('Firenze', 'chiesa_grande'): 'house_palazzo_gen_0',
               ('Firenze', 'chiesa_piccola', 1): 'house_chiesa_piccola_Roma_1'}   # anche per variante: (stile, tipo, n); la chiesetta di Firenze 1 era quasi frontale, prende l'angolo da quella di Roma   # Firenze: angolo preso da un palazzo (lati che salgono a ~26 gradi, 2:1)
@@ -466,6 +479,7 @@ def main():
                             rf = CHIESA_REF.get((st, kind, v)) or CHIESA_REF.get((st, kind)); rfp = os.path.join(RAW, rf + '.png') if rf else None
                             if kind == 'isolato' and os.path.exists(GUIDA_ISOLATO): d = obtain('house_' + base, (GUIDE_ROOF_NOTE.format(roof=GUIDE_ROOF[st]) if st in GUIDE_ROOF else GUIDE_NOTE + GUIDE_EXTRA.get(st, '')) + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=GUIDA_ISOLATO)   # isolato: ridisegnato sulla guida (forma gia' giusta)
                             elif kind == 'isolato': d = obtain('house_' + base, BLOCK_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=hex_ref(os.path.join(RAW, 'ref_isolato.png')))   # isolato: l'esagono come impronta
+                            elif dense_ref(st, kind, v): d = obtain('house_' + base, DENSE_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=dense_ref(st, kind, v))   # case sparse: disposizione compatta presa da uno stile riuscito
                             elif rfp and os.path.exists(rfp): d = obtain('house_' + base, REF_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=rfp)   # angolazione presa da una chiesa riuscita
                             else: d = obtain('house_' + base, HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra)
                             if not d: continue
