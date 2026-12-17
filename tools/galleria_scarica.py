@@ -50,10 +50,12 @@ Q = {  # citta' -> ricerca su Commons (solo opere fino al 1829) (autore + sogget
 'Nalchik':'Lampi portrait Valerian Zubov','Maikop':'Orłowski Circassian',
 }
 FILE = {  # citta' -> file esatto su Commons (ha la precedenza sulla ricerca)
+"Strasbourg": "File:General Jean Baptiste Kleber (Jean Guérin) - Nationalmuseum - 24145.tif",
+"Łuck": "File:Vienna Battle 1683.jpg",
 "Kandiye": "File:El Greco - View of Toledo - Google Art Project.jpg",
 "Porto": "File:Fuga de Soult da cidade do Porto.jpg",
 "Kutaisi": "File:Alexander of Imeretia.jpg",
-"Tbilisi": "File:Erekle II of Georgia (unknown artist, 18th century).JPG",
+"Tbilisi": "File:Heraclius II of Eastern Georgia.jpg",
 "Lefkoşa": "File:Illustration from Views in the Ottoman Dominions by Luigi Mayer, digitally enhanced by rawpixel-com 1.jpg",
 'Lille': "File:Siège de Lille 1792.JPG",
 'Marseille': "File:Claude-Joseph Verne - L'entrée du port de Marseille (1754).jpg",
