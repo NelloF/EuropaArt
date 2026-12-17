@@ -75,6 +75,7 @@ FILE = {  # citta' -> file esatto su Commons (ha la precedenza sulla ricerca)
 "Reval": "File:Caspar David Friedrich - Mondaufgang am Meer - Google Art Project.jpg",
 "Helsingfors": "File:Sjöstrid-Svensksund - Sjöhistoriska museet - O 03930.tif",
 "Bergen": "File:Johan Christian Dahl - Fiord Landscape - Landskap - KODE Art Museums and Composer Homes - BB.M.00791.jpg",
+"Stockholm": "File:Alexander Roslin - The Lady with the Veil (the Artist's Wife) - Google Art Project.jpg",
 "Fès": "File:Muhammad ben Haddu Alattar.jpg",
 "Rabat": "File:MoorishAmbassador to Elizabeth I.jpg",
 "Kandiye": "File:El Greco - View of Toledo - Google Art Project.jpg",
