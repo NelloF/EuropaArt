@@ -23,7 +23,7 @@ Uso:
   python gen_battle_openai.py --cosa case --stile Firenze Konstantiniyye --tipi chiesa_grande --stagioni estate inverno --rifai   # rigenera (a pagamento) le chiese grandi con l'angolo isometrico corretto
   python gen_battle_openai.py --cosa case --tipi chiesa_grande --stagioni estate inverno --riprocessa   # rifa' le chiese grandi a risoluzione doppia dai file grezzi gia' scaricati (senza chiamare l'API se ci sono)
   python gen_battle_openai.py --cosa case --tipi chiesa_piccola chiesa_grande --stile gen --stagioni estate inverno   # solo le chiese di un singolo stile
-  python gen_battle_openai.py --cosa case --stile Konstantiniyye --tipi casa case palazzo --stagioni estate inverno --rifai   # Istanbul: case alte e attaccate (disposizione presa da Wien, vedi DENSE_REF)
+  python gen_battle_openai.py --cosa case --stile Konstantiniyye --tipi casa case palazzo --stagioni estate inverno --rifai   # Istanbul: case alte e attaccate (disposizione presa da Madrid, vedi DENSE_REF)
   python gen_battle_openai.py --cosa oggetti --solo muretto tronchi staccionata barricata   # solo i nuovi elementi decorativi (muretto, pila di tronchi, staccionata, barricata)
   python gen_battle_openai.py --cosa oggetti --solo statua                                   # solo le statue/fontane di piazza
   python gen_battle_openai.py --cosa terreno --terreno bosco pianura --stagioni autunno
@@ -182,7 +182,7 @@ CHIESA_OVERRIDE = {
 }
 # riferimento di angolazione: l'immagine grezza di un'altra chiesa riuscita, usata SOLO per camera e proiezione (non per l'architettura)
 # stili le cui case uscivano sparse (casette basse separate): si ridisegnano sulla STESSA disposizione di uno stile riuscito (massa, altezze, case attaccate), cambiando solo l'architettura
-DENSE_REF = {'Konstantiniyye': 'Wien'}
+DENSE_REF = {'Konstantiniyye': 'Madrid'}
 DENSE_NOTE = ("REFERENCE IMAGE = LAYOUT AND DENSITY TO COPY. The attached image is a finished group of town houses of this game with the correct compact urban fabric. "
               "Redraw it as NEW houses in the architectural style described below, keeping the same number of houses, the same arrangement, footprint, size and position on the canvas, the same camera angle, "
               "the same TALL wall heights and number of floors, and the same COMPACT massing: the houses are attached to each other, wall to wall, with no gaps and no empty space between them, like one piece of a dense old town. "
