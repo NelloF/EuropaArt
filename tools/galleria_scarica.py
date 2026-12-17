@@ -61,6 +61,7 @@ FILE = {  # citta' -> file esatto su Commons (ha la precedenza sulla ricerca)
 "Smolensk": "File:Semion Shchedrin The Stone Bridge in Gatchina near Constable Square.jpg",
 "Plymouth": "File:William Turner - Crossing the Brook.jpg",
 "Groningen": "File:Hendrick Avercamp - Skating Scene - Google Art Project.jpg",
+"El-Djazaïr": "File:De Ruyter and the Dutch fleet before Algiers, 1662.jpg",
 "Fès": "File:Muhammad ben Haddu Alattar.jpg",
 "Rabat": "File:MoorishAmbassador to Elizabeth I.jpg",
 "Kandiye": "File:El Greco - View of Toledo - Google Art Project.jpg",
