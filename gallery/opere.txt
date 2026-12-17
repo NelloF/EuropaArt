@@ -28,7 +28,7 @@ Bilbao|Veduta di Bilbao|Luis Paret y Alcázar|1784
 Las Palmas|Nelson ferito a Tenerife|Richard Westall|1806
 Palma|Ritratto di Gaspar Melchor de Jovellanos|Francisco Goya|1798
 Ibiza|La famiglia di Carlo IV|Francisco Goya|1800
-Lisboa|Opera in arrivo||
+Lisboa|Veduta dei giardini di Benfica|Jean-Baptiste Pillement|1785
 Porto|La ritirata di Soult da Porto, 12 maggio 1809|anonimo|1809 ca.
 Faro|Junot protegge la città di Lisbona|Domingos Sequeira|1808
 Wien|Vienna vista dal Belvedere|Bernardo Bellotto|1759-60
@@ -38,8 +38,8 @@ Milano|Napoleone re d'Italia|Andrea Appiani|1805
 Lemberg|Ritratto di Francesco I d'Austria|Joseph Kreutzinger|1815 ca.
 Zagreb|Ritratto di Maria Teresa|Martin van Meytens|1759 ca.
 Antwerpen|Rubens e Isabella Brant nel pergolato di caprifoglio|Peter Paul Rubens|1609
-Bruxelles|La battaglia di Waterloo|Clément-Auguste Andrieux|1852
-Luxembourg|Opera in arrivo||
+Bruxelles|Il censimento di Betlemme|Pieter Bruegel il Vecchio|1566
+Luxembourg|La presa di Lussemburgo|Adam Frans van der Meulen|1684 ca.
 Venezia|Il Bucintoro al molo nel giorno dell'Ascensione|Canaletto|1730 ca.
 Verona|Il martirio di San Giorgio|Paolo Veronese|1565
 Zara|Il banchetto di Cleopatra|Giovanni Battista Tiepolo|1744
@@ -81,11 +81,11 @@ Riga|Ritratto di Barclay de Tolly|George Dawe|1829
 Reval|Ritratto di Caterina d'Aragona|Michael Sittow|1502 ca.
 Kiev|Ritratto di Kutuzov|George Dawe|1829
 Odessa|Ritratto del duca di Richelieu|Thomas Lawrence|1818
-Nizhny Novgorod|Minin e Pozharsky|Mikhail Scotti|1850
+Nizhny Novgorod|La chiamata al trono di Michele Romanov|Grigorij Ugrjumov|1800 ca.
 Kazan|Ritratto di Gavrila Derzhavin|Vladimir Borovikovsky|1811
-Roma|Galleria di vedute di Roma antica|Giovanni Paolo Panini|1758
+Roma|Interno del Pantheon|Giovanni Paolo Panini|1734 ca.
 Napoli|Eruzione del Vesuvio|Pierre-Jacques Volaire|1777
-Palermo|Opera in arrivo||
+Palermo|Palermo e il Monte Pellegrino|Carl Rottmann|1828
 Messina|Il terremoto di Messina del 1783||1783
 Bari|Ritratto di Gioacchino Murat|Antoine-Jean Gros|1812
 Firenze|La Tribuna degli Uffizi|Johann Zoffany|1772-77
@@ -105,7 +105,7 @@ Stockholm|L'incoronazione di Gustavo III|Carl Gustaf Pilo|1782-93
 Göteborg|La signora col velo|Alexander Roslin|1768
 Helsingfors|La battaglia di Svensksund|Johan Tietrich Schoultz|1790 ca.
 Åbo|Ritratto di Gustavo III|Alexander Roslin|1777
-Vasa|Opera in arrivo||
+Vasa|Ritratto di Gustav Vasa (ritratto "Bysta")|anonimo|1550 ca.
 Umeå|La cucina|Pehr Hilleström|1780 ca.
 Luleå|Linneo in costume lappone|Martin Hoffman|1737
 Amsterdam|La ronda di notte|Rembrandt|1642
@@ -120,7 +120,7 @@ Selânik|Dama turca con la serva|Jean-Étienne Liotard|1742 ca.
 Sofya|Danza turca|Jean-Baptiste Vanmour|1720 ca.
 București|Veduta presso Bucarest|Luigi Mayer|1810
 Belgrad|L'assedio di Belgrado del 1789|Friedrich Ludwig Neubauer (incisione)|1789
-İzmir|Opera in arrivo||
+İzmir|Veduta di Smirne e udienza del console de Hochepied|anonimo|1709-23 ca.
 Halep|La moschea di Latakia|Luigi Mayer|1810
 Lefkoşa|Veduta di Costantinopoli (Vedute dei domini ottomani)|Luigi Mayer|1810
 Kandiye|Veduta di Toledo|El Greco|1596-1600
@@ -133,7 +133,7 @@ El-Djazaïr|Veduta di Algeri|Reinier Nooms|1662-68
 Tarabulus|Ritratto di Stephen Decatur|John Wesley Jarvis|1814 ca.
 Fès|L'ambasciatore marocchino Mohammed Ohadu|Godfrey Kneller e Jan Wyck|1684
 Rabat|L'ambasciatore marocchino presso Elisabetta I|anonimo|1600
-Marrakech|Cavalieri marocchini|Eugène Delacroix|1832 ca.
+Marrakech|L'ambasciatore marocchino Mohammed bin Hadou|anonimo|1682
 Tbilisi|Ritratto del re Eraclio II|anonimo georgiano|XVIII sec.
 Kutaisi|Ritratto del principe Alessandro d'Imerezia|anonimo|XVIII sec.
 Nalchik|Principe circasso|anonimo|inizio XIX sec.
