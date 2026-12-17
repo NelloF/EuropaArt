@@ -60,8 +60,8 @@
   "pagina": "https://commons.wikimedia.org/wiki/File:La_familia_de_Carlos_IV.jpg"
  },
  "Porto": {
-  "file": "File:Passage du Douro le 11 mai 1809 - estampe - btv1b8413531j.jpg",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Passage_du_Douro_le_11_mai_1809_-_estampe_-_btv1b8413531j.jpg"
+  "file": "File:Fuga de Soult da cidade do Porto.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Fuga_de_Soult_da_cidade_do_Porto.jpg"
  },
  "Wien": {
   "file": "File:Bernardo Bellotto, called Canaletto - Vienna Viewed from the Belvedere Palace - Google Art Project.jpg",
@@ -192,8 +192,8 @@
   "pagina": "https://commons.wikimedia.org/wiki/File:Illustration_from_Views_in_the_Ottoman_Dominions_by_Luigi_Mayer,_digitally_enhanced_by_rawpixel-com_26.jpg"
  },
  "Kandiye": {
-  "file": "File:Saint Thaddeus (Jude), detail. El Greco Museum, Toledo. Spain.jpg",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Saint_Thaddeus_(Jude),_detail._El_Greco_Museum,_Toledo._Spain.jpg"
+  "file": "File:El Greco - View of Toledo - Google Art Project.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:El_Greco_-_View_of_Toledo_-_Google_Art_Project.jpg"
  },
  "Kahire": {
   "file": "File:Description de l'Egypte, 1823(2).png",
@@ -204,8 +204,8 @@
   "pagina": "https://commons.wikimedia.org/wiki/File:0_Le_Sultan_Mulay_Ahmad_de_Tunis_-_Rubens_-_Museum_of_Fine_Arts,_Boston_-_40.2_-(2).JPG"
  },
  "Kutaisi": {
-  "file": "File:Equestrian portrait of King Solomon I of Imereti (Western Georgia in Europe) wearing an ermine royal coat.jpg",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Equestrian_portrait_of_King_Solomon_I_of_Imereti_(Western_Georgia_in_Europe)_wearing_an_ermine_royal_coat.jpg"
+  "file": "File:Alexander of Imeretia.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Alexander_of_Imeretia.jpg"
  },
  "Nalchik": {
   "file": "File:Frantz roubaud study for the siege of akhulgo d6348509113949).jpg",
@@ -340,8 +340,8 @@
   "pagina": "https://commons.wikimedia.org/wiki/File:Port_of_Latachia_-_Mayer_Luigi_-_1810.jpg"
  },
  "Lefkoşa": {
-  "file": "File:Luigi Boggio daticamera.jpg",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Luigi_Boggio_daticamera.jpg"
+  "file": "File:Illustration from Views in the Ottoman Dominions by Luigi Mayer, digitally enhanced by rawpixel-com 1.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Illustration_from_Views_in_the_Ottoman_Dominions_by_Luigi_Mayer,_digitally_enhanced_by_rawpixel-com_1.jpg"
  },
  "El-Djazaïr": {
   "file": "File:The Bombardment of Algiers, 27 August 1816 RMG BHC0617.tiff",
@@ -352,7 +352,179 @@
   "pagina": "https://commons.wikimedia.org/wiki/File:Fantasia_arabe_(SM_1466).png"
  },
  "Tbilisi": {
-  "file": "File:Erekle II of Georgia (childhood portrait).jpg",
-  "pagina": "https://commons.wikimedia.org/wiki/File:Erekle_II_of_Georgia_(childhood_portrait).jpg"
+  "file": "File:Erekle II of Georgia (unknown artist, 18th century).JPG",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Erekle_II_of_Georgia_(unknown_artist,_18th_century).JPG"
+ },
+ "Lemberg": {
+  "file": "File:Friedrich von Amerling 003a.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Friedrich_von_Amerling_003a.jpg"
+ },
+ "Poznań": {
+  "file": "File:Grassi Prince Józef Poniatowski.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Grassi_Prince_J%C3%B3zef_Poniatowski.jpg"
+ },
+ "Riga": {
+  "file": "File:Barclay-de-tolly.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Barclay-de-tolly.jpg"
+ },
+ "Kiev": {
+  "file": "File:Golenistchev-Kutuzov PV.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Golenistchev-Kutuzov_PV.jpg"
+ },
+ "Livorno": {
+  "file": "File:Elisa Bonaparte and Her Daughter Napoleone-Elisa, 1809, by Pietro Benvenuti.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Elisa_Bonaparte_and_Her_Daughter_Napoleone-Elisa,_1809,_by_Pietro_Benvenuti.jpg"
+ },
+ "Göteborg": {
+  "file": "File:Alexander Roslin - The Lady with the Veil (the Artist's Wife) - Google Art Project.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Alexander_Roslin_-_The_Lady_with_the_Veil_(the_Artist%27s_Wife)_-_Google_Art_Project.jpg"
+ },
+ "Luleå": {
+  "file": "File:Museum Boerhaave - Martin Hoffman - Linnaeus in his Lapponian costume with flower Linnaea borealis - 1737 - Painting.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Museum_Boerhaave_-_Martin_Hoffman_-_Linnaeus_in_his_Lapponian_costume_with_flower_Linnaea_borealis_-_1737_-_Painting.jpg"
+ },
+ "Sofya": {
+  "file": "File:Griekse mannen en vrouwen dansen de khorra Rijksmuseum SK-A-2009.jpeg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Griekse_mannen_en_vrouwen_dansen_de_khorra_Rijksmuseum_SK-A-2009.jpeg"
+ },
+ "İskenderiye": {
+  "file": "File:Antoine-Jean Gros - Bataille d'Aboukir, 25 juillet 1799 - Google Art Project.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Antoine-Jean_Gros_-_Bataille_d%27Aboukir,_25_juillet_1799_-_Google_Art_Project.jpg"
+ },
+ "Maikop": {
+  "file": "File:Roubaud. Scene from Caucasian war.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Roubaud._Scene_from_Caucasian_war.jpg"
+ },
+ "Strasbourg": {
+  "file": "File:Pils rouget lisle chantant marseillaise mb (Musée).jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Pils_rouget_lisle_chantant_marseillaise_mb_(Mus%C3%A9e).jpg"
+ },
+ "Besançon": {
+  "file": "File:Portrait painting of Charles Fourier by Jean Gigoux — 1835.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Portrait_painting_of_Charles_Fourier_by_Jean_Gigoux_%E2%80%94_1835.jpg"
+ },
+ "Ajaccio": {
+  "file": "File:Antoine-Jean Gros - Bonaparte au pont d'Arcole(1796).jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Antoine-Jean_Gros_-_Bonaparte_au_pont_d%27Arcole(1796).jpg"
+ },
+ "London": {
+  "file": "File:Canaletto london.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Canaletto_london.jpg"
+ },
+ "Dublin": {
+  "file": "File:James Malton Trinity College Library Dublin.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:James_Malton_Trinity_College_Library_Dublin.jpg"
+ },
+ "Praha": {
+  "file": "File:Albrecht Dürer - Das Rosenkranzfest (1506).jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer_-_Das_Rosenkranzfest_(1506).jpg"
+ },
+ "Budapest": {
+  "file": "File:Siege of Buda 1686 Frans Geffels.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Siege_of_Buda_1686_Frans_Geffels.jpg"
+ },
+ "Antwerpen": {
+  "file": "File:Peter Paul Rubens - Raising of the Cross - WGA20437.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Peter_Paul_Rubens_-_Raising_of_the_Cross_-_WGA20437.jpg"
+ },
+ "Zara": {
+  "file": "File:Giambattista Tiepolo - The Banquet of Cleopatra - Google Art Project.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Giambattista_Tiepolo_-_The_Banquet_of_Cleopatra_-_Google_Art_Project.jpg"
+ },
+ "Berlin": {
+  "file": "File:Charles Meynier - Entrée de Napoléon à Berlin. 27 octobre 1806.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Charles_Meynier_-_Entr%C3%A9e_de_Napol%C3%A9on_%C3%A0_Berlin._27_octobre_1806.jpg"
+ },
+ "Königsberg": {
+  "file": "File:Immanuel Kant - Gemaelde 1.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Immanuel_Kant_-_Gemaelde_1.jpg"
+ },
+ "München": {
+  "file": "File:Joseph Karl Stieler - Die Prinzessinnen Louisa, Marie und Sophie von Bayern auf einer Wiese tanzend.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Joseph_Karl_Stieler_-_Die_Prinzessinnen_Louisa,_Marie_und_Sophie_von_Bayern_auf_einer_Wiese_tanzend.jpg"
+ },
+ "Regensburg": {
+  "file": "File:Napoleon dismounting with an injured foot at Regensburg, aided by the Surgeon, Yvan, April 23, 1809 (by Claude Gautherot).jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Napoleon_dismounting_with_an_injured_foot_at_Regensburg,_aided_by_the_Surgeon,_Yvan,_April_23,_1809_(by_Claude_Gautherot).jpg"
+ },
+ "Kassel": {
+  "file": "File:Jerome Bonaparte by Kinson.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Jerome_Bonaparte_by_Kinson.jpg"
+ },
+ "Trier": {
+  "file": "File:Caspar David Friedrich - Wanderer above the sea of fog.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg"
+ },
+ "Warszawa": {
+  "file": "File:Bernardo Bellotto - View of Warsaw from the Royal Castle - Google Art Project.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Bernardo_Bellotto_-_View_of_Warsaw_from_the_Royal_Castle_-_Google_Art_Project.jpg"
+ },
+ "Kraków": {
+  "file": "File:Michał Stachowicz - Kościuszko's Oath - MNK II-a-580 - National Museum Kraków.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Micha%C5%82_Stachowicz_-_Ko%C5%9Bciuszko%27s_Oath_-_MNK_II-a-580_-_National_Museum_Krak%C3%B3w.jpg"
+ },
+ "Mitau": {
+  "file": "File:Gros - Louis XVIII of France in Coronation Robes.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Gros_-_Louis_XVIII_of_France_in_Coronation_Robes.jpg"
+ },
+ "Żytomierz": {
+  "file": "File:August Poniatowski.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:August_Poniatowski.jpg"
+ },
+ "Rostov": {
+  "file": "File:Portrait of Alexander Pushkin (Orest Kiprensky, 1827).PNG",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Portrait_of_Alexander_Pushkin_(Orest_Kiprensky,_1827).PNG"
+ },
+ "Reval": {
+  "file": "File:Michel Sittow - Catherine of Aragon as the Magdalene - 40.50 - Detroit Institute of Arts.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Michel_Sittow_-_Catherine_of_Aragon_as_the_Magdalene_-_40.50_-_Detroit_Institute_of_Arts.jpg"
+ },
+ "Messina": {
+  "file": "File:Einblattdruck - Messina - Erdbeben 1783 - Will.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Einblattdruck_-_Messina_-_Erdbeben_1783_-_Will.jpg"
+ },
+ "Bari": {
+  "file": "File:Equestrian portrait of Joachim Murat.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Equestrian_portrait_of_Joachim_Murat.jpg"
+ },
+ "Cagliari": {
+  "file": "File:Ritratto di Vittorio Emanuele I di Savoia.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Ritratto_di_Vittorio_Emanuele_I_di_Savoia.jpg"
+ },
+ "Christiania": {
+  "file": "File:Johan Christian Dahl - Christiania sett fra vest.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Johan_Christian_Dahl_-_Christiania_sett_fra_vest.jpg"
+ },
+ "Stockholm": {
+  "file": "File:The Coronation of King Gustav III of Sweden. Uncompleted (Carl Gustav Pilo) - Nationalmuseum - 18007.tif",
+  "pagina": "https://commons.wikimedia.org/wiki/File:The_Coronation_of_King_Gustav_III_of_Sweden._Uncompleted_(Carl_Gustav_Pilo)_-_Nationalmuseum_-_18007.tif"
+ },
+ "Åbo": {
+  "file": "File:Alexander Roslin - King Gustav III of Sweden and his Brothers - Google Art Project.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Alexander_Roslin_-_King_Gustav_III_of_Sweden_and_his_Brothers_-_Google_Art_Project.jpg"
+ },
+ "Konstantiniyye": {
+  "file": "File:Jean-Baptiste van Mour 007.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Jean-Baptiste_van_Mour_007.jpg"
+ },
+ "Süveyş": {
+  "file": "File:Jean-Léon Gérôme - Bonaparte Before the Sphinx.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Jean-L%C3%A9on_G%C3%A9r%C3%B4me_-_Bonaparte_Before_the_Sphinx.jpg"
+ },
+ "Kudüs": {
+  "file": "File:Antoine-Jean Gros - Bonaparte Visiting the Plague Victims of Jaffa.jpeg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Antoine-Jean_Gros_-_Bonaparte_Visiting_the_Plague_Victims_of_Jaffa.jpeg"
+ },
+ "Tarabulus": {
+  "file": "File:The Burning of the 'Philadelphia' .PNG",
+  "pagina": "https://commons.wikimedia.org/wiki/File:The_Burning_of_the_%27Philadelphia%27_.PNG"
+ },
+ "Fès": {
+  "file": "File:Study for \"The Sultan of Morocco and His Entourage\" MET DT219607.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Study_for_%22The_Sultan_of_Morocco_and_His_Entourage%22_MET_DT219607.jpg"
+ },
+ "Marrakech": {
+  "file": "File:Eugène Delacroix - Collision of Moorish Horsemen - Walters 376.jpg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Eug%C3%A8ne_Delacroix_-_Collision_of_Moorish_Horsemen_-_Walters_376.jpg"
  }
 }
