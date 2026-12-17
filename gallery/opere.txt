@@ -86,7 +86,7 @@ Kazan|Ritratto di Gavrila Derzhavin|Vladimir Borovikovsky|1811
 Roma|Interno del Pantheon|Giovanni Paolo Panini|1734 ca.
 Napoli|Eruzione del Vesuvio|Pierre-Jacques Volaire|1777
 Palermo|Palermo e il Monte Pellegrino|Carl Rottmann|1828
-Messina|Il terremoto di Messina del 1783||1783
+Messina|Veduta del porto di Messina|Jacob Philipp Hackert|1791
 Bari|Ritratto di Gioacchino Murat|Antoine-Jean Gros|1812
 Firenze|La Tribuna degli Uffizi|Johann Zoffany|1772-77
 Livorno|Ritratto di Elisa Bonaparte|Pietro Benvenuti|1809 ca.
@@ -99,9 +99,9 @@ Bologna|L'estasi di Santa Cecilia|Raffaello|1514-16
 Ancona|Ritratto di papa Pio VII|Jacques-Louis David|1805
 København|La battaglia di Copenaghen|Nicholas Pocock|1806 ca.
 Christiania|Veduta da Vækerø presso Christiania|Johan Christian Dahl|1827
-Bergen|Ritratto di Ludvig Holberg (da Johan Roselius)|Jørgen Roed|copia da originale del 1752
+Bergen|Paesaggio di fiordo|Johan Christian Dahl|1806 ca.
 Trondhjem|Inverno sul Sognefjord|Johan Christian Dahl|1827
-Stockholm|L'incoronazione di Gustavo III|Carl Gustaf Pilo|1782-93
+Stockholm|La dama con il velo|Alexander Roslin|1768
 Göteborg|La signora col velo|Alexander Roslin|1768
 Helsingfors|La battaglia di Svensksund|Johan Tietrich Schoultz|1790 ca.
 Åbo|Ritratto di Gustavo III|Alexander Roslin|1777
@@ -130,10 +130,10 @@ Süveyş|La rivolta del Cairo (bozzetto)|Anne-Louis Girodet|1810 ca.
 Kudüs|Bonaparte visita gli appestati di Giaffa|Antoine-Jean Gros|1804
 Tunisi|Ritratto di Mulay Ahmad, re di Tunisi|Peter Paul Rubens|1609 ca.
 El-Djazaïr|Veduta di Algeri|Reinier Nooms|1662-68
-Tarabulus|Ritratto di Stephen Decatur|John Wesley Jarvis|1814 ca.
+Tarabulus|Il bombardamento di Tripoli, 3 agosto 1804|Michele Felice Cornè|1805 ca.
 Fès|L'ambasciatore marocchino Mohammed Ohadu|Godfrey Kneller e Jan Wyck|1684
 Rabat|L'ambasciatore marocchino presso Elisabetta I|anonimo|1600
-Marrakech|L'ambasciatore marocchino Mohammed bin Hadou|anonimo|1682
+Marrakech|Veduta di Salé, Marocco|Reinier Nooms|1662-68
 Tbilisi|Ritratto del re Eraclio II|anonimo georgiano|XVIII sec.
 Kutaisi|Ritratto del principe Alessandro d'Imerezia|anonimo|XVIII sec.
 Nalchik|Principe circasso|anonimo|inizio XIX sec.
