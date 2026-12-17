@@ -46,7 +46,7 @@ Q = {  # citta' -> ricerca su Commons (solo opere fino al 1829) (autore + sogget
 'Lefkoşa':'Luigi Mayer Nicosia','Kandiye':'El Greco View of Toledo','İskenderiye':'Gros Battle of Abukir','Kahire':'Lejeune Battle of the Pyramids',
 'Süveyş':'Girodet Revolt of Cairo','Kudüs':'Gros Bonaparte Visiting the Plague Victims of Jaffa','Tunisi':'Rubens Mulay Ahmad',
 'El-Djazaïr':'Luny bombardment of Algiers','Tarabulus':'Stephen Decatur portrait Gilbert Stuart','Fès':'Kneller Moroccan ambassador',
-'Rabat':'Seeman Moroccan ambassador','Marrakech':'Hamet Ben Hadou portrait','Tbilisi':'Erekle II of Georgia portrait','Kutaisi':'Solomon I of Imereti portrait',
+'Rabat':'Seeman Moroccan ambassador','Marrakech':'Gezicht op Salee Rijksmuseum SK-A-1399','Tbilisi':'Erekle II of Georgia portrait','Kutaisi':'Solomon I of Imereti portrait',
 'Torino':'Bellotto Turin Po bridge','Nalchik':'Circassian prince portrait painting','Maikop':'Orłowski Circassian',
 }
 FILE = {  # citta' -> file esatto su Commons (ha la precedenza sulla ricerca)
@@ -70,7 +70,6 @@ FILE = {  # citta' -> file esatto su Commons (ha la precedenza sulla ricerca)
 "Luxembourg": "File:Van der Meulen Prise de Luxembourg.jpg",
 "Vasa": "File:Gustav I of Sweden c 1550.jpg",
 "Nizhny Novgorod": "File:Vocation of Mikhail Romanov (Grigoriy Ugryumov).jpg",
-"Marrakech": "File:Mohammed bin Hadou Moroccan ambassador to Great Britain 1682.jpg",
 "Lemberg": "File:POL Warsaw Palac Ordynacki.jpg",
 "Reval": "File:Caspar David Friedrich - Mondaufgang am Meer - Google Art Project.jpg",
 "Helsingfors": "File:Sjöstrid-Svensksund - Sjöhistoriska museet - O 03930.tif",
