@@ -1,0 +1,142 @@
+"""Scarica da Wikimedia Commons le anteprime delle opere della galleria e crea un riquadro con tutte (nome della citta' sotto).
+Uso:  python galleria_scarica.py            -> cartella galleria/ con le immagini e galleria/anteprima_*.png
+      python galleria_scarica.py --rifai    -> riscarica tutto (960 px, la misura usata nel gioco)
+      python galleria_scarica.py --solo Lille Marseille   -> riscarica solo quelle citta', anche se gia' presenti (va messo per ultimo)
+      Scarta da sola immagini piccole (<900 px) o allungate oltre 2:1 e preferisce quelle a colori.
+Richiede: pip install pillow"""
+import json, os, sys, time, urllib.error, urllib.parse, urllib.request
+from PIL import Image, ImageDraw, ImageFont
+
+Q = {  # citta' -> ricerca su Commons (autore + soggetto, nella lingua dei titoli su Commons)
+'Paris':'David Coronation of Napoleon Louvre','Lyon':'David Portrait of Madame Recamier','Marseille':'Vernet Entrée du port de Marseille',
+'Bordeaux':'Vernet port de Bordeaux','Brest':'Blarenberghe port de Brest','Nantes':'Ozanne Nantes 1776','Lille':'Watteau bombardement de Lille 1792',
+'Strasbourg':'Pils Rouget de Lisle chantant la Marseillaise','Toulouse':'Carmontelle famille Calas','Metz':'Gérard portrait maréchal Ney',
+'Nancy':'Van Loo Stanislas Leszczynski','Besançon':'Gigoux portrait Charles Fourier','Ajaccio':'Gros Bonaparte au pont d\'Arcole','Avignon':'Claude-Joseph Vernet tempête',
+'London':'Canaletto Thames and the City of London from Richmond House','Liverpool':'Stubbs Whistlejacket','Edinburgh':'Raeburn Skating Minister',
+'Dublin':'James Malton Dublin','Gibilterra':'Trumbull Sortie Garrison of Gibraltar','Plymouth':'Eastlake Napoleon Bellerophon Plymouth',
+'Glasgow':'John Knox Trongate Glasgow','Newcastle':'Carmichael Newcastle Quayside','Madrid':'Goya Third of May 1808','Barcelona':'Rigaud siege of Barcelona 1714',
+'Valencia':'Vicente López Portaña retrato de Goya','Sevilla':'Murillo Immaculate Conception Soult','Bilbao':'Paret Vista de Bilbao','Las Palmas':'Westall Nelson wounded Tenerife',
+'Palma':'Antoni Ribas Palma de Mallorca','Ibiza':'Goya Family of Charles IV','Lisboa':'Glama Ströberle terramoto Lisboa alegoria','Porto':'Passage of the Douro 1809',
+'Faro':'Sequeira Junot protegendo Lisboa','Wien':'Bellotto Vienna from the Belvedere','Praha':'Dürer Feast of the Rosary','Budapest':'Geffels siege of Buda 1686',
+'Milano':'Appiani Napoleone re d\'Italia','Lemberg':'Amerling Kaiser Franz I','Zagreb':'Meytens Maria Theresia','Antwerpen':'Rubens Elevation of the Cross',
+'Bruxelles':'Andrieux bataille de Waterloo','Luxembourg':'Krafft Erzherzog Carl Aspern','Venezia':'Canaletto Bucintoro Ascension Day',
+'Verona':'Veronese Martyrdom of Saint George','Zara':'Tiepolo Banquet of Cleopatra','Berlin':'Meynier entrée de Napoléon à Berlin',
+'Breslau':'Menzel Flötenkonzert','Hamburg':'Runge Der Morgen','Königsberg':'Becker Kant 1768','Gdańsk':'Memling Last Judgment Gdańsk',
+'Leipzig':'Moshkov Battle of Leipzig','Köln':'Lochner Altar der Stadtpatrone','Dresden':'Bellotto Dresden from the right bank of the Elbe',
+'München':'Stieler Maximilian I Joseph','Regensburg':'Gautherot Napoléon blessé Ratisbonne','Nürnberg':'Dürer self-portrait 1500',
+'Stuttgart':'Graff Friedrich Schiller','Frankfurt':'Tischbein Goethe in the Roman Campagna','Münster':'ter Borch Ratification Treaty of Münster',
+'Kassel':'Kinson Jérôme Bonaparte','Trier':'Friedrich Wanderer above the Sea of Fog','Warszawa':'Bellotto View of Warsaw from the terrace of the Royal Castle',
+'Kraków':'Stachowicz Kościuszko oath','Wilno':'Smuglewicz painting','Minsk':'Schweikart Kościuszko','Mitau':'Gros Louis XVIII',
+'Kowno':'Napoleon crossing the Niemen 1812','Łuck':'Bacciarelli Jan III Sobieski','Kamieniec Podolski':'Schultz John III Sobieski',
+'Żytomierz':'Bacciarelli Stanisław August coronation robes','Poznań':'Grassi Józef Poniatowski','Lublin':'Matejko Union of Lublin','Grodno':'Matejko Rejtan',
+'Sankt-Peterburg':'Paterssen Palace Square','Moskva':'Albrecht Adam Napoleon Moscow fire','Smolensk':'Albrecht Adam Smolensk 1812',
+'Kharkov':'Aivazovsky Ninth Wave','Rostov':'Kiprensky portrait of Pushkin','Sevastopol':'Aivazovsky Black Sea Fleet Sevastopol',
+'Riga':'Dawe Barclay de Tolly','Reval':'Sittow Catherine of Aragon','Kiev':'Dawe Kutuzov','Odessa':'Lawrence Duc de Richelieu',
+'Nizhny Novgorod':'Scotti Minin Pozharsky','Kazan':'Borovikovsky Derzhavin','Roma':'Panini Picture Gallery with Views of Ancient Rome',
+'Napoli':'Volaire Eruption of Vesuvius','Palermo':'Hackert Palermo','Messina':'Messina earthquake 1783','Bari':'Gros Joachim Murat',
+'Firenze':'Zoffany Tribuna of the Uffizi','Livorno':'Benvenuti Elisa Bonaparte','Genova':'Bronzino Andrea Doria as Neptune','Nizza':'portrait André Masséna',
+'Chambéry':'Vogel von Vogelstein Joseph de Maistre','Cagliari':'Vittorio Emanuele I di Savoia ritratto','Ancona':'David Pope Pius VII',
+'Bologna':'Raphael Ecstasy of Saint Cecilia','København':'Pocock Battle of Copenhagen','Christiania':'J.C. Dahl Christiania','Bergen':'J.C. Dahl Bergen',
+'Trondhjem':'Dahl Shipwreck on the coast of Norway','Stockholm':'Pilo Coronation of Gustav III','Göteborg':'Roslin Lady with the Veil',
+'Helsingfors':'Schoultz Svensksund','Åbo':'Roslin Gustav III','Vasa':'Edelfelt Fänrik Ståls sägner','Umeå':'Hilleström kitchen',
+'Luleå':'Hoffman Linnaeus Lapland dress','Amsterdam':'Rembrandt Night Watch','Rotterdam':'Holbein portrait of Erasmus','Groningen':'Jozef Israëls Children of the Sea',
+'Bern':'David Napoleon Crossing the Alps','Zürich':'Bouchot bataille de Zurich','Genève':'Ramsay Jean-Jacques Rousseau',
+'Konstantiniyye':'Vanmour reception ambassador Topkapi','Atina':'Klenze Acropolis Athens','Selânik':'Liotard Turkish woman servant','Sofya':'Vanmour Turkish dance',
+'București':'Luigi Mayer near Bucharest','Belgrad':'1789 Siege of Belgrade','İzmir':'Smyrna town and bay 1818','Halep':'Luigi Mayer Latachia',
+'Lefkoşa':'Luigi Mayer Nicosia','Kandiye':'El Greco View of Toledo','İskenderiye':'Gros Battle of Abukir','Kahire':'Description de l\'Égypte Sphinx Gizeh',
+'Süveyş':'Gérôme Bonaparte before the Sphinx','Kudüs':'Gros Bonaparte Visiting the Plague Victims of Jaffa','Tunisi':'Rubens Mulay Ahmad',
+'El-Djazaïr':'Chambers Bombardment of Algiers 1816','Tarabulus':'Moran Burning of the Philadelphia','Fès':'Delacroix Sultan of Morocco and his Entourage',
+'Rabat':'Delacroix Fantasia arabe','Marrakech':'Delacroix Moroccan horsemen','Tbilisi':'Erekle II of Georgia portrait','Kutaisi':'Solomon I of Imereti portrait',
+'Nalchik':'Grigory Gagarin Caucasus','Maikop':'Roubaud Caucasian war',
+}
+FILE = {  # citta' -> file esatto su Commons (ha la precedenza sulla ricerca)
+"Maikop": "File:Franz Roubaud. Count Argutinsky crossing the Caucasian range. 1892.jpg",
+"Kandiye": "File:El Greco - View of Toledo - Google Art Project.jpg",
+"Porto": "File:Fuga de Soult da cidade do Porto.jpg",
+"Kutaisi": "File:Alexander of Imeretia.jpg",
+"Tbilisi": "File:Erekle II of Georgia (unknown artist, 18th century).JPG",
+"Lefkoşa": "File:Illustration from Views in the Ottoman Dominions by Luigi Mayer, digitally enhanced by rawpixel-com 1.jpg",
+'Lille': "File:Siège de Lille 1792.JPG",
+'Marseille': "File:Claude-Joseph Verne - L'entrée du port de Marseille (1754).jpg",
+'Palma': "File:Blick über den Hafen und die Stadt Palma de Mallorca c1900.jpg",
+}
+UA = {'User-Agent': 'EuropaEmpireGallery/1.1 (https://github.com/NelloF/EuropaEmpire; game art preview script) python-urllib'}   # Wikimedia chiede un User-Agent con un contatto
+def fetch(url, timeout=60):
+    """GET con attesa e nuovi tentativi se Wikimedia risponde 429 (troppe richieste)."""
+    wait = 5
+    for _ in range(8):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout) as r: return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 503): raise
+            ra = e.headers.get('Retry-After'); w = int(ra) if ra and ra.isdigit() else wait
+            print('    troppe richieste, aspetto', w, 's'); time.sleep(w); wait = min(wait * 2, 120)
+    raise RuntimeError('troppi tentativi')
+def api(params):
+    """Chiamata all'API di Commons. Se Wikimedia risponde con un errore (server in ritardo, ricerca troppo occupata) aspetta e riprova,
+    invece di trattarlo come 'nessun risultato'."""
+    params = dict(params, maxlag=5)
+    for t in range(6):
+        j = json.loads(fetch('https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode(params), 30))
+        if 'error' not in j: return j
+        print('    Wikimedia occupato (' + j['error'].get('code', '?') + '), riprovo tra', 5 * (t + 1), 's'); time.sleep(5 * (t + 1))
+    return j
+def get(url, path): open(path, 'wb').write(fetch(url))
+def buona(ii):
+    """Originale abbastanza grande (lato lungo >= 900 px) e proporzioni non oltre 2:1."""
+    w, h = ii.get('width', 0), ii.get('height', 0)
+    return max(w, h) >= 900 and w <= 2 * h and h <= 2 * w
+def colori(dati):
+    """True se l'immagine e' a colori (saturazione media sopra una soglia), False se e' grigia o seppia chiaro."""
+    import io
+    im = Image.open(io.BytesIO(dati)).convert('HSV').resize((64, 64))
+    s = [px[1] for px in im.getdata()]
+    return sum(s) / len(s) > 40
+
+def main():
+    big = '--grande' in sys.argv or '--rifai' in sys.argv; solo = sys.argv[sys.argv.index('--solo') + 1:] if '--solo' in sys.argv else []; d = 'galleria'; os.makedirs(d, exist_ok=True); info = {}
+    for city, q in Q.items():
+        fn = os.path.join(d, city + '.jpg')
+        if solo and city not in solo: continue
+        if os.path.exists(fn) and not big and city not in solo: print(city, 'gia\' scaricata'); continue   # si puo' rilanciare: riprende da dove si era fermato
+        try:
+            par = {'action': 'query', 'format': 'json', 'prop': 'imageinfo', 'iiprop': 'url|size', 'iiurlwidth': 960}
+            if city in FILE: par['titles'] = FILE[city]
+            else: par.update({'generator': 'search', 'gsrsearch': q + ' filetype:bitmap', 'gsrnamespace': 6, 'gsrlimit': 8})
+            j = api(par)
+            pages = sorted(j.get('query', {}).get('pages', {}).values(), key=lambda p: p.get('index', 0))
+            if not pages: print('  nessun risultato:', city, '|', q); continue
+            # scarta le immagini piccole (originale sotto ~900 px) o troppo allungate; tra le buone preferisce quelle a colori
+            ok = [p for p in pages if 'imageinfo' in p and buona(p['imageinfo'][0])] or ([pages[0]] if city in FILE else [])
+            if not ok: print('  nessuna immagine abbastanza grande/non allungata:', city, '|', q); continue
+            scelta = None
+            for p in ok[:4]:
+                ii = p['imageinfo'][0]; dati = fetch(ii.get('thumburl') or ii['url'])
+                if scelta is None: scelta = (p, dati)
+                if city in FILE or colori(dati): scelta = (p, dati); break
+                print('    in bianco e nero, provo la prossima:', p['title']); time.sleep(2)
+            p, dati = scelta; ii = p['imageinfo'][0]; info[city] = {'file': p['title'], 'pagina': ii.get('descriptionurl')}
+            if not os.path.exists(fn) or big or city in solo: open(fn, 'wb').write(dati)
+            print(city, '->', p['title'], '(' + str(ii.get('width')) + 'x' + str(ii.get('height')) + ')')
+            w0, h0 = ii.get('thumbwidth') or ii.get('width', 1), ii.get('thumbheight') or ii.get('height', 1)
+            if w0 > 2.2 * h0 or h0 > 2.2 * w0: print('    ATTENZIONE: immagine molto allungata (' + str(w0) + 'x' + str(h0) + '), sul telefono si vedra\' piccola')
+            if max(w0, h0) < 900: print('    ATTENZIONE: immagine piccola (' + str(w0) + 'x' + str(h0) + ')')
+        except Exception as e: print('  errore', city, e)
+        time.sleep(2)   # una richiesta ogni 2 secondi: Wikimedia limita chi scarica troppo in fretta
+    old = json.load(open(os.path.join(d, 'galleria.json'), encoding='utf-8')) if os.path.exists(os.path.join(d, 'galleria.json')) else {}
+    old.update(info); info = old
+    json.dump(info, open(os.path.join(d, 'galleria.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    # riquadro: 8 per riga, nome della citta' sotto
+    cities = [c for c in Q if os.path.exists(os.path.join(d, c + '.jpg'))]; tw, th, cols = 220, 170, 8
+    try: font = ImageFont.truetype('arial.ttf', 14)
+    except Exception: font = ImageFont.load_default()
+    for part in range(0, len(cities), 48):
+        cs = cities[part:part + 48]; rows = (len(cs) + cols - 1) // cols
+        sheet = Image.new('RGB', (cols * (tw + 10), rows * (th + 30)), 'white'); dr = ImageDraw.Draw(sheet)
+        for i, c in enumerate(cs):
+            im = Image.open(os.path.join(d, c + '.jpg')).convert('RGB'); im.thumbnail((tw, th))
+            x, y = (i % cols) * (tw + 10) + 5, (i // cols) * (th + 30) + 5
+            sheet.paste(im, (x + (tw - im.width) // 2, y + (th - im.height) // 2)); dr.text((x + 2, y + th + 4), c, fill='black', font=font)
+        out = os.path.join(d, 'anteprima_%d.png' % (part // 48 + 1)); sheet.save(out); print('riquadro:', out)
+
+if __name__ == '__main__': main()
