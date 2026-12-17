@@ -22,7 +22,7 @@ Q = {  # citta' -> ricerca su Commons (autore + soggetto, nella lingua dei titol
 'Bruxelles':'Andrieux bataille de Waterloo','Luxembourg':'Krafft Erzherzog Carl Aspern','Venezia':'Canaletto Bucintoro Ascension Day',
 'Verona':'Veronese Martyrdom of Saint George','Zara':'Tiepolo Banquet of Cleopatra','Berlin':'Meynier entrée de Napoléon à Berlin',
 'Breslau':'Menzel Flötenkonzert','Hamburg':'Runge Hülsenbeck children','Königsberg':'Becker Kant 1768','Gdańsk':'Anton Möller Tribute Money Gdańsk',
-'Leipzig':'Moshkov Battle of Leipzig','Köln':'Lochner Altar der Stadtpatrone','Dresden':'Bellotto Dresden from the right bank of the Elbe',
+'Leipzig':'Moshkov Battle of Leipzig','Köln':'Hasenpflug Kölner Dom','Dresden':'Bellotto Dresden from the right bank of the Elbe',
 'München':'Stieler Maximilian I Joseph','Regensburg':'Gautherot Napoléon blessé Ratisbonne','Nürnberg':'Dürer self-portrait 1500',
 'Stuttgart':'Graff Friedrich Schiller','Frankfurt':'Tischbein Goethe in the Roman Campagna','Münster':'ter Borch Ratification Treaty of Münster',
 'Kassel':'Kinson Jérôme Bonaparte','Trier':'Friedrich Wanderer above the Sea of Fog','Warszawa':'Bellotto View of Warsaw from the terrace of the Royal Castle',
