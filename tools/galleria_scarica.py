@@ -71,6 +71,8 @@ FILE = {  # citta' -> file esatto su Commons (ha la precedenza sulla ricerca)
 "Vasa": "File:Gustav I of Sweden c 1550.jpg",
 "Nizhny Novgorod": "File:Vocation of Mikhail Romanov (Grigoriy Ugryumov).jpg",
 "Marrakech": "File:Mohammed bin Hadou Moroccan ambassador to Great Britain 1682.jpg",
+"Lemberg": "File:POL Warsaw Palac Ordynacki.jpg",
+"Reval": "File:Caspar David Friedrich - Mondaufgang am Meer - Google Art Project.jpg",
 "Fès": "File:Muhammad ben Haddu Alattar.jpg",
 "Rabat": "File:MoorishAmbassador to Elizabeth I.jpg",
 "Kandiye": "File:El Greco - View of Toledo - Google Art Project.jpg",
