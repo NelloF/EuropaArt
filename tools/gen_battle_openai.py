@@ -178,7 +178,8 @@ CHIESA_OVERRIDE = {
 }
 # riferimento di angolazione: l'immagine grezza di un'altra chiesa riuscita, usata SOLO per camera e proiezione (non per l'architettura)
 CHIESA_REF = {('Konstantiniyye', 'chiesa_grande'): 'house_chiesa_grande_Firenze_0',
-              ('Firenze', 'chiesa_grande'): 'house_palazzo_gen_0'}   # Firenze: angolo preso da un palazzo (lati che salgono a ~26 gradi, 2:1)
+              ('Firenze', 'chiesa_grande'): 'house_palazzo_gen_0',
+              ('Firenze', 'chiesa_piccola', 1): 'house_chiesa_piccola_Roma_1'}   # anche per variante: (stile, tipo, n); la chiesetta di Firenze 1 era quasi frontale, prende l'angolo da quella di Roma   # Firenze: angolo preso da un palazzo (lati che salgono a ~26 gradi, 2:1)
 MARKET_REF = 'house_casa_gen_0'   # angolazione delle case per le bancarelle del mercato
 RUIN_REF = 'obj_muro_macerie'   # mucchio di macerie gia' riuscito: stesso stile e materiali, solo visto piu' dall'alto e piu' grande
 RUIN_EDIT = ("Redraw THIS SAME kind of rubble heap - same painting style, same materials (grey-beige cut stone blocks, red bricks, a short broken stub of brick wall), same light and colours - "
@@ -428,7 +429,7 @@ def main():
                             print('-> casa', base, flush=True)
                             desc0 = CHIESA_OVERRIDE.get((st, kind), desc)
                             extra = (f" Variante {v + 1}: disposizione e altezze diverse dalle altre varianti." if nv > 1 else "") + CHIESA_VARIANT.get((kind, v), "")
-                            rf = CHIESA_REF.get((st, kind)); rfp = os.path.join(RAW, rf + '.png') if rf else None
+                            rf = CHIESA_REF.get((st, kind, v)) or CHIESA_REF.get((st, kind)); rfp = os.path.join(RAW, rf + '.png') if rf else None
                             if kind == 'isolato' and os.path.exists(GUIDA_ISOLATO): d = obtain('house_' + base, (GUIDE_ROOF_NOTE.format(roof=GUIDE_ROOF[st]) if st in GUIDE_ROOF else GUIDE_NOTE + GUIDE_EXTRA.get(st, '')) + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=GUIDA_ISOLATO)   # isolato: ridisegnato sulla guida (forma gia' giusta)
                             elif kind == 'isolato': d = obtain('house_' + base, BLOCK_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=hex_ref(os.path.join(RAW, 'ref_isolato.png')))   # isolato: l'esagono come impronta
                             elif rfp and os.path.exists(rfp): d = obtain('house_' + base, REF_NOTE + HPROMPT.format(sogg=desc0, arch=STILI[st]) + extra, ref=rfp)   # angolazione presa da una chiesa riuscita
