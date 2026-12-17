@@ -41,7 +41,7 @@ Q = {  # citta' -> ricerca su Commons (solo opere fino al 1829) (autore + sogget
 'Helsingfors':'Schoultz Svensksund','Åbo':'Roslin Gustav III','Vasa':'Breda Döbeln portrait','Umeå':'Hilleström kitchen',
 'Luleå':'Hoffman Linnaeus Lapland dress','Amsterdam':'Rembrandt Night Watch','Rotterdam':'Holbein portrait of Erasmus','Groningen':'Avercamp Winter Landscape with Ice Skaters',
 'Bern':'David Napoleon Crossing the Alps','Zürich':'Fuseli The Nightmare','Genève':'Ramsay Jean-Jacques Rousseau',
-'Konstantiniyye':'Vanmour reception ambassador Topkapi','Atina':'Lusieri Athens','Selânik':'Liotard Turkish woman servant','Sofya':'Vanmour Turkish dance',
+'Konstantiniyye':'Calkoen Ahmed III Rijksmuseum SK-A-4078','Atina':'Lusieri Athens','Selânik':'Liotard Turkish woman servant','Sofya':'Vanmour Turkish dance',
 'București':'Luigi Mayer near Bucharest','Belgrad':'1789 Siege of Belgrade','İzmir':'Smyrna town and bay 1818','Halep':'Luigi Mayer Latachia',
 'Lefkoşa':'Luigi Mayer Nicosia','Kandiye':'El Greco View of Toledo','İskenderiye':'Gros Battle of Abukir','Kahire':'Lejeune Battle of the Pyramids',
 'Süveyş':'Girodet Revolt of Cairo','Kudüs':'Gros Bonaparte Visiting the Plague Victims of Jaffa','Tunisi':'Rubens Mulay Ahmad',
