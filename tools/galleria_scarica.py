@@ -62,6 +62,7 @@ FILE = {  # citta' -> file esatto su Commons (ha la precedenza sulla ricerca)
 "Plymouth": "File:William Turner - Crossing the Brook.jpg",
 "Groningen": "File:Hendrick Avercamp - Skating Scene - Google Art Project.jpg",
 "El-Djazaïr": "File:De Ruyter and the Dutch fleet before Algiers, 1662.jpg",
+"Trondhjem": "File:Johan Christian Dahl - Winter at the Sognefjord - Google Art Project.jpg",
 "Fès": "File:Muhammad ben Haddu Alattar.jpg",
 "Rabat": "File:MoorishAmbassador to Elizabeth I.jpg",
 "Kandiye": "File:El Greco - View of Toledo - Google Art Project.jpg",
