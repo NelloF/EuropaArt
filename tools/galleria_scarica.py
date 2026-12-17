@@ -43,7 +43,7 @@ Q = {  # citta' -> ricerca su Commons (solo opere fino al 1829) (autore + sogget
 'Bern':'David Napoleon Crossing the Alps','Zürich':'Fuseli The Nightmare','Genève':'Ramsay Jean-Jacques Rousseau',
 'Konstantiniyye':'Vanmour reception ambassador Topkapi','Atina':'Lusieri Athens','Selânik':'Liotard Turkish woman servant','Sofya':'Vanmour Turkish dance',
 'București':'Luigi Mayer near Bucharest','Belgrad':'1789 Siege of Belgrade','İzmir':'Smyrna town and bay 1818','Halep':'Luigi Mayer Latachia',
-'Lefkoşa':'Luigi Mayer Nicosia','Kandiye':'El Greco View of Toledo','İskenderiye':'Gros Battle of Abukir','Kahire':'Description de l\'Égypte Sphinx Gizeh',
+'Lefkoşa':'Luigi Mayer Nicosia','Kandiye':'El Greco View of Toledo','İskenderiye':'Gros Battle of Abukir','Kahire':'Lejeune Battle of the Pyramids',
 'Süveyş':'Girodet Revolt of Cairo','Kudüs':'Gros Bonaparte Visiting the Plague Victims of Jaffa','Tunisi':'Rubens Mulay Ahmad',
 'El-Djazaïr':'Luny bombardment of Algiers','Tarabulus':'Stephen Decatur portrait Gilbert Stuart','Fès':'Kneller Moroccan ambassador',
 'Rabat':'Seeman Moroccan ambassador','Marrakech':'Hamet Ben Hadou portrait','Tbilisi':'Erekle II of Georgia portrait','Kutaisi':'Solomon I of Imereti portrait',
