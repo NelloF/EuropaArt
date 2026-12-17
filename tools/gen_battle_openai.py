@@ -33,7 +33,7 @@ Uso:
   python gen_battle_openai.py --cosa oggetti --solo mercato   # mercato con le bancarelle sui lati dell'esagono (base + neve)
   python gen_battle_openai.py --riprocessa --cosa oggetti   # rifa solo il ritaglio dalle immagini gia' scaricate in raw_battle/ (GRATIS, nessuna chiamata)
 Variabili opzionali: IMG_MODEL (default gpt-image-2.5-sunburst), QUALITY (low|medium|high, default medium)."""
-import os, math, random, sys, base64, argparse, zlib
+import os, math, random, sys, base64, argparse, zlib, shutil
 import numpy as np
 from PIL import Image, ImageDraw, ImageChops, ImageOps
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -241,6 +241,37 @@ Composizione:
 * Sfondo completamente trasparente, nessun testo.
 * Proporzioni naturali ma semplificate per essere leggibili anche molto piccoli.
 """ + STYLE
+# ---------------------------------------------------------------- MOLI: triangolini di porticciolo che riempiono l'incavo tra due esagoni di citta' sopra un esagono di mare
+# vertici del triangolo in unita' esagono (centro 0,0, raggio 1, y in su); la tessera 198x228 copre 1.768 x 2.036 unita'
+MOLI = {'molo_piatto': [(-.866, .5), (0, 1), (.866, .5)],     # terra sopra (NO e NE): bordo dritto orizzontale
+        'molo_dx': [(0, 1), (.866, .5), (.866, -.5)],          # terra in alto a destra (NE ed E): bordo dritto inclinato
+        'molo_sx': [(0, 1), (-.866, .5), (-.866, -.5)]}        # terra in alto a sinistra (NO e O)
+MOLO_PROMPT = ("Reference image = exact layout. It shows ONE hexagonal sea tile of a strategy game seen from above at a 3/4 angle (blue water), with the paved town ground "
+               "of the neighbouring tiles at the top. The LIGHT GREY TRIANGLE is a small harbour quay that must be painted exactly inside that triangle, filling it completely, "
+               "with the same edges: cobblestone paving (small grey-beige setts), a stone quay wall along the long straight side that faces the water, and on the paving a few "
+               "small harbour details: wooden barrels, crates, coiled ropes, a stone or iron bollard with a rope to the water, maybe a small wooden landing step. "
+               "Keep everything inside the triangle; the water around stays plain blue sea. Same painted style of the game: " + "{style}")
+def molo_px(x, y): return (TW / 2 + x * TW / 1.768, TH / 2 - y * TH / 2.036)   # unita' esagono -> pixel della tessera
+def molo_ref(name, path):
+    S = 1024; cw = round(S * TW / TH); x0 = (S - cw) / 2; k = cw / TW
+    im = Image.new('RGB', (S, S), (58, 127, 168)); d = ImageDraw.Draw(im)
+    tp = lambda x, y: (x0 + molo_px(x, y)[0] * k, molo_px(x, y)[1] * k)
+    hexv = [(0, 1), (.866, .5), (.866, -.5), (0, -1), (-.866, -.5), (-.866, .5)]
+    for cx, cy in ((-.866, 1.5), (.866, 1.5), (1.732, 0), (-1.732, 0)):   # esagoni di citta' accanto (selciato), poi si ridisegna il mare sopra
+        land = (name == 'molo_piatto' and cy > 1) or (name == 'molo_dx' and cx > 0) or (name == 'molo_sx' and cx < 0)
+        if land: d.polygon([tp(cx + vx, cy + vy) for vx, vy in hexv], fill=(176, 160, 132))
+    d.polygon([tp(x, y) for x, y in hexv], fill=(58, 127, 168), outline=(220, 235, 245))
+    d.polygon([tp(x, y) for x, y in MOLI[name]], fill=(205, 205, 205))
+    im.save(path); return path
+def molo_cut(raw, name, out_png):
+    im = Image.open(raw).convert('RGBA'); w, h = im.size
+    cw = round(h * TW / TH); x0 = (w - cw) // 2; im = im.crop((x0, 0, x0 + cw, h)).resize((TW, TH), Image.LANCZOS)
+    ss = 4; m = Image.new('L', (TW * ss, TH * ss), 0); dm = ImageDraw.Draw(m)
+    pts = [molo_px(x, y) for x, y in MOLI[name]]
+    for up in range(0, 19, 2): dm.polygon([(px * ss, (py - up) * ss) for px, py in pts], fill=255)   # il triangolo, piu' una fascia verso l'alto per botti e casse che sporgono
+    m = m.resize((TW, TH), Image.LANCZOS); m = ImageChops.multiply(m, hex_mask(TW, TH)); im.putalpha(m)
+    os.makedirs(os.path.dirname(out_png), exist_ok=True); im.save(out_png)
+
 SEASON_EDIT = {
     'inverno': "Ridisegna ESATTAMENTE questi stessi edifici, identici per forma, numero, dimensione e posizione, ma in pieno inverno: spesso strato di neve bianca su tutti i tetti, sui camini e sui bordi dei cornicioni, piccoli cumuli di neve alla base dei muri, qualche finestra con luce calda. Muri e colori sotto la neve invariati.",
 }
@@ -392,7 +423,7 @@ def save_raw(data, name):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--solo', nargs='*', help='con --cosa oggetti: solo questi oggetti (nome intero o prefisso, es. cespuglio erba)'); ap.add_argument('--cosa', nargs='*', choices=['terreno', 'alberi', 'case', 'oggetti'], help='default: tutto'); ap.add_argument('--stagioni', nargs='*', choices=STAG)
+    ap.add_argument('--solo', nargs='*', help='con --cosa oggetti: solo questi oggetti (nome intero o prefisso, es. cespuglio erba)'); ap.add_argument('--cosa', nargs='*', choices=['terreno', 'alberi', 'case', 'oggetti', 'moli'], help='default: tutto (i moli solo se chiesti)'); ap.add_argument('--stagioni', nargs='*', choices=STAG)
     ap.add_argument('--terreno', nargs='*'); ap.add_argument('--regione', nargs='*', choices=list(REG)); ap.add_argument('--stile', nargs='*'); ap.add_argument('--tipi', nargs='*', choices=list(KINDS), help="con --cosa case: solo questi tipi (es. --tipi chiesa_piccola chiesa_grande)"); ap.add_argument('--rifai', action='store_true'); ap.add_argument('--riprocessa', action='store_true', help='rifa il ritaglio dalle immagini gia\' scaricate in raw_battle/ SENZA chiamare l\'API (gratis)')
     a = ap.parse_args(); cosa = a.cosa or ['terreno', 'alberi', 'case', 'oggetti']; stagioni = a.stagioni or STAG
     try: from openai import OpenAI
@@ -473,6 +504,21 @@ def main():
                     print('-> albero', name, flush=True)
                     d = obtain('tree_' + name, TREE_EDIT.format(n=REG[rg][3][s_]) + STYLE, ref=rawb)
                     if d: fit_obj(save_raw(d, 'tree_' + name), TREE, outp, bb)
+
+    if 'moli' in cosa:   # triangolini di porticciolo (tessere di terreno molo_piatto / molo_dx / molo_sx, sopra il mare accanto alla citta')
+        for name in MOLI:
+            outE = os.path.join(OUT, 'terrain', f'estate_{name}.png'); rawE = os.path.join(RAW, f'terr_estate_{name}.png')
+            if not ex(outE) or a.rifai or a.riprocessa:
+                print('-> molo', name, flush=True)
+                d = obtain(f'terr_estate_{name}', MOLO_PROMPT.format(style=STYLE), ref=molo_ref(name, os.path.join(RAW, f'ref_{name}.png')))
+                if d: molo_cut(save_raw(d, f'terr_estate_{name}'), name, outE)
+            for s_ in ('primavera', 'autunno'):   # stesso porticciolo
+                if ex(outE): shutil.copy(outE, os.path.join(OUT, 'terrain', f'{s_}_{name}.png'))
+            outI = os.path.join(OUT, 'terrain', f'inverno_{name}.png')
+            if 'inverno' in stagioni and os.path.exists(rawE) and (not ex(outI) or a.rifai or a.riprocessa):
+                print('-> molo inverno', name, flush=True)
+                d = obtain(f'terr_inverno_{name}', SEASON_EDIT['inverno'] + "\n" + STYLE + "\nKeep the blue water and the exact triangle shape unchanged; snow only on the paving, barrels, crates and quay.", ref=rawE)
+                if d: molo_cut(save_raw(d, f'terr_inverno_{name}'), name, outI)
 
     if 'oggetti' in cosa:
         for name, spec in OBJ.items():
