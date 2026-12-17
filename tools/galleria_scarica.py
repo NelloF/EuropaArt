@@ -60,6 +60,7 @@ FILE = {  # citta' -> file esatto su Commons (ha la precedenza sulla ricerca)
 "Tarabulus": "File:Stephen Decatur, by John Wesley Jarvis - KN-2779.jpg",
 "Smolensk": "File:Semion Shchedrin The Stone Bridge in Gatchina near Constable Square.jpg",
 "Plymouth": "File:William Turner - Crossing the Brook.jpg",
+"Groningen": "File:Hendrick Avercamp - Skating Scene - Google Art Project.jpg",
 "Fès": "File:Muhammad ben Haddu Alattar.jpg",
 "Rabat": "File:MoorishAmbassador to Elizabeth I.jpg",
 "Kandiye": "File:El Greco - View of Toledo - Google Art Project.jpg",
