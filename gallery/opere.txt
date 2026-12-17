@@ -47,7 +47,7 @@ Berlin|Napoleone entra a Berlino|Charles Meynier|1810
 Breslau|Ritratto di Federico il Grande|Anton Graff|1781
 Hamburg|I bambini Hülsenbeck|Philipp Otto Runge|1805-06
 Königsberg|Ritratto di Immanuel Kant|Johann Gottlieb Becker|1768
-Gdańsk|Opera in arrivo||
+Gdańsk|Compagnia nel Tiergarten|Daniel Chodowiecki|1780
 Leipzig|La battaglia di Lipsia|Vladimir Moshkov|1815
 Köln|Veduta del Reno presso Colonia|Gerrit Berckheyde|1670 ca.
 Dresden|Dresda dalla riva destra dell'Elba|Bernardo Bellotto|1748
@@ -91,7 +91,7 @@ Bari|Ritratto di Gioacchino Murat|Antoine-Jean Gros|1812
 Firenze|La Tribuna degli Uffizi|Johann Zoffany|1772-77
 Livorno|Ritratto di Elisa Bonaparte|Pietro Benvenuti|1809 ca.
 Genova|Ritratto della marchesa Elena Grimaldi Cattaneo|Antoon van Dyck|1623
-Torino|Opera in arrivo||
+Torino|Il ponte vecchio sul Po|Bernardo Bellotto|1745 ca.
 Nizza|Il Gran Turco offre un concerto alla favorita|Carle Van Loo|1737
 Chambéry|Ritratto di Madame de Warens|anonimo|XVIII sec.
 Cagliari|Ritratto di Carlo Emanuele IV re di Sardegna|Giovanni Panealbo (attr.)|1799
@@ -100,7 +100,7 @@ Ancona|Ritratto di papa Pio VII|Jacques-Louis David|1805
 København|La battaglia di Copenaghen|Nicholas Pocock|1806 ca.
 Christiania|Veduta da Vækerø presso Christiania|Johan Christian Dahl|1827
 Bergen|Ritratto di Ludvig Holberg (da Johan Roselius)|Jørgen Roed|copia da originale del 1752
-Trondhjem|Ritratto di Peder Tordenskjold|Balthasar Denner|1719 ca.
+Trondhjem|Inverno sul Sognefjord|Johan Christian Dahl|1827
 Stockholm|L'incoronazione di Gustavo III|Carl Gustaf Pilo|1782-93
 Göteborg|La signora col velo|Alexander Roslin|1768
 Helsingfors|La battaglia di Svensksund|Johan Tietrich Schoultz|1790 ca.
@@ -136,5 +136,5 @@ Rabat|L'ambasciatore marocchino presso Elisabetta I|anonimo|1600
 Marrakech|Cavalieri marocchini|Eugène Delacroix|1832 ca.
 Tbilisi|Ritratto del re Eraclio II|anonimo georgiano|XVIII sec.
 Kutaisi|Ritratto del principe Alessandro d'Imerezia|anonimo|XVIII sec.
-Nalchik|Opera in arrivo||
+Nalchik|Principe circasso|anonimo|inizio XIX sec.
 Maikop|Circasso a cavallo|Aleksander Orłowski|1816
