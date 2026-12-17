@@ -55,6 +55,7 @@ FILE = {  # citta' -> file esatto su Commons (ha la precedenza sulla ricerca)
 "Köln": "File:Gerrit Adriaensz. Berckheyde 005.jpg",
 "Cagliari": "File:Attributed to Panealbo - Charles Emmanuel IV - Venaria Reale.png",
 "Genova": "File:Anthonis van Dyck 016.jpg",
+"Mitau": "File:Peter von Biron, 1724-1800 - Nationalmuseum - 15874.tif",
 "Fès": "File:Muhammad ben Haddu Alattar.jpg",
 "Rabat": "File:MoorishAmbassador to Elizabeth I.jpg",
 "Kandiye": "File:El Greco - View of Toledo - Google Art Project.jpg",
