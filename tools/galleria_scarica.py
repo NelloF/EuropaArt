@@ -35,7 +35,7 @@ Q = {  # citta' -> ricerca su Commons (autore + soggetto, nella lingua dei titol
 'Nizhny Novgorod':'Scotti Minin Pozharsky','Kazan':'Borovikovsky Derzhavin','Roma':'Panini Picture Gallery with Views of Ancient Rome',
 'Napoli':'Volaire Eruption of Vesuvius','Palermo':'Hackert Palermo','Messina':'Messina earthquake 1783','Bari':'Gros Joachim Murat',
 'Firenze':'Zoffany Tribuna of the Uffizi','Livorno':'Benvenuti Elisa Bonaparte','Genova':'Bronzino Andrea Doria as Neptune','Nizza':'Gros portrait Masséna',
-'Chambéry':'Vogel von Vogelstein Joseph de Maistre','Cagliari':'Carlo Felice re di Sardegna ritratto','Ancona':'David Pope Pius VII',
+'Chambéry':'Françoise-Louise de Warens portrait','Cagliari':'Carlo Felice re di Sardegna ritratto','Ancona':'David Pope Pius VII',
 'Bologna':'Raphael Ecstasy of Saint Cecilia','København':'Pocock Battle of Copenhagen','Christiania':'J.C. Dahl Christiania','Bergen':'J.C. Dahl Bergen',
 'Trondhjem':'Dahl Shipwreck on the coast of Norway','Stockholm':'Pilo Coronation of Gustav III','Göteborg':'Roslin Lady with the Veil',
 'Helsingfors':'Schoultz Svensksund','Åbo':'Roslin Gustav III','Vasa':'Edelfelt Fänrik Ståls sägner','Umeå':'Hilleström kitchen',
