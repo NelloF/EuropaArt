@@ -52,6 +52,8 @@ Q = {  # citta' -> ricerca su Commons (solo opere fino al 1829) (autore + sogget
 FILE = {  # citta' -> file esatto su Commons (ha la precedenza sulla ricerca)
 "Strasbourg": "File:General Jean Baptiste Kleber (Jean Guérin) - Nationalmuseum - 24145.tif",
 "Łuck": "File:Vienna Battle 1683.jpg",
+"Fès": "File:Muhammad ben Haddu Alattar.jpg",
+"Rabat": "File:MoorishAmbassador to Elizabeth I.jpg",
 "Kandiye": "File:El Greco - View of Toledo - Google Art Project.jpg",
 "Porto": "File:Fuga de Soult da cidade do Porto.jpg",
 "Kutaisi": "File:Alexander of Imeretia.jpg",
