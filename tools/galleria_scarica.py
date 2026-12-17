@@ -73,6 +73,8 @@ FILE = {  # citta' -> file esatto su Commons (ha la precedenza sulla ricerca)
 "Marrakech": "File:Mohammed bin Hadou Moroccan ambassador to Great Britain 1682.jpg",
 "Lemberg": "File:POL Warsaw Palac Ordynacki.jpg",
 "Reval": "File:Caspar David Friedrich - Mondaufgang am Meer - Google Art Project.jpg",
+"Helsingfors": "File:Sjöstrid-Svensksund - Sjöhistoriska museet - O 03930.tif",
+"Bergen": "File:Johan Christian Dahl - Fiord Landscape - Landskap - KODE Art Museums and Composer Homes - BB.M.00791.jpg",
 "Fès": "File:Muhammad ben Haddu Alattar.jpg",
 "Rabat": "File:MoorishAmbassador to Elizabeth I.jpg",
 "Kandiye": "File:El Greco - View of Toledo - Google Art Project.jpg",
