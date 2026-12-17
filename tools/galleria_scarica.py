@@ -57,7 +57,7 @@ FILE = {  # citta' -> file esatto su Commons (ha la precedenza sulla ricerca)
 "Genova": "File:Anthonis van Dyck 016.jpg",
 "Mitau": "File:Dorothea von Biron, Princess of Courland, Duchess of Dino, Talleyrand, and Sagan, known as Dorothée de Courlande or Dorothée de Dino.jpg",
 "Süveyş": "File:Anne-Louis Girodet de Roussy-Trioson - La révolte du Caire (ca. 1810).jpg",
-"Tarabulus": "File:Stephen Decatur, by John Wesley Jarvis - KN-2779.jpg",
+"Tarabulus": "File:Bombardment of Tripoli, 3 August 1804.tif",
 "Smolensk": "File:Semion Shchedrin The Stone Bridge in Gatchina near Constable Square.jpg",
 "Plymouth": "File:William Turner - Crossing the Brook.jpg",
 "Groningen": "File:Hendrick Avercamp - Skating Scene - Google Art Project.jpg",
