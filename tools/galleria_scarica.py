@@ -56,6 +56,8 @@ FILE = {  # citta' -> file esatto su Commons (ha la precedenza sulla ricerca)
 "Cagliari": "File:Attributed to Panealbo - Charles Emmanuel IV - Venaria Reale.png",
 "Genova": "File:Anthonis van Dyck 016.jpg",
 "Mitau": "File:Dorothea von Biron, Princess of Courland, Duchess of Dino, Talleyrand, and Sagan, known as Dorothée de Courlande or Dorothée de Dino.jpg",
+"Süveyş": "File:Anne-Louis Girodet de Roussy-Trioson - La révolte du Caire (ca. 1810).jpg",
+"Tarabulus": "File:Stephen Decatur, by John Wesley Jarvis - KN-2779.jpg",
 "Fès": "File:Muhammad ben Haddu Alattar.jpg",
 "Rabat": "File:MoorishAmbassador to Elizabeth I.jpg",
 "Kandiye": "File:El Greco - View of Toledo - Google Art Project.jpg",
