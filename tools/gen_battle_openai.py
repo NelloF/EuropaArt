@@ -23,7 +23,7 @@ Uso:
   python gen_battle_openai.py --cosa case --stile Firenze Konstantiniyye --tipi chiesa_grande --stagioni estate inverno --rifai   # rigenera (a pagamento) le chiese grandi con l'angolo isometrico corretto
   python gen_battle_openai.py --cosa case --tipi chiesa_grande --stagioni estate inverno --riprocessa   # rifa' le chiese grandi a risoluzione doppia dai file grezzi gia' scaricati (senza chiamare l'API se ci sono)
   python gen_battle_openai.py --cosa case --tipi chiesa_piccola chiesa_grande --stile gen --stagioni estate inverno   # solo le chiese di un singolo stile
-  python gen_battle_openai.py --cosa case --stile Konstantiniyye --tipi casa case palazzo isolato --stagioni estate inverno --rifai   # Istanbul: case alte e attaccate (disposizione presa da Madrid, vedi DENSE_REF)
+  python gen_battle_openai.py --cosa case --stile Konstantiniyye --tipi case palazzo isolato --stagioni estate inverno --rifai   # Istanbul: case alte e attaccate (disposizione presa da Madrid, vedi DENSE_REF)
   python gen_battle_openai.py --cosa oggetti --solo muretto tronchi staccionata barricata   # solo i nuovi elementi decorativi (muretto, pila di tronchi, staccionata, barricata)
   python gen_battle_openai.py --cosa oggetti --solo statua                                   # solo le statue/fontane di piazza
   python gen_battle_openai.py --cosa terreno --terreno bosco pianura --stagioni autunno
