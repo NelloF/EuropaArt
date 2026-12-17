@@ -11,7 +11,7 @@ Metz|Ritratto del maresciallo Ney|François Gérard|1805 ca.
 Nancy|Ritratto di Stanislao Leszczyński, duca di Lorena|anonimo|XVIII sec.
 Besançon|Ritratto del maresciallo Moncey|Jacques-Luc Barbier-Walbonne|1805 ca.
 Ajaccio|Bonaparte al ponte di Arcole|Antoine-Jean Gros|1796
-Avignon|Tempesta in mare|Claude-Joseph Vernet|1770 ca.
+Avignon|Naufragio in un mare in tempesta|Claude-Joseph Vernet|1773 ca.
 London|Il Tamigi e la City da Richmond House|Canaletto|1747
 Liverpool|Whistlejacket|George Stubbs|1762
 Edinburgh|Il reverendo Walker pattina sul lago di Duddingston|Henry Raeburn|1795 ca.
@@ -40,7 +40,7 @@ Zagreb|Ritratto di Maria Teresa|Martin van Meytens|1759 ca.
 Antwerpen|Rubens e Isabella Brant nel pergolato di caprifoglio|Peter Paul Rubens|1609
 Bruxelles|Il censimento di Betlemme|Pieter Bruegel il Vecchio|1566
 Luxembourg|La presa di Lussemburgo|Adam Frans van der Meulen|1684 ca.
-Venezia|Il Bucintoro al molo nel giorno dell'Ascensione|Canaletto|1730 ca.
+Venezia|Il ritorno del Bucintoro al molo nel giorno dell'Ascensione|Canaletto|1738 ca.
 Verona|Il martirio di San Giorgio|Paolo Veronese|1565
 Zara|Il banchetto di Cleopatra|Giovanni Battista Tiepolo|1744
 Berlin|Napoleone entra a Berlino|Charles Meynier|1810
@@ -51,8 +51,8 @@ Gdańsk|Compagnia nel Tiergarten|Daniel Chodowiecki|1780
 Leipzig|La battaglia di Lipsia|Vladimir Moshkov|1815
 Köln|Veduta del Reno presso Colonia|Gerrit Berckheyde|1670 ca.
 Dresden|Dresda dalla riva destra dell'Elba|Bernardo Bellotto|1748
-München|Ritratto di Massimiliano I di Baviera|Joseph Karl Stieler|1822
-Regensburg|Napoleone ferito a Ratisbona|Pierre Gautherot|1810
+München|Le principesse Ludovica, Maria e Sofia di Baviera danzano su un prato|Joseph Karl Stieler|1816 ca.
+Regensburg|Napoleone ferito a Ratisbona|Claude Gautherot|1810
 Nürnberg|Autoritratto con pelliccia|Albrecht Dürer|1500
 Stuttgart|Ritratto di Friedrich Schiller|Anton Graff|1786-91
 Frankfurt|Goethe nella campagna romana|Johann Heinrich Wilhelm Tischbein|1787
@@ -64,7 +64,7 @@ Kraków|Kościuszko giura sulla piazza del Mercato|Michał Stachowicz|1797 ca.
 Wilno|Ester davanti ad Assuero|Franciszek Smuglewicz|1778
 Minsk|Ritratto di Tadeusz Kościuszko|Karl Gottlieb Schweikart|1802
 Mitau|Ritratto di Dorotea di Curlandia|anonimo|inizio XIX sec.
-Kowno|Napoleone passa il Niemen||1812 ca.
+Kowno|Napoleone passa il Niemen|John Heaviside Clark|1816 ca.
 Łuck|La battaglia di Vienna|anonimo|1683 ca.
 Kamieniec Podolski|Ritratto di Giovanni III Sobieski|Daniel Schultz|1677 ca.
 Żytomierz|Stanislao Augusto in abito dell'incoronazione|Marcello Bacciarelli|1768 ca.
@@ -79,10 +79,10 @@ Rostov|Ritratto di Aleksandr Puškin|Orest Kiprensky|1827
 Sevastopol|Ritratto del principe Grigorij Potëmkin|anonimo|XVIII sec.
 Riga|Ritratto di Barclay de Tolly|George Dawe|1829
 Reval|Sorgere della luna sul mare|Caspar David Friedrich|1822
-Kiev|Ritratto di Kutuzov|George Dawe|1829
+Kiev|Ritratto del generale Pavel Golenishchev-Kutuzov|George Dawe|1819-28
 Odessa|Ritratto del duca di Richelieu|Thomas Lawrence|1818
 Nizhny Novgorod|La chiamata al trono di Michele Romanov|Grigorij Ugrjumov|1800 ca.
-Kazan|Ritratto di Gavrila Derzhavin|Vladimir Borovikovsky|1811
+Kazan|Ritratto di Gavrila Derzhavin|Vladimir Borovikovsky|1795
 Roma|Interno del Pantheon|Giovanni Paolo Panini|1734 ca.
 Napoli|Eruzione del Vesuvio|Pierre-Jacques Volaire|1777
 Palermo|Palermo e il Monte Pellegrino|Carl Rottmann|1828
@@ -96,7 +96,7 @@ Nizza|Il Gran Turco offre un concerto alla favorita|Carle Van Loo|1737
 Chambéry|Ritratto di Madame de Warens|anonimo|XVIII sec.
 Cagliari|Ritratto di Carlo Emanuele IV re di Sardegna|Giovanni Panealbo (attr.)|1799
 Bologna|L'estasi di Santa Cecilia|Raffaello|1514-16
-Ancona|Ritratto di papa Pio VII|Jacques-Louis David|1805
+Ancona|Ritratto di papa Pio VII|Thomas Lawrence|1819
 København|La battaglia di Copenaghen|Nicholas Pocock|1806 ca.
 Christiania|Veduta da Vækerø presso Christiania|Johan Christian Dahl|1827
 Bergen|Paesaggio di fiordo|Johan Christian Dahl|1806 ca.
@@ -104,12 +104,12 @@ Trondhjem|Inverno sul Sognefjord|Johan Christian Dahl|1827
 Stockholm|La dama con il velo|Alexander Roslin|1768
 Göteborg|La signora col velo|Alexander Roslin|1768
 Helsingfors|La battaglia di Svensksund|Johan Tietrich Schoultz|1790 ca.
-Åbo|Ritratto di Gustavo III|Alexander Roslin|1777
+Åbo|Gustavo III e i suoi fratelli|Alexander Roslin|1771
 Vasa|Ritratto di Gustav Vasa (ritratto "Bysta")|anonimo|1550 ca.
 Umeå|La cucina|Pehr Hilleström|1780 ca.
 Luleå|Linneo in costume lappone|Martin Hoffman|1737
 Amsterdam|La ronda di notte|Rembrandt|1642
-Rotterdam|Ritratto di Erasmo da Rotterdam|Hans Holbein il Giovane|1523
+Rotterdam|Ritratto di Erasmo da Rotterdam|Hans Holbein il Giovane (bottega)|1530 ca.
 Groningen|Scena di pattinaggio|Hendrick Avercamp|1610 ca.
 Bern|Napoleone valica le Alpi|Jacques-Louis David|1801
 Zürich|L'incubo|Johann Heinrich Füssli|1781
@@ -117,11 +117,11 @@ Genève|Ritratto di Jean-Jacques Rousseau|Allan Ramsay|1766
 Konstantiniyye|L'ambasciatore Calkoen in udienza dal sultano Ahmed III|Jean-Baptiste Vanmour|1727-30
 Atina|Il monumento di Filopappo ad Atene|Giovanni Battista Lusieri|1800 ca.
 Selânik|Dama turca con la serva|Jean-Étienne Liotard|1742 ca.
-Sofya|Danza turca|Jean-Baptiste Vanmour|1720 ca.
+Sofya|Greci che danzano la khorra|Jean-Baptiste Vanmour|1720 ca.
 București|Veduta presso Bucarest|Luigi Mayer|1810
 Belgrad|L'assedio di Belgrado del 1789|Friedrich Ludwig Neubauer (incisione)|1789
 İzmir|Veduta di Smirne e udienza del console de Hochepied|anonimo|1709-23 ca.
-Halep|La moschea di Latakia|Luigi Mayer|1810
+Halep|Il porto di Latakia|Luigi Mayer|1810
 Lefkoşa|Veduta di Costantinopoli (Vedute dei domini ottomani)|Luigi Mayer|1810
 Kandiye|Veduta di Toledo|El Greco|1596-1600
 İskenderiye|La battaglia di Abukir|Antoine-Jean Gros|1806
