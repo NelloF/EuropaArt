@@ -73,8 +73,10 @@ function texDi(p,r){if(!r.tex){r.tex=tx(tela(p,r,false));r.piatta=r.facce.some(f
 const P=(x,y,h)=>[x-CX,h/C,-((CY-y)-h)/S];
 function geo(r){if(r.geo)return r.geo;const v=[],u=[],l=[],pv=[],pl=[];for(const f of r.facce){const n=f.length/3|0,du=f[12]||0,dv=f[13]||0,st=f.length===14,q=i=>P(f[i*3],f[i*3+1],f[i*3+2]);for(let i=1;i<n-1;i++)for(const k of[0,i,i+1]){v.push(...q(k));pv.push(...Q(f[k*3],f[k*3+1]));u.push((f[k*3]+(st?du:0))/W,1-(f[k*3+1]+(st?dv:0))/H)}for(let i=0;i<n;i++){const j=(i+1)%n;l.push(...q(i),...q(j));pl.push(...Q(f[i*3],f[i*3+1]),...Q(f[j*3],f[j*3+1]))}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));const e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(l,3));g.userData={v,p:pv};e.userData={v:l,p:pl};return r.geo={g,e}}
-// a 50 gradi la mesh coincide col piano di prima; il volume si apre nei primi 4 gradi di inclinazione (ogni punto scorre lungo il raggio di vista, sul disegno resta fermo)
-function apri(g,t){const a=g.attributes.position,{v,p}=g.userData;for(let i=0;i<v.length;i++)a.array[i]=p[i]+(v[i]-p[i])*t;a.needsUpdate=true}
+// La casa e' sempre un volume vero. Con la camera a 50 gradi la prospettiva la sposterebbe di qualche pixel rispetto al disegno piatto:
+// ogni punto si porta sul raggio che dalla camera a 50 gradi passa per il disegno (stessa profondita'); la correzione c svanisce piano da 50 a 20 gradi.
+function apri(g,k,c,o,f){const a=g.attributes.position,{v,p}=g.userData;for(let i=0;i<v.length;i+=3){const bx=p[i]-o[0],by=p[i+1]-o[1],bz=p[i+2]-o[2],r=((v[i+1]-o[1])*f[1]+(v[i+2]-o[2])*f[2])/(by*f[1]+bz*f[2]);
+ a.array[i]=v[i]+c*(o[0]+bx*r-v[i]);a.array[i+1]=v[i+1]*k+c*(o[1]+by*r-v[i+1]);a.array[i+2]=v[i+2]+c*(o[2]+bz*r-v[i+2])}a.needsUpdate=true}
 const fi=30*Math.PI/180,sp=Math.sin(80*Math.PI/180),Q=(x,y)=>{const l=(375-y)/sp;return[x-CX,l*Math.sin(fi),-((CY-375)/S)-l*Math.cos(fi)]};
 const g0=new T.BufferGeometry();{const q=[[0,H],[W,H],[W,0],[0,0]],v=[],u=[];for(const i of[0,1,2,0,2,3]){v.push(...Q(...q[i]));u.push(q[i][0]/W,1-q[i][1]/H)}g0.setAttribute('position',new T.Float32BufferAttribute(v,3));g0.setAttribute('uv',new T.Float32BufferAttribute(u,2))}
 const cv=$('k'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setScissorTest(true);R.autoClear=false;
@@ -85,7 +87,7 @@ const s1=scena(),s2=scena(),m1=new T.Mesh(g0,mat0),m2=new T.Group(),mm=new T.Mes
 const cam=new T.PerspectiveCamera(18,1,10,20000);
 function draw(){if(!cv.clientWidth||!mat.map)return;const w=cv.clientWidth,h=cv.clientHeight,ww=solo?w:w/2;R.setSize(w,h,false);const a=ww/h,e=el*Math.PI/180,sz=Math.max(250,165/a),d=sz/Math.tan(9*Math.PI/180);
  cam.aspect=a;const x=pan*Math.min(sz*a*.6,330);cam.position.set(x,95+d*Math.sin(e),d*Math.cos(e));cam.lookAt(x,95,0);const m=.5/z;zx=Math.min(1-m,Math.max(m,zx));zy=Math.min(1-m,Math.max(m,zy));cam.setViewOffset(ww,h,(zx-m)*ww,(zy-m)*h,ww/z,h/z);$('zo').textContent=z.toFixed(1).replace('.',',').replace(',0','')+'×';
- m2.scale.y=bassa?C/Math.cos(e):1;if(mm.geometry.userData.v){const s=Math.min(1,(50-el)/4),t=.03+.97*s*s*(3-2*s);apri(mm.geometry,t);apri(ll.geometry,t)}ll.visible=grid;gm.map=suoli[st];
+ if(mm.geometry.userData.v){const q=Math.min(1,(50-el)/30),c=1-q*q*(3-2*q),k=bassa?C/Math.cos(e):1,o=[x,95+d*S,d*C],f=[0,-S,-C];apri(mm.geometry,k,c,o,f);apri(ll.geometry,k,c,o,f)}ll.visible=grid;gm.map=suoli[st];
  R.setClearColor(0,0);(solo?[s2]:[s1,s2]).forEach((s,i)=>{R.setViewport(i*ww,0,ww,h);R.setScissor(i*ww,0,ww,h);R.clear();R.render(s,cam)});$('eo').textContent=Math.round(el);$('e').value=el;$('p').value=pan}
 // ---- scelta edificio
 async function vai(i,scorri=true){const pr=cur;cur=(i+TUTTE.length)%TUTTE.length;if(pr!==cur)z=1;const t=TUTTE[cur],k=++vivo;$('nome').textContent=t.nome;$('pae').value=t.stile;const g=IDX.find(q=>q.stile===t.stile);

@@ -7,7 +7,9 @@ Dal gioco: Impostazioni -> "Aggiorna grafiche" scarica i PNG nuovi o cambiati (p
 - `app_icon_512.png`, `app_icon_1024.png`: icona del gioco (stessa mappa, angoli arrotondati e bordo in rilievo). La 512 e' quella usata dal gioco (`unity/Assets/Icons/app_icon.png`).
 
 ## bmesh
-Mesh degli edifici (non ancora usate dal gioco): un file di testo per stile, `@nome` apre un edificio (`_inverno` = versione invernale).
+Mesh degli edifici usate dal gioco nelle battaglie (alpha 0.0.013 in poi): un file di testo per stile, `@nome` apre un edificio (`_inverno` = versione invernale).
 Ogni riga e' una faccia: terne `x y h` in pixel dell'immagine 256x450 (h = altezza da terra; a 50 gradi il punto cade sul pixel x,y).
 Le righe `s du dv ...` sono statue e croci su un rettangolo, con lo scarto del ritaglio nell'immagine ritoccata (`img`).
 Si rigenerano con `tools/case3d` (snap.py, esporta.py, in_art.py).
+
+Intestazione `@nome img A Z`: l'edificio usa l'immagine `bmesh/<nome>.png` (statue e croci ritagliate a parte) invece di quella in `bhouses/`; A e Z = bordi sinistro e destro del disegno originale, in frazione della larghezza. Se cambia il disegno in `bhouses/` va rifatta anche la mesh (tools/case3d).
