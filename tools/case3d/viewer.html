@@ -6,7 +6,7 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#5b98a5,#16343c);--ink:light-dark(#0b2228,#eaf4f4);--pan:light-dark(#f3e3cf,#23292b);--pink:light-dark(#2a1a12,#f6e9da);--acc:#c8512f}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
 button,select,input,textarea{font:inherit}
 button{font-weight:700;min-height:44px;padding:0 14px;border:2px solid currentColor;background:none;color:inherit;border-radius:6px;cursor:pointer}
@@ -33,12 +33,12 @@ select{min-height:44px;padding:0 10px;border-radius:6px;border:2px solid var(--i
 #v{position:relative;height:min(62vh,640px);touch-action:none;cursor:grab}#k{display:block;width:100%;height:100%}
 .t{position:absolute;top:6px;width:50%;text-align:center;font-weight:700;font-size:17px;pointer-events:none}.t+.t{left:50%}
 #v::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink);opacity:.35}
-#br{padding-bottom:10px}#br[hidden]{display:none}#zb{padding-top:8px;padding-bottom:10px}#zm,#zp{min-width:48px;font-size:20px}
+#br{padding-bottom:10px}#fal{font-weight:700;flex:1 1 240px;max-width:380px}#br[hidden]{display:none}#zb{padding-top:8px;padding-bottom:10px}#zm,#zp{min-width:48px;font-size:20px}
 #v.solo::after,#v.solo .t:first-of-type{display:none}#v.solo .t{left:0;width:100%}
 </style>
 <div id="str"></div>
 <div id="zb" class="w r"><button id="so" aria-pressed="false">Solo 3D</button><button id="zm" aria-label="Rimpicciolisci">−</button><button id="zp" aria-label="Ingrandisci">+</button><button id="z1">Vista intera</button><output id="zo">1×</output></div>
-<div id="br" class="w r" hidden><b>Rompi:</b><button data-k="5">Nord ovest</button><button data-k="0">Nord est</button><button data-k="1">Est</button><button data-k="2">Sud est</button><button data-k="3">Sud ovest</button><button data-k="4">Ovest</button><button id="brt">Rompi tutto</button><button id="brr">Ripara tutto</button></div>
+<div id="br" class="w r" hidden><b>Rompi:</b><button data-k="5">Nord ovest</button><button data-k="0">Nord est</button><button data-k="1">Est</button><button data-k="2">Sud est</button><button data-k="3">Sud ovest</button><button data-k="4">Ovest</button><button id="brt">Rompi tutto</button><button id="brr">Ripara tutto</button><label for="fa" id="fal"><span>Piattaforma a vista bassa: <output id="fao">160</output>%</span><input id="fa" type="range" min="100" max="220" step="5" value="160"></label></div>
 <div id="v"><canvas id="k"></canvas><div class="t">Com'è ora</div><div class="t">A blocchi</div></div>
 <style>
 #c{background:var(--pan);color:var(--pink);padding:14px 0 28px}#c .w{display:grid;gap:12px}
@@ -67,7 +67,7 @@ const pagina=s=>D[s]||(D[s]=(async()=>{const[j,img]=await Promise.all([fetch('d/
  const c={};for(const r of j.slice(1))c[r.nome]=r;return{aw:j[0],img,c,geo:{}}})());
 // le statue stanno ritagliate in una fascia vuota dell'immagine (facce con 14 numeri: gli ultimi due sono lo scarto nel ritaglio)
 // fortezza: sei punte, ognuna sana o rotta. L'immagine e' quella sana con sopra, nelle zone rotte (bordi sfumati), quella rotta
-const rotti=[0,0,0,0,0,0];
+const rotti=[0,0,0,0,0,0];let alto=0,su=0,quotaP=0;   // alto: altezza a schermo della piattaforma da 20 gradi in giu' rispetto a 50 (0 = edificio normale); quotaP: quota del pavimento. Cio' che sta sopra (parapetto, torretta, barili) sale senza allungarsi
 function forte(p,r){const N=(x=0)=>{const c=document.createElement('canvas');c.width=r.w;c.height=r.h;c.getContext('2d').drawImage(p.img,x,0,r.w,r.h,0,0,r.w,r.h);return c},c=N(r.x);if(!rotti.some(v=>v))return c;
  const q=6,m=document.createElement('canvas');m.width=r.w/q;m.height=Math.ceil(r.h/q);const g=m.getContext('2d'),k=r.w/W/q;g.fillStyle='#000';r.sett.forEach((t,i)=>{if(!rotti[i])return;g.beginPath();t.zona.forEach(([x,y],j)=>g[j?'lineTo':'moveTo'](x*k,y*k));g.closePath();g.fill();g.lineWidth=.6;g.stroke()});
  const b=N(r.xr),h=b.getContext('2d'),a=c.getContext('2d');h.globalCompositeOperation='destination-in';h.drawImage(m,0,0,r.w,r.h);a.globalCompositeOperation='destination-out';a.drawImage(m,0,0,r.w,r.h);a.globalCompositeOperation='lighter';a.drawImage(b,0,0);return c}
@@ -83,7 +83,7 @@ function geo(r){if(r.geo)return r.geo;const v=[],u=[],l=[],pv=[],pl=[],Q=r.terra
 // La casa e' sempre un volume vero. Con la camera a 50 gradi la prospettiva la sposterebbe di qualche pixel rispetto al disegno piatto:
 // ogni punto si porta sul raggio che dalla camera a 50 gradi passa per il disegno (stessa altezza: la base resta a terra); di lato (asse verticale) la correzione e' fissa a quella dei 40 gradi, in altezza svanisce piano da 50 a 20 gradi.
 function apri(g,k,c,o,f){const a=g.attributes.position,{v,p}=g.userData;for(let i=0;i<v.length;i+=3){const bx=p[i]-o[0],by=p[i+1]-o[1],bz=p[i+2]-o[2],r=(v[i+1]-o[1])/by;
- a.array[i]=v[i]+.741*(o[0]+bx*r-v[i]);a.array[i+1]=v[i+1]*k;a.array[i+2]=v[i+2]+c*(o[2]+bz*r-v[i+2])}a.needsUpdate=true}
+ a.array[i]=v[i]+.741*(o[0]+bx*r-v[i]);a.array[i+1]=v[i+1]*k+Math.min(v[i+1],quotaP)*k*su;a.array[i+2]=v[i+2]+c*(o[2]+bz*r-v[i+2])}a.needsUpdate=true}
 const fi=30*Math.PI/180,sp=Math.sin(80*Math.PI/180),QT=(x,y)=>[x-CX,.3,-((CY-y)/S)],QC=(x,y)=>{const l=(375-y)/sp;return[x-CX,l*Math.sin(fi),-((CY-375)/S)-l*Math.cos(fi)]};
 const piano=Q=>{const g0=new T.BufferGeometry(),q=[[0,H],[W,H],[W,0],[0,0]],v=[],u=[];for(const i of[0,1,2,0,2,3]){v.push(...Q(...q[i]));u.push(q[i][0]/W,1-q[i][1]/H)}g0.setAttribute('position',new T.Float32BufferAttribute(v,3));g0.setAttribute('uv',new T.Float32BufferAttribute(u,2));return g0},g0=piano(QC),g1=piano(QT);
 const cv=$('k'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setScissorTest(true);R.autoClear=false;
@@ -94,13 +94,13 @@ const s1=scena(),s2=scena(),m1=new T.Mesh(g0,mat0),m2=new T.Group(),mm=new T.Mes
 const cam=new T.PerspectiveCamera(18,1,10,20000);
 function draw(){if(!cv.clientWidth||!mat.map)return;const w=cv.clientWidth,h=cv.clientHeight,ww=solo?w:w/2;R.setSize(w,h,false);const a=ww/h,e=el*Math.PI/180,sz=Math.max(250,165/a),d=sz/Math.tan(9*Math.PI/180);
  cam.aspect=a;const x=pan*Math.min(sz*a*.6,330);cam.position.set(x,95+d*Math.sin(e),d*Math.cos(e));cam.lookAt(x,95,0);const m=.5/z;zx=Math.min(1-m,Math.max(m,zx));zy=Math.min(1-m,Math.max(m,zy));cam.setViewOffset(ww,h,(zx-m)*ww,(zy-m)*h,ww/z,h/z);$('zo').textContent=z.toFixed(1).replace('.',',').replace(',0','')+'×';
- if(mm.geometry.userData.v){const q=Math.min(1,(50-el)/30),c=1-q*q*(3-2*q),k=bassa?C/Math.cos(e):1,o=[x,95+d*S,d*C],f=[0,-S,-C];apri(mm.geometry,k,c,o,f);apri(ll.geometry,k,c,o,f)}ll.visible=grid;gm.map=suoli[st];
+ if(mm.geometry.userData.v){const q=Math.min(1,(50-el)/30),c=1-q*q*(3-2*q),k=alto||bassa?C/Math.cos(e):1,o=[x,95+d*S,d*C],f=[0,-S,-C];su=alto?(alto-1)*(1-c):0;apri(mm.geometry,k,c,o,f);apri(ll.geometry,k,c,o,f)}ll.visible=grid;gm.map=suoli[st];
  R.setClearColor(0,0);(solo?[s2]:[s1,s2]).forEach((s,i)=>{R.setViewport(i*ww,0,ww,h);R.setScissor(i*ww,0,ww,h);R.clear();R.render(s,cam)});$('eo').textContent=Math.round(el);$('e').value=el;$('p').value=pan}
 // ---- scelta edificio
 async function vai(i,scorri=true){const pr=cur;cur=(i+TUTTE.length)%TUTTE.length;const t=TUTTE[cur],k=++vivo;if(pr!==cur){z=t.stile==='fortezza'?2.2:1;zx=.5;zy=.6}$('nome').textContent=t.nome;$('pae').value=t.stile;const g=IDX.find(q=>q.stile===t.stile);
  $('info').textContent=`${cur+1} di ${TUTTE.length} · ${t.tri} triangoli`;stato();striscia(g,scorri);
  try{const p=await pagina(t.stile+'_'+st),r=p.c[t.nome];if(k!==vivo)return;if(!r){$('info').textContent+=' · senza versione invernale';return}
-  const q=geo(r);mm.geometry=q.g;ll.geometry=q.e;m1.geometry=r.terra?g1:g0;for(const G of suolo){const k=r.suolo||1;G.scale.set(k,1,k);for(const m of G.children)m.visible=!m.userData.lontano||!!r.suolo}$('br').hidden=!r.sett;if(r.sett)$('info').textContent=`${cur+1} di ${TUTTE.length} · ${facce(r).reduce((n,f)=>n+f.length/3-2,0)} triangoli`;mat.map=texDi(p,r);mat.needsUpdate=true;mat0.map=r.piatta;mat0.needsUpdate=true;draw();miniature(g,p,k);memo()}catch(e){console.error(e);$('info').textContent='Immagini non caricate: ricarica la pagina'}}
+  const q=geo(r);mm.geometry=q.g;ll.geometry=q.e;m1.geometry=r.terra?g1:g0;for(const G of suolo){const k=r.suolo||1;G.scale.set(k,1,k);for(const m of G.children)m.visible=!m.userData.lontano||!!r.suolo}$('br').hidden=!r.sett;$('al').hidden=!!r.sett;alto=r.sett?$('fa').value/100:0;quotaP=(r.piano||0)/C;if(r.sett)$('info').textContent=`${cur+1} di ${TUTTE.length} · ${facce(r).reduce((n,f)=>n+f.length/3-2,0)} triangoli`;mat.map=texDi(p,r);mat.needsUpdate=true;mat0.map=r.piatta;mat0.needsUpdate=true;draw();miniature(g,p,k);memo()}catch(e){console.error(e);$('info').textContent='Immagini non caricate: ricarica la pagina'}}
 let gS='';function striscia(g,scorri){if(gS!==g.stile){gS=g.stile;$('str').replaceChildren(...g.case.map(c=>{const b=document.createElement('button'),k=document.createElement('canvas');k.width=184;k.height=208;b.append(k,c.nome.replace('_'+g.stile,''));b.dataset.n=c.nome;b.onclick=()=>vai(TUTTE.findIndex(q=>q.nome===c.nome),false);return b}))}
  for(const b of $('str').children){const on=b.dataset.n===TUTTE[cur].nome;b.setAttribute('aria-pressed',on);b.classList.toggle('f',segnati().includes(b.dataset.n));if(on&&scorri){const s=$('str');s.scrollLeft=b.offsetLeft-s.clientWidth/2+52}}}
 function miniature(g,p,k){for(const b of $('str').children){const r=p.c[b.dataset.n],q=b.firstChild,x=q.getContext('2d');x.clearRect(0,0,184,208);if(r){const f=r.w/256;r.mini=r.mini||tela(p,r,true);x.drawImage(r.mini,0,45*f,r.w,360*f,18,0,148,208)}}}
@@ -116,7 +116,7 @@ $('cel').onclick=()=>$('ele').value.trim()?copia($('ele').value.trim(),'Elenco c
 // ---- fortezza: rompi e ripara
 async function rompi(){for(const b of document.querySelectorAll('#br [data-k]'))b.setAttribute('aria-pressed',!!rotti[b.dataset.k]);for(const s of['estate','inverno']){const p=D['fortezza_'+s]&&await D['fortezza_'+s],r=p&&p.c.fortezza;if(r){r.geo=null;if(r.tex)r.tex.dispose();r.tex=null;r.mini=null}}await vai(cur,false)}
 for(const b of document.querySelectorAll('#br [data-k]')){b.setAttribute('aria-pressed','false');b.onclick=()=>{rotti[b.dataset.k]^=1;rompi()}}
-$('brt').onclick=()=>{rotti.fill(1);rompi()};$('brr').onclick=()=>{rotti.fill(0);rompi()};window.rompi=a=>{a.forEach((v,i)=>rotti[i]=v);return rompi()};
+$('brt').onclick=()=>{rotti.fill(1);rompi()};$('brr').onclick=()=>{rotti.fill(0);rompi()};$('fa').oninput=x=>{alto=x.target.value/100;$('fao').textContent=x.target.value;fermo();draw()};window.rompi=a=>{a.forEach((v,i)=>rotti[i]=v);return rompi()};
 // ---- comandi
 const press=()=>{for(const[i,v]of[['inv',st==='inverno'],['g',grid],['al',bassa],['so',solo],['an',auto]])$(i).setAttribute('aria-pressed',v);$('v').classList.toggle('solo',solo)};
 const tog=(i,f)=>$(i).onclick=()=>{f();press();draw();memo()};

@@ -64,7 +64,7 @@ def viewer(OUT):
     sett=[{'nome':n,'sano':punta(k,0),'rotto':punta(k,1),'zona':[[round(128+(x-50)*KX,1),round(Y0+y*KY,1)] for x,y in zona(k)]} for k,n in enumerate(NOMI)]
     for s in('estate','inverno'):
         a,r=map(su_tela,immagini(s)); o=Image.new('RGBA',(a.width*2+4,a.height)); o.paste(a,(0,0)); o.paste(r,(a.width+4,0)); o.save(OUT+f'fortezza_{s}.webp',quality=92,exact=True)
-        json.dump([o.width,{'nome':'fortezza','x':0,'w':a.width,'h':a.height,'xr':a.width+4,'terra':1,'suolo':round(3.75/.0858/140,4),'facce':[f for q in sett for f in q['sano']],'sett':sett}],open(OUT+f'fortezza_{s}.json','w'),separators=(',',':'))
+        json.dump([o.width,{'nome':'fortezza','x':0,'w':a.width,'h':a.height,'xr':a.width+4,'terra':1,'piano':round(HF*KY,2),'suolo':round(3.75/.0858/140,4),'facce':[f for q in sett for f in q['sano']],'sett':sett}],open(OUT+f'fortezza_{s}.json','w'),separators=(',',':'))
     return {'stile':'fortezza','case':[{'nome':'fortezza','tri':sum(len(f)//3-2 for q in sett for f in q['sano'])}]}
 if __name__=='__main__':
     OUT='/home/claude/case3d/viewer/d/'; i=[q for q in json.load(open(OUT+'indice.json')) if q['stile']!='fortezza']; i.append(viewer(OUT)); json.dump(i,open(OUT+'indice.json','w'),separators=(',',':'))
