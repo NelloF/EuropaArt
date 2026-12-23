@@ -13,3 +13,5 @@ Le righe `s du dv ...` sono statue e croci su un rettangolo, con lo scarto del r
 Si rigenerano con `tools/case3d` (snap.py, esporta.py, in_art.py).
 
 Intestazione `@nome img A Z`: l'edificio usa l'immagine `bmesh/<nome>.png` (statue e croci ritagliate a parte) invece di quella in `bhouses/`; A e Z = bordi sinistro e destro del disegno originale, in frazione della larghezza. Se cambia il disegno in `bhouses/` va rifatta anche la mesh (tools/case3d).
+
+Statue e fontana delle piazze: `bmesh/statua_*.txt` (tools/case3d/piazza.py); l'immagine larga 100 pixel della tela, centrata, bordo basso a y 300. Le statue usano `objects/statua_*_3d.png` (base e figura separate).

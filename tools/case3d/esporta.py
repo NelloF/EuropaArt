@@ -59,5 +59,6 @@ def main():
                 a=Image.open(TMP+f+'.png') if n in ST else img(f); o.paste(a,(x,0)); rec.append({'nome':n,'x':x,'w':a.width,'h':a.height,'facce':R[n][sea]}); x+=a.width+4
             o.save(OUT+f'{s}_{sea}.webp',quality=92,method=4,exact=True); json.dump([o.width]+rec,open(OUT+f'{s}_{sea}.json','w'),separators=(',',':'))
         idx.append({'stile':s,'case':[{'nome':n,'tri':R[n]['tri']} for n in ns]})
+    import piazza; idx.append(piazza.viewer(OUT))
     json.dump(idx,open(OUT+'indice.json','w'),separators=(',',':'))
 if __name__=='__main__': main()

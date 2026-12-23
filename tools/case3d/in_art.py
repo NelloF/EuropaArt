@@ -32,8 +32,10 @@ if __name__=='__main__':
     shutil.rmtree(A,ignore_errors=True); os.makedirs(A); T=[]
     with Pool() as p:
         for s in json.load(open(V+'indice.json')):
+            if s['stile']=='statue': continue
             J=[(r,suf) for sea,suf in(('estate',''),('inverno','_inverno')) for r in json.load(open(V+s['stile']+'_'+sea+'.json'))[1:] if not(r['nome']=='mercato' and suf)]
             R=p.map(fai,J); open(A+s['stile']+'.txt','w').write('\n'.join(l for q in R for l in q[0])+'\n'); T+=R
     for q in T:
         if q[3]: shutil.copy('/tmp/pulite/'+q[3]+'.png',A)
+    import piazza; piazza.gioco()
     print(len(T),'triangoli',sum(q[1] for q in T)/len(T),'->',sum(q[2] for q in T)/len(T),max(q[2] for q in T))

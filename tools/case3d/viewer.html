@@ -57,7 +57,7 @@ h2{font:700 22px/1.1 "Alegreya",Georgia,serif;margin:6px 0 0}#c p{margin:0;max-w
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>{
 const T=THREE,W=256,H=450,S=Math.sin(50*Math.PI/180),C=Math.cos(50*Math.PI/180),CX=128,CY=300,$=i=>document.getElementById(i);
-const PAESI={Amsterdam:'Amsterdam',Berlin:'Berlino','El-Djazair':'Algeri',Firenze:'Firenze',Kobenhavn:'Copenaghen',Konstantiniyye:'Costantinopoli',Lisboa:'Lisbona',London:'Londra',Madrid:'Madrid',Napoli:'Napoli',Paris:'Parigi',Roma:'Roma','Sankt-Peterburg':'San Pietroburgo',Stockholm:'Stoccolma',Tbilisi:'Tbilisi (Caucaso)',Torino:'Torino',Venezia:'Venezia',Warszawa:'Varsavia',Wien:'Vienna',bal:'Balcani',mercato:'Mercato (tutti i paesi)',gen:'Generico',me:'Medio Oriente'};
+const PAESI={Amsterdam:'Amsterdam',Berlin:'Berlino','El-Djazair':'Algeri',Firenze:'Firenze',Kobenhavn:'Copenaghen',Konstantiniyye:'Costantinopoli',Lisboa:'Lisbona',London:'Londra',Madrid:'Madrid',Napoli:'Napoli',Paris:'Parigi',Roma:'Roma','Sankt-Peterburg':'San Pietroburgo',Stockholm:'Stoccolma',Tbilisi:'Tbilisi (Caucaso)',Torino:'Torino',statue:"Statue e fontana",Venezia:'Venezia',Warszawa:'Varsavia',Wien:'Vienna',bal:'Balcani',mercato:'Mercato (tutti i paesi)',gen:'Generico',me:'Medio Oriente'};
 // stato
 let IDX=[],TUTTE=[],cur=0,st='estate',el=30,pan=0,grid=false,bassa=true,solo=false,auto=false,vivo=0,z=1,zx=.5,zy=.5;   // zoom: ingrandimento e centro (0..1) della parte inquadrata
 const D={};                       // stile_stagione -> {tex, img, case}
@@ -74,9 +74,9 @@ const P=(x,y,h)=>[x-CX,h/C,-((CY-y)-h)/S];
 function geo(r){if(r.geo)return r.geo;const v=[],u=[],l=[],pv=[],pl=[];for(const f of r.facce){const n=f.length/3|0,du=f[12]||0,dv=f[13]||0,st=f.length===14,q=i=>P(f[i*3],f[i*3+1],f[i*3+2]);for(let i=1;i<n-1;i++)for(const k of[0,i,i+1]){v.push(...q(k));pv.push(...Q(f[k*3],f[k*3+1]));u.push((f[k*3]+(st?du:0))/W,1-(f[k*3+1]+(st?dv:0))/H)}for(let i=0;i<n;i++){const j=(i+1)%n;l.push(...q(i),...q(j));pl.push(...Q(f[i*3],f[i*3+1]),...Q(f[j*3],f[j*3+1]))}}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));const e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(l,3));g.userData={v,p:pv};e.userData={v:l,p:pl};return r.geo={g,e}}
 // La casa e' sempre un volume vero. Con la camera a 50 gradi la prospettiva la sposterebbe di qualche pixel rispetto al disegno piatto:
-// ogni punto si porta sul raggio che dalla camera a 50 gradi passa per il disegno (stessa profondita'); la correzione c svanisce piano da 50 a 20 gradi.
+// ogni punto si porta sul raggio che dalla camera a 50 gradi passa per il disegno (stessa profondita'); di lato (asse verticale) la correzione e' fissa a quella dei 40 gradi, in altezza svanisce piano da 50 a 20 gradi.
 function apri(g,k,c,o,f){const a=g.attributes.position,{v,p}=g.userData;for(let i=0;i<v.length;i+=3){const bx=p[i]-o[0],by=p[i+1]-o[1],bz=p[i+2]-o[2],r=((v[i+1]-o[1])*f[1]+(v[i+2]-o[2])*f[2])/(by*f[1]+bz*f[2]);
- a.array[i]=v[i]+c*(o[0]+bx*r-v[i]);a.array[i+1]=v[i+1]*k+c*(o[1]+by*r-v[i+1]);a.array[i+2]=v[i+2]+c*(o[2]+bz*r-v[i+2])}a.needsUpdate=true}
+ a.array[i]=v[i]+.741*(o[0]+bx*r-v[i]);a.array[i+1]=v[i+1]*k+c*(o[1]+by*r-v[i+1]);a.array[i+2]=v[i+2]+c*(o[2]+bz*r-v[i+2])}a.needsUpdate=true}
 const fi=30*Math.PI/180,sp=Math.sin(80*Math.PI/180),Q=(x,y)=>{const l=(375-y)/sp;return[x-CX,l*Math.sin(fi),-((CY-375)/S)-l*Math.cos(fi)]};
 const g0=new T.BufferGeometry();{const q=[[0,H],[W,H],[W,0],[0,0]],v=[],u=[];for(const i of[0,1,2,0,2,3]){v.push(...Q(...q[i]));u.push(q[i][0]/W,1-q[i][1]/H)}g0.setAttribute('position',new T.Float32BufferAttribute(v,3));g0.setAttribute('uv',new T.Float32BufferAttribute(u,2))}
 const cv=$('k'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setScissorTest(true);R.autoClear=false;
@@ -132,7 +132,7 @@ vv.addEventListener('wheel',x=>{x.preventDefault();zoom(Math.exp(-x.deltaY*.0015
 $('zp').onclick=()=>zoom(1.5,[.5,.5]);$('zm').onclick=()=>zoom(1/1.5,[.5,.5]);$('z1').onclick=()=>{z=1;draw()};
 window.prova=async(n,e,p,o={})=>{el=e;pan=p;grid=!!o.grid;bassa=o.bassa!==false;solo=!!o.solo;st=o.st||'estate';press();await vai(TUTTE.findIndex(q=>q.nome===n))};
 const ro=new ResizeObserver(draw);ro.observe(cv);
-fetch('d/indice.json').then(r=>r.json()).then(j=>{IDX=j.sort((a,b)=>PAESI[a.stile].localeCompare(PAESI[b.stile]));const u=['gen','bal','me','mercato'];IDX.sort((a,b)=>u.includes(a.stile)-u.includes(b.stile));TUTTE=IDX.flatMap(g=>g.case.map(c=>({...c,stile:g.stile})));
+fetch('d/indice.json').then(r=>r.json()).then(j=>{IDX=j.sort((a,b)=>PAESI[a.stile].localeCompare(PAESI[b.stile]));const u=["statue",'gen','bal','me','mercato'];IDX.sort((a,b)=>u.includes(a.stile)-u.includes(b.stile));TUTTE=IDX.flatMap(g=>g.case.map(c=>({...c,stile:g.stile})));
  $('pae').replaceChildren(...IDX.map(g=>{const o=document.createElement('option');o.value=g.stile;o.textContent=PAESI[g.stile];return o}));let m={};try{m=JSON.parse(localStorage.getItem('case3d'))||{}}catch(e){}
  $('ele').value=m.ele||'';if(m.st)st=m.st;if(m.el)el=m.el;if(m.bassa===false)bassa=false;solo=!!m.solo;grid=!!m.grid;press();const i=TUTTE.findIndex(q=>q.nome===(m.nome||'case_Venezia_1'));window.pronto=1;return vai(Math.max(0,i))}).catch(e=>{console.error(e);$('nome').textContent='Dati non caricati: ricarica la pagina'});
 }</script></body></html>
