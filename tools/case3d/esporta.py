@@ -1,6 +1,7 @@
 import pickle,json,cv2
 from multiprocessing import Pool
 from geo import *; from lista import N
+from terra import appoggia_a_terra
 import statue; ST=statue.ST; TMP='/tmp/pulite/'; os.makedirs(TMP,exist_ok=True)
 S=pickle.load(open(QUI+'/snap2.pkl','rb')); OUT=QUI+'/../viewer/d/'
 def img(n): 
@@ -29,8 +30,10 @@ def allinea(n):   # trova scala e spostamento estate -> inverno
             if z>best: best,bp=z,p
     return P(bp),best
 def con_statue(n,f,m,box,pri=None):   # f = nome file; toglie le statue dal disegno e aggiunge i quad
-    if not box: m.residui(rid(f)[0]) if f!=n else m.residui(alpha(n)); return pack(m.F),None
+    if not box:
+        ca=rid(f)[0].astype(np.uint8) if f!=n else alpha(n); m.residui(ca); return pack(m.F if n=='mercato' else appoggia_a_terra(m.F,[],ca)),None
     o,ca,qu,M_=statue.fai_statue(f,img(f),m,box,pri); o.save(TMP+f+'.png'); m.residui(ca)
+    m.F=appoggia_a_terra(m.F,qu,ca)
     return pack(m.F)+[[round(float(v),2) for p in q[:4] for v in p]+[round(float(v),2) for v in q[4]] for q in qu],M_
 def fai(n):
     box=ST.get(n); m=compila(n,S[n][1],False); out={'nome':n}; out['estate'],M_=con_statue(n,n,m,box)
