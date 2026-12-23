@@ -37,5 +37,5 @@ if __name__=='__main__':
             R=p.map(fai,J); open(A+s['stile']+'.txt','w').write('\n'.join(l for q in R for l in q[0])+'\n'); T+=R
     for q in T:
         if q[3]: shutil.copy('/tmp/pulite/'+q[3]+'.png',A)
-    import piazza; piazza.gioco()
+    import piazza,fortezza; piazza.gioco(); fortezza.gioco()
     print(len(T),'triangoli',sum(q[1] for q in T)/len(T),'->',sum(q[2] for q in T)/len(T),max(q[2] for q in T))

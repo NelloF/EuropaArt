@@ -23,8 +23,8 @@ def sporge(i):   # dietro la cima sporge un filo, per i sassi che superano il bo
     for p,q in((a,i),(i,(i+1)%18)):
         n=(T[q][1]-T[p][1],T[p][0]-T[q][0]); l=math.hypot(*n); v=[v[0]+n[0]/l*.55,v[1]+n[1]/l*.55]
     return v
-def punta(k,rotto):
-    F=[]; ad=lambda *p:F.append([tuple(map(float,q)) for q in p]); L=lambda a,b,t:(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t); C=(50,34.6)
+def punta(k,rotto,parte=None):   # parte: 'muri' o 'pavimento' (per il gioco)
+    F=[]; G=[]; ad=lambda *p:F.append([tuple(map(float,q)) for q in p]); L=lambda a,b,t:(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t); C=(50,34.6)
     for i in range(3*k,3*k+3):
         j=(i+1)%18; pr=ROTTO[i] if rotto else [(0,0),(1,0)]; S=[]
         for t,g in pr:
@@ -34,7 +34,7 @@ def punta(k,rotto):
             if i in VISTI: ad(a[0],b[0],b[1],a[1])
             ad(a[1],b[1],b[2],a[2])
             if abs(a[2][2]-HF)>.05 or abs(b[2][2]-HF)>.05: ad(a[2],b[2],b[3],a[3])
-        ad((I[i][0],I[i][1]+H-HF,HF),(I[j][0],I[j][1]+H-HF,HF),(C[0],C[1],HF))
+        G.append([(float(I[i][0]),I[i][1]+H-HF,HF),(float(I[j][0]),I[j][1]+H-HF,HF),(float(C[0]),C[1],HF)])
         if rotto and i in VISTI and i not in(2,15):   # macerie cadute fuori: stese a terra davanti al muro
             m=(B[j][1]-B[i][1],-(B[j][0]-B[i][0])); l=math.hypot(*m); m=(m[0]/l*3,m[1]/l*3)
             ad((*B[i],0),(*B[j],0),(B[j][0]+m[0],B[j][1]+m[1],0),(B[i][0]+m[0],B[i][1]+m[1],0))
@@ -45,6 +45,7 @@ def punta(k,rotto):
     if NOMI[k]=='NW': giro(32.8,25,[(2.5,17.6),(2.2,17),(2.2,14.7),(2.9,13.9),(1.6,12.1),(.45,10.6),(0,9.8)])   # torretta
     if NOMI[k]=='E':
         for x,y0,y1 in((67.5,30.2,27.3),(70.2,31.8,29)) if not rotto else((66.8,30.2,27.2),(69.6,31.9,28.9)): giro(x,y0+HF,[(1.55,y0),(1.6,y1),(0,y1)])   # barili
+    F=F if parte=='muri' else G if parte=='pavimento' else F+G
     return [[round(v,2) for x,y,h in f for v in(128+(x-50)*KX,Y0+y*KY,h*KY)] for f in F]
 # confini tra le punte nell'immagine: centro, tacca interna, tacca esterna, piede, fuori
 RAGGI=[[(50,19.3),(50,17),(50,5)],[(64.7,24.3),(67.2,23.1),(70.6,24.9),(92,15)],[(64.7,40.6),(67.3,42.2),(70.1,49.9),(92,57)],[(50,46.2),(50,59.2),(50,74)],[(34.8,40.7),(32.2,42),(29.6,49.8),(8,57)],[(34.8,24.4),(32.2,23.1),(29.2,24.3),(8,15)]]
@@ -66,7 +67,13 @@ def viewer(OUT):
         a,r=map(su_tela,immagini(s)); o=Image.new('RGBA',(a.width*2+4,a.height)); o.paste(a,(0,0)); o.paste(r,(a.width+4,0)); o.save(OUT+f'fortezza_{s}.webp',quality=92,exact=True)
         json.dump([o.width,{'nome':'fortezza','x':0,'w':a.width,'h':a.height,'xr':a.width+4,'terra':1,'piano':round(HF*KY,2),'suolo':round(3.75/.0858/140,4),'facce':[f for q in sett for f in q['sano']],'sett':sett}],open(OUT+f'fortezza_{s}.json','w'),separators=(',',':'))
     return {'stile':'fortezza','case':[{'nome':'fortezza','tri':sum(len(f)//3-2 for q in sett for f in q['sano'])}]}
+def gioco():   # bmesh/fortezza.txt: @NE muri sani, @NE_r muri rotti, @NE_p pavimento (contorno I0 I1 centro I2 I3); objects/fortezza_fiore_rotto_neve.png
+    g=lambda f:' '.join('%g'%v for v in f); L=['# piano %g'%round(HF*KY,3)]
+    for k,n in enumerate(NOMI):
+        for t,F in(('',punta(k,0,'muri')),('_r',punta(k,1,'muri')),('_p',punta(k,0,'pavimento'))): L+=['@'+n+t]+[g(f) for f in F]
+    open('/home/claude/europaart/bmesh/fortezza.txt','w').write('\n'.join(L[1:])+'\n'); immagini('inverno')[1].save(O+'fortezza_fiore_rotto_neve.png'); print(L[0],'Y0',Y0,'KX',KX,'KY',KY)
 if __name__=='__main__':
+    gioco()
     OUT='/home/claude/case3d/viewer/d/'; i=[q for q in json.load(open(OUT+'indice.json')) if q['stile']!='fortezza']; i.append(viewer(OUT)); json.dump(i,open(OUT+'indice.json','w'),separators=(',',':'))
     n=[sum(len(f)//3-2 for f in punta(k,r)) for r in(0,1) for k in range(6)]; print('triangoli sani',sum(n[:6]),'rotti',sum(n[6:]))
     im=np.array(immagini('estate')[1].convert('RGB').resize((1920,1426))); b=np.array(immagini('estate')[0].convert('RGB').resize((1920,1426)))
