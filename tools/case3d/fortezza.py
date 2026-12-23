@@ -2,7 +2,7 @@
 # u = 1/100 della larghezza di objects/fortezza_fiore.png (960x713), y in giu', h = altezza nelle stesse unita' (a 50 gradi il punto cade sul pixel x,y).
 import json,math,os,numpy as np,cv2
 from raddrizza import ritocca
-OR=os.path.dirname(os.path.abspath(__file__))+'/orig/'   # immagini di partenza, prima del ritocco
+OR=os.path.dirname(os.path.abspath(__file__))+'/orig/'   # immagini di partenza, prima del ritocco (.orig = PNG: con .png il gioco le scaricherebbe)
 from PIL import Image
 O='/home/claude/europaart/objects/'
 KX=3.75; KY=KX*.0062/.005587; Y0=300-600/15.36*KY; H=7.4; HF=5.1   # tela 256x450 (il gioco disegna il forte un po' piu' alto che largo); H = cima del muro, HF = pavimento
@@ -54,7 +54,7 @@ RAGGI=[[(50,19.3),(50,17),(50,5)],[(64.7,24.3),(67.2,23.1),(70.6,24.9),(92,15)],
 FUORI=[[(100,0)],[(100,30)],[(100,74)],[(0,74)],[(0,30)],[(0,0)]]
 def zona(k): return [(50,34.6)]+RAGGI[k]+FUORI[k]+RAGGI[(k+1)%6][::-1]
 def immagini(s):   # (intera, tutta rotta) RGBA 960x713
-    suf='_neve' if s=='inverno' else ''; A=Image.open(OR+'fortezza_fiore'+suf+'.png').convert('RGBA'); R=np.array(Image.open(OR+'fortezza_fiore_rotto.png').convert('RGBA'))
+    suf='_neve' if s=='inverno' else ''; A=Image.open(OR+'fortezza_fiore'+suf+'.orig').convert('RGBA'); R=np.array(Image.open(OR+'fortezza_fiore_rotto.orig').convert('RGBA'))
     if suf:   # manca la versione tutta rotta con la neve: si rimette insieme dai sei pezzi
         bb={'E':(919,331),'SE':(732,603),'SW':(307,601),'W':(281,333),'NW':(407,144),'NE':(734,174)}; rgb=np.array(A)[...,:3].copy()
         for k,(x,y) in bb.items():
