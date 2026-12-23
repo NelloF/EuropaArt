@@ -50,7 +50,7 @@ h2{font:700 22px/1.1 "Alegreya",Georgia,serif;margin:6px 0 0}#c p{margin:0;max-w
 <section id="c"><div class="w">
 <div class="due"><label for="e"><span>Inclinazione: <output id="eo">30</output>°</span><input id="e" type="range" min="10" max="50" step="0.5" value="30"></label>
 <label for="p"><span>Spostamento laterale</span><input id="p" type="range" min="-1" max="1" step="0.01" value="0"></label></div>
-<div class="r"><button id="inv" aria-pressed="false">Inverno</button><button id="g" aria-pressed="false">Mostra la mesh</button><button id="al" aria-pressed="true">Altezza contenuta</button><button id="an" aria-pressed="false">Muovi da sola</button></div>
+<div class="r"><button id="inv" aria-pressed="false">Inverno</button><button id="g" aria-pressed="false">Mostra la mesh</button><button id="dr" aria-pressed="true">Assi verticali</button><button id="al" aria-pressed="true">Altezza contenuta</button><button id="an" aria-pressed="false">Muovi da sola</button></div>
 <h2>Da correggere</h2><p>Premi «Da correggere» sugli edifici che non vanno e scrivi accanto al nome cosa cambiare. Poi copia l'elenco e incollalo in chat.</p>
 <textarea id="ele" aria-label="Elenco degli edifici da correggere" placeholder="Nessun edificio segnato"></textarea>
 <div class="r"><button id="cel">Copia elenco</button><span id="msg" role="status"></span></div>
@@ -60,7 +60,7 @@ h2{font:700 22px/1.1 "Alegreya",Georgia,serif;margin:6px 0 0}#c p{margin:0;max-w
 const T=THREE,W=256,H=450,S=Math.sin(50*Math.PI/180),C=Math.cos(50*Math.PI/180),CX=128,CY=300,$=i=>document.getElementById(i);
 const PAESI={Amsterdam:'Amsterdam',Berlin:'Berlino','El-Djazair':'Algeri',Firenze:'Firenze',Kobenhavn:'Copenaghen',Konstantiniyye:'Costantinopoli',Lisboa:'Lisbona',London:'Londra',Madrid:'Madrid',Napoli:'Napoli',Paris:'Parigi',Roma:'Roma','Sankt-Peterburg':'San Pietroburgo',Stockholm:'Stoccolma',Tbilisi:'Tbilisi (Caucaso)',Torino:'Torino',fortezza:'Fortezza',statue:"Statue, fontana e rovine",Venezia:'Venezia',Warszawa:'Varsavia',Wien:'Vienna',bal:'Balcani',mercato:'Mercato (tutti i paesi)',gen:'Generico',me:'Medio Oriente'};
 // stato
-let IDX=[],TUTTE=[],cur=0,st='estate',el=30,pan=0,grid=false,bassa=true,solo=false,auto=false,vivo=0,z=1,zx=.5,zy=.5;   // zoom: ingrandimento e centro (0..1) della parte inquadrata
+let IDX=[],TUTTE=[],cur=0,st='estate',el=30,pan=0,grid=false,bassa=true,solo=false,auto=false,dritti=true,vivo=0,z=1,zx=.5,zy=.5;   // zoom: ingrandimento e centro (0..1) della parte inquadrata
 const D={};                       // stile_stagione -> {tex, img, case}
 // ---- caricamento
 const pagina=s=>D[s]||(D[s]=(async()=>{const[j,img]=await Promise.all([fetch('d/'+s+'.json').then(r=>r.json()),new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='d/'+s+'.webp'})]);
@@ -82,8 +82,9 @@ function geo(r){if(r.geo)return r.geo;const v=[],u=[],l=[],pv=[],pl=[],Q=r.terra
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));const e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(l,3));g.userData={v,p:pv};e.userData={v:l,p:pl};return r.geo={g,e}}
 // La casa e' sempre un volume vero. Con la camera a 50 gradi la prospettiva la sposterebbe di qualche pixel rispetto al disegno piatto:
 // ogni punto si porta sul raggio che dalla camera a 50 gradi passa per il disegno (stessa altezza: la base resta a terra); di lato (asse verticale) la correzione e' fissa a quella dei 40 gradi, in altezza svanisce piano da 50 a 20 gradi.
-function apri(g,k,c,o,f){const a=g.attributes.position,{v,p}=g.userData;for(let i=0;i<v.length;i+=3){const bx=p[i]-o[0],by=p[i+1]-o[1],bz=p[i+2]-o[2],r=(v[i+1]-o[1])/by;
- a.array[i]=v[i]+.741*(o[0]+bx*r-v[i]);a.array[i+1]=v[i+1]*k+Math.min(v[i+1],quotaP)*k*su;a.array[i+2]=v[i+2]+c*(o[2]+bz*r-v[i+2])}a.needsUpdate=true}
+// Di lato: con «Assi verticali» ogni punto sta a schermo sulla verticale del suo piede (x, 0, z), a ogni inclinazione e in ogni punto dello schermo; spento, la correzione di prima (fissa a quella dei 40 gradi).
+function apri(g,k,c,o,f){const q=cam.position,e=el*Math.PI/180,s=Math.sin(e),t=Math.cos(e),D=(y,z)=>-(y-q.y)*s-(z-q.z)*t;const a=g.attributes.position,{v,p}=g.userData;for(let i=0;i<v.length;i+=3){const bx=p[i]-o[0],by=p[i+1]-o[1],bz=p[i+2]-o[2],r=(v[i+1]-o[1])/by;
+ a.array[i+1]=v[i+1]*k+Math.min(v[i+1],quotaP)*k*su;a.array[i+2]=v[i+2]+c*(o[2]+bz*r-v[i+2]);a.array[i]=dritti?q.x+(v[i]-q.x)*D(a.array[i+1],a.array[i+2])/D(0,v[i+2]):v[i]+.741*(o[0]+bx*r-v[i])}a.needsUpdate=true}
 const fi=30*Math.PI/180,sp=Math.sin(80*Math.PI/180),QT=(x,y)=>[x-CX,.3,-((CY-y)/S)],QC=(x,y)=>{const l=(375-y)/sp;return[x-CX,l*Math.sin(fi),-((CY-375)/S)-l*Math.cos(fi)]};
 const piano=Q=>{const g0=new T.BufferGeometry(),q=[[0,H],[W,H],[W,0],[0,0]],v=[],u=[];for(const i of[0,1,2,0,2,3]){v.push(...Q(...q[i]));u.push(q[i][0]/W,1-q[i][1]/H)}g0.setAttribute('position',new T.Float32BufferAttribute(v,3));g0.setAttribute('uv',new T.Float32BufferAttribute(u,2));return g0},g0=piano(QC),g1=piano(QT);
 const cv=$('k'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setScissorTest(true);R.autoClear=false;
@@ -118,9 +119,9 @@ async function rompi(){for(const b of document.querySelectorAll('#br [data-k]'))
 for(const b of document.querySelectorAll('#br [data-k]')){b.setAttribute('aria-pressed','false');b.onclick=()=>{rotti[b.dataset.k]^=1;rompi()}}
 $('brt').onclick=()=>{rotti.fill(1);rompi()};$('brr').onclick=()=>{rotti.fill(0);rompi()};$('fa').oninput=x=>{alto=x.target.value/100;$('fao').textContent=x.target.value;fermo();draw()};window.rompi=a=>{a.forEach((v,i)=>rotti[i]=v);return rompi()};
 // ---- comandi
-const press=()=>{for(const[i,v]of[['inv',st==='inverno'],['g',grid],['al',bassa],['so',solo],['an',auto]])$(i).setAttribute('aria-pressed',v);$('v').classList.toggle('solo',solo)};
+const press=()=>{for(const[i,v]of[['inv',st==='inverno'],['g',grid],['al',bassa],['dr',dritti],['so',solo],['an',auto]])$(i).setAttribute('aria-pressed',v);$('v').classList.toggle('solo',solo)};
 const tog=(i,f)=>$(i).onclick=()=>{f();press();draw();memo()};
-tog('g',()=>grid=!grid);tog('al',()=>bassa=!bassa);tog('so',()=>solo=!solo);
+tog('g',()=>grid=!grid);tog('al',()=>bassa=!bassa);tog('dr',()=>dritti=!dritti);tog('so',()=>solo=!solo);
 $('inv').onclick=()=>{st=st==='estate'?'inverno':'estate';press();vai(cur,false)};
 $('pre').onclick=()=>vai(cur-1);$('suc').onclick=()=>vai(cur+1);
 $('pae').onchange=e=>vai(TUTTE.findIndex(q=>q.stile===e.target.value));
@@ -141,7 +142,7 @@ vv.onpointermove=x=>{const p=dita.get(x.pointerId);if(!p)return;const n=[x.clien
 vv.onpointerup=vv.onpointercancel=x=>{dita.delete(x.pointerId);gesto=null;memo()};
 vv.addEventListener('wheel',x=>{x.preventDefault();zoom(Math.exp(-x.deltaY*.0015),punto(x.clientX,x.clientY))},{passive:false});
 $('zp').onclick=()=>zoom(1.5,[.5,.5]);$('zm').onclick=()=>zoom(1/1.5,[.5,.5]);$('z1').onclick=()=>{z=1;draw()};
-window.prova=async(n,e,p,o={})=>{el=e;pan=p;grid=!!o.grid;bassa=o.bassa!==false;solo=!!o.solo;st=o.st||'estate';press();await vai(TUTTE.findIndex(q=>q.nome===n))};
+window.prova=async(n,e,p,o={})=>{el=e;pan=p;grid=!!o.grid;bassa=o.bassa!==false;dritti=o.dritti!==false;solo=!!o.solo;st=o.st||'estate';press();await vai(TUTTE.findIndex(q=>q.nome===n))};
 const ro=new ResizeObserver(draw);ro.observe(cv);
 fetch('d/indice.json').then(r=>r.json()).then(j=>{IDX=j.sort((a,b)=>PAESI[a.stile].localeCompare(PAESI[b.stile]));const u=["fortezza","statue",'gen','bal','me','mercato'];IDX.sort((a,b)=>u.includes(a.stile)-u.includes(b.stile));TUTTE=IDX.flatMap(g=>g.case.map(c=>({...c,stile:g.stile})));
  $('pae').replaceChildren(...IDX.map(g=>{const o=document.createElement('option');o.value=g.stile;o.textContent=PAESI[g.stile];return o}));let m={};try{m=JSON.parse(localStorage.getItem('case3d'))||{}}catch(e){}
