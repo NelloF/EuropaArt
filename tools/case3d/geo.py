@@ -81,6 +81,10 @@ class M:
                 s.add([L,F,P2,P1]);s.add([F,R,P2]);s.add([R,B,P1,P2]);s.add([B,L,P1])
             else:      # colmo che sale a destra: parallelo al muro destro
                 s.add([L,F,P1]);s.add([F,R,P2,P1]);s.add([R,B,P2]);s.add([B,L,P1,P2])
+        elif k=='q':             # padiglione tronco: i quattro angoli del piano in cima (sinistra, davanti, destra, dietro)
+            hr=cen[2]+cen[1]-(a[1]+a[3]+a[5]+a[7])/4; l,f,r,b=[(a[i],a[i+1],hr) for i in(0,2,4,6)]
+            for p,q,q2,p2 in((L,F,f,l),(F,R,r,f),(R,B,b,r),(B,L,l,b)): s.add([p,q,q2,p2])
+            s.add([l,f,r,b])
         elif k in('m','mp','mf'):     # mansarda: rientro t, y dello spigolo davanti in alto, (vertice)
             t=a[0]; f=mid(F,cen,t); dh=f[1]-a[1]; T=[]
             for p in(L,F,R,B): q=mid(p,cen,t); T.append((q[0],q[1]-dh,q[2]+dh))
@@ -137,7 +141,7 @@ class M:
                 g=j==i
                 if not E[i] or not g.any(): continue
                 A,t,nn,L=E[i]; d=D[g,i]; u=np.clip((X[g]-A)@t,0,L); cop=len(np.unique((u/2).astype(int)))*2/max(2,L)   # quanta parte del lato sborda
-                dd=min(2. if s.T[k][1] in('l','L','c','Z') else 8.,np.percentile(d,96)+.8)   # cupole e camini non si prendono il tetto accanto
+                dd=min(2. if s.T[k][1] in('l','L','c','Z','O') else 8.,np.percentile(d,96)+.8)   # cupole e camini non si prendono il tetto accanto
                 if cop<.16 and dd>2.5: dd=0 if cop<.08 else 2.5
                 base=muro and nn[1]>.5 and (a*A[0]+b*A[1]+c)<3
                 if base: dd=min(dd,4.5)
@@ -150,12 +154,12 @@ class M:
             ed=[i for i in range(n) if E[i]]; V=[]
             for q,i in enumerate(ed):
                 p=ed[q-1]; A,t,nn,_=E[p]; C_,t2,n2,_=E[i]; A=A+nn*off[p]; C_=C_+n2*off[i]; v0=P[i]; m=max(off[p],off[i]); den=t[0]*t2[1]-t[1]*t2[0]
-                if m==0: V.append(v0); continue
+                if m==0: V.append((v0,i)); continue
                 if abs(den)>.05:
                     z=C_-A; r=(z[0]*t2[1]-z[1]*t2[0])/den; v=A+t*r; 
-                    if np.hypot(*(v-v0))<=2.6*m+.5: V.append(v); continue
-                V.append(v0+nn*off[p]); V.append(v0+n2*off[i])     # spigolo troppo acuto: smussato
-            s.F[k]=[(float(x),float(y),float(min(hmax+6,max(hmin-6,a*x+b*y+c)))) for x,y in V]
+                    if np.hypot(*(v-v0))<=2.6*m+.5: V.append((v,i)); continue
+                V.append((v0+nn*off[p],i)); V.append((v0+n2*off[i],i))     # spigolo troppo acuto: smussato
+            s.F[k]=[(float(x),float(y),float(min(hmax+6,max(hmin-6,f[i][2]+a*(x-P[i][0])+b*(y-P[i][1]))))) for (x,y),i in V]   # ogni vertice parte dalla sua altezza: le falde storte restano attaccate al muro
         for f,t in dietro: s.F.append([tuple(map(float,p)) for p in f]); s.T.append((t[0],'D'))
     def pezzi(s,al,fase,minp=6):
         m=np.zeros(al.shape,np.uint8)
@@ -377,6 +381,8 @@ def compila(n,cmds,res=True):
                     r,yb,ya=map(float,c[i+1:i+4]); pr+=[(r*math.cos(t),yb-(yb-ya)*math.sin(t)) for t in(0,.4,.8,1.2,math.pi/2)]; i+=4
                 else: pr.append((float(c[i]),float(c[i+1]))); i+=2
             if d: pr=[(pr[0][0],cy+d)]+pr; cy+=d   # il tamburo scende fino al tetto
+            hf=m.quota(cx,pr[0][1]+.5*pr[0][0]) if k=='l' and pr[0][0]>12 else None   # il piede davanti tocca il tetto: il tamburo non resta sospeso
+            if hf is not None and 0<h0-hf<25: h0=hf
             m.lathe(cx,cy,h0,pr)
         elif k in 'GAWYKHNVOZ': ricalco(m,k,[float(x) for x in c[1:]])
         elif k=='I': # isolato esagonale con cortile: base, gronda, colmo davanti, colmo ai lati, colmo dietro

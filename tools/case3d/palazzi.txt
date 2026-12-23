@@ -1,0 +1,21 @@
+# palazzi, letti sul disegno (pixel 256x450). lanterna: cx cima, y del piede davanti, mezza larghezza del piede (n = numero del comando 'l' da sostituire, gli altri 'l' indicati in via spariscono)
+# tetto: h x1 y1 x2 y2 = colmo; q lx ly fx fy rx ry bx by = piano in cima
+Amsterdam lanterna 133 103.5 150 16
+Berlin lanterna 132.8 118 166 16.5 ; tetto q 66 139 187.5 171 206 158 84.5 126
+Firenze lanterna 131.5 108 160 17.5
+Kobenhavn lanterna 125 124 182 16.5
+Lisboa lanterna 149 134 181 15.5 ; tetto h 116 146 179 167.5
+London lanterna 143 85 144 16.5 ; tetto q 52 126 71 139 178 105 159 92
+Madrid lanterna 138.5 112 160 16 ; tetto h 106.5 143.5 173 163
+Napoli lanterna 143 130 184 15.5
+Paris lanterna 121 136 172 11.5
+Roma lanterna 150 127 178 17 ; tetto h 107 147 191 178
+Sankt-Peterburg lanterna 127 131 179 20.5 ; tetto q 77 147 186 178 197 171 88 140
+Stockholm lanterna 127 95 146 19
+Tbilisi lanterna 144 112 166 16
+Torino lanterna 121 117 160 16
+Venezia lanterna 143.5 106 156 19.5 ; tetto q 88 141 187 159 196 155 97 137
+Warszawa lanterna 144 111 154 15
+gen lanterna 136 124.5 161 12.5
+me lanterna 134.5 134 186 21
+bal torretta 2 133 152.5 146.5 157 157 152 ; 134 138 145.7 142.5 157 138.5 ; 130 133 144.5 137.5 158.5 130.5 ; 146 121 ; tetto h 113 144 172 163

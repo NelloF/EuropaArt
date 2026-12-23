@@ -90,6 +90,51 @@ def torre(n,cmds):   # campanile a piani: pareti fra un cornicione e l'altro, la
     for a,b in q: o+=[a,a*ry,b]
     if q[-1][0]>.4: o+=[0.,0.,q[-1][1]-.4]
     out=[c_ for j,c_ in enumerate(cmds) if j not in via]; return out[:1]+[['Z',cg]+[float(x) for x in G],o]+out[1:]
+COR={}
+for l_ in open(QUI+'/correzioni.txt'):
+    l_=l_.split('#')[0].split()
+    if l_ and l_[0][0]=='@': k_=COR.setdefault(l_[0][1:],[])
+    elif l_: k_.append(l_)
+PAL={}
+for l_ in open(QUI+'/palazzi.txt'):
+    l_=l_.split('#')[0].strip()
+    if l_: p_=l_.split(None,1); PAL['palazzo_'+p_[0]+'_0']=[q.split() for q in p_[1].split(';')]
+def palazzo(n,out):   # colmo letto a mano e lanterna centrale presa dalla sagoma
+    al=alpha(n)>110
+    for q in PAL.get(n,[]):
+        if q[0]=='tetto': c=out[1]; d=[c[-1]] if isinstance(c[-1],dict) else []; out[1]=c[:6]+[q[1]]+[float(x) for x in q[2:]]+d
+    q=PAL.get(n,[['']])
+    if q[0][0]=='torretta':   # torretta quadrata: piede, sotto gronda, gronda, punta
+        R=[[float(x) for x in q[0][2:]]]+[[float(x) for x in r] for r in q[1:] if r[0]!='tetto']; m=compila(n,out[:2],False); h=m.quota(R[0][2],R[0][3]); cg=(R[0][1]+R[0][5])/2+h; x,y=R[-1]; Z=['Z',cg]
+        for r in R[:-1]+[[x-.3,y,x,y+.1,x+.3,y]]: Z+=r
+        out[int(q[0][1])]=Z
+    for q in PAL.get(n,[]):
+        if q[0]!='lanterna': continue
+        cx,top,yf,rb=map(float,q[1:5]); ry=.45; yc=yf-ry*rb; i=min((i for i,c in enumerate(out) if i and c[0]=='l'),key=lambda i:abs(float(out[i][1])-cx)+abs(float(out[i][2])-yf)*.1); m=compila(n,out[:2],False); h=m.quota(cx,yf); P=[]
+        if h is None: _,h=m.giu(cx,yf)
+        C=[]
+        for y in range(int(top)+4,int(top)+15):   # asse vero: a meta' della cupola
+            r=al[y]; a=b=int(cx)
+            while a>0 and r[a-1]: a-=1
+            while b<255 and r[b+1]: b+=1
+            if b-a<rb*2.3: C.append((a+b+1)/2)
+        if C: cx=float(np.median(C))
+        for y in range(int(top),int(yc)+1):
+            r=cv2.morphologyEx(np.pad(al[y].astype(np.uint8),12)[None],cv2.MORPH_CLOSE,np.ones((1,9),np.uint8))[0,12:-12]>0; x=int(cx)
+            if not r[x]: continue
+            a=b=x
+            while a>0 and r[a-1]: a-=1
+            while b<255 and r[b+1]: b+=1
+            w=min(cx-a,b+1-cx)*2 if max(cx-a,b+1-cx)>rb*1.12 else b-a+1
+            if min(cx-a,b+1-cx)>rb*1.12: break
+            P.append((w/2,y+.5))
+        yl=P[-1][1]; rl=float(np.median([p[0] for p in P[-5:]])); P=[(r,y) for r,y in P if y<yc-1]
+        if yl<yc-7: P+=[(min(rl,rb),yc-5.5),(rb,yc-4)]
+        P.append((rb,yc)); g=cv2.approxPolyDP(np.float32(P).reshape(-1,1,2),.8,False)[:,0][::-1]; o=['O',cx,yf+h-ry*rb,7,-90.,-60.,-30.,0.,30.,60.,90.]
+        for r,y in g: o+=[float(r),float(r*ry),float(y)]
+        if g[-1][0]>.4: o+=[0.,0.,float(g[-1][1])-.4]
+        out[i]=o
+    return out
 def snap2(n,cmds):
     cmds=torre(n,cupola(n,cmds))
     if n=='mercato': return cmds
@@ -144,6 +189,12 @@ def snap2(n,cmds):
         if b<b0+.004: continue
         if k=='c': out[i]=['c']+[round(x,2) for x in v]
         else: d['z']=[round(x,2) for x in v]; out[i]=base+[d]
+    out=palazzo(n,out)
+    for l in COR.get(n,[]):
+        c=lambda q:[q[0]]+[float(x) for x in q[1:]]
+        if l[0]=='+': out.append(c(l[1:]))
+        else: out[int(l[1])]=c(l[2:]) if l[0]=='=' else None
+    out=[c for c in out if c is not None]
     for l in AGG.get(n,[]): out.append([l[0]]+[float(x) for x in l[1:]])
     return out
 if __name__=='__main__':
