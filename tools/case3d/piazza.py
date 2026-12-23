@@ -7,7 +7,19 @@ A='/home/claude/europaart/'; O=A+'objects/'
 # figura: contorno del piedistallo in alto (sopra e' tutta statua) e sagome dei piedi; piano della figura x0 x1 y0 y1 g; scarto in pixel della copia ritagliata
 F={'statua_cavallo':dict(box=(47,123,165,16.5,112,94,101.5),bordo=[(0,120),(22,113),(36,104),(51,96),(63,92.5),(87,100.5),(110,112)],piedi=[[(42,84),(40,99),(37.5,106),(34.5,110),(36,113.5),(42,113.5),(44,108),(45.5,100),(50,84)],[(72,86),(72,98),(68.5,104),(68.5,107.5),(74,108),(76.5,100),(80,86)],[(56,84),(56,93),(60,96.5),(66,94),(67,84)]],piano=(12,93,6,114,156),dy=165),
    'statua_piedi':dict(box=(56,128,165,24,113,86,114),bordo=[(0,118),(29,111.5),(42,104.5),(54,99),(68,104),(81,112),(100,120)],piedi=[[(42,92),(44,103),(39.5,110.5),(39.5,114),(45,114.5),(50.5,109),(53,104.5),(56,107),(57.5,112),(58.5,116),(62.5,117),(64.5,114.5),(63,110.5),(67,110.5),(69,108),(69.5,100),(72.5,92)]],piano=(12,90,6,118,155),dy=165)}
+def rovine():   # montagnola: bordo a terra sul contorno del disegno, anello a mezza altezza, cima. Unita' = 1/100 della larghezza
+    su=[(2,46),(12,31),(26,22),(45,10),(64,14),(80,24),(92,33),(98,45)]; giu=[(97,56),(86,67),(70,74),(50,76.5),(28,72),(12,64),(3,55)]; b=su+giu; C=(49,45); sil=lambda x:float(np.interp(x,[p[0] for p in su],[p[1] for p in su]))
+    anello=[]
+    for (x,y),h in zip([(25,43),(38,27),(62,28),(75,44),(66,59),(48,62),(30,57)],(11,13,14,12,12,14,11)): h=min(h,y-sil(x)-1.5); anello.append((x,y-h,h))
+    cima=(48,46-21,21.); B=[(x,y,0.) for x,y in b]; F=[]; nb,na=len(B),len(anello); g=lambda p:math.atan2(p[1]+p[2]-C[1],p[0]-C[0]); i=j=0
+    vic=lambda p:min(range(na),key=lambda k:math.hypot(anello[k][0]-p[0],(anello[k][1]+anello[k][2]-p[1])*1.3)); q=[vic(p) for p in B]
+    for k in range(nb):
+        k2=(k+1)%nb; a,c=q[k],q[k2]; F.append([B[k],B[k2],anello[a]])
+        while a!=c: a2=(a+1)%na; F.append([B[k2],anello[a2],anello[a]]); a=a2
+    for k in range(na): F.append([anello[k],anello[(k+1)%na],cima])
+    return [[(x*2.56,y*2.56,h*2.56) for x,y,h in (f if area(f)<0 else f[::-1])] for f in F]
 def facce(n):
+    if n.startswith('rovine'): return rovine()
     m=M(); ad=lambda f:m.add(f)
     if n in F:
         fx,fy,g,lx,ly,rx,ry=F[n]['box']; h=g-fy; f,l,r,b=(fx,fy,h),(lx,ly,h),(rx,ry,h),(lx+rx-fx,ly+ry-fy,h); q=lambda p:(p[0],p[1]+p[2],0.)
@@ -43,15 +55,16 @@ def tela(n):   # (facce nella tela 256x450, immagine PIL usata, altezza original
     if n in F:
         x0,x1,y0,y1,g=F[n]['piano']; L.append([round(v,2) for x,y in((x0,y1),(x1,y1),(x1,y0),(x0,y0)) for v in(X(x),Y(y),(g-y)*k)]+[0,round(F[n]['dy']*k,3)]); im=immagine(n)
     return L,im,H*k
-NOMI=['statua_cavallo','statua_piedi','statua_fontana']
+NOMI=['statua_cavallo','statua_piedi','statua_fontana','rovine_casa']
 def gioco():
     for n in NOMI:
         L,im,_=tela(n); g=lambda v:'%g'%round(v,2)
         open(A+'bmesh/'+n+'.txt','w').write('\n'.join(['@'+n+(' img' if n in F else '')]+[('s %g %g '%tuple(f[-2:])+' '.join(map(g,f[:-2])) if len(f)%3 else ' '.join(map(g,f))) for f in L])+'\n')
         if n in F: im.save(O+n+'_3d.png')
 def viewer(OUT):
+  for s in('estate','inverno'):
     rec=[]; o=Image.new('RGBA',(516*len(NOMI),904)); idx=[]
     for i,n in enumerate(NOMI):
-        L,im,hk=tela(n); c=Image.new('RGBA',(512,900)); t=im.convert('RGBA').resize((200,round(im.height*200/im.width)),Image.LANCZOS); c.paste(t,(156,round(600-hk*2))); o.paste(c,(i*516,0)); rec.append({'nome':n,'x':i*516,'w':512,'h':900,'facce':L}); idx.append({'nome':n,'tri':sum(len(f)//3-2 for f in L)})
-    for s in('estate','inverno'): o.save(OUT+f'statue_{s}.webp',quality=92,exact=True); json.dump([o.width]+rec,open(OUT+f'statue_{s}.json','w'),separators=(',',':'))
-    return {'stile':'statue','case':idx}
+        L,im,hk=tela(n); im=Image.open(O+n+'_neve.png') if n=='rovine_casa' and s=='inverno' else im; c=Image.new('RGBA',(512,900)); t=im.convert('RGBA').resize((200,round(im.height*200/im.width)),Image.LANCZOS); c.paste(t,(156,round(600-hk*2))); o.paste(c,(i*516,0)); rec.append({'nome':n,'x':i*516,'w':512,'h':900,'facce':L}); idx.append({'nome':n,'tri':sum(len(f)//3-2 for f in L)})
+    o.save(OUT+f'statue_{s}.webp',quality=92,exact=True); json.dump([o.width]+rec,open(OUT+f'statue_{s}.json','w'),separators=(',',':'))
+  return {'stile':'statue','case':idx}

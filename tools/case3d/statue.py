@@ -100,7 +100,7 @@ def fai_statue(n,img,m,box,priors=None):
     return o,ca,quad,M_
 def prova(n):
     from pickle import load
-    S=load(open(QUI+'/snap.pkl','rb')); m=compila(n,S[n][1],False); return fai_statue(n,apri(n),m,ST[n])
+    S=load(open(QUI+'/snap2.pkl','rb')); m=compila(n,S[n][1],False); return fai_statue(n,apri(n),m,ST[n])
 if __name__=='__main__':
     import sys
     from multiprocessing import Pool

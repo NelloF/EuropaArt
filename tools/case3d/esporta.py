@@ -2,7 +2,7 @@ import pickle,json,cv2
 from multiprocessing import Pool
 from geo import *; from lista import N
 import statue; ST=statue.ST; TMP='/tmp/pulite/'; os.makedirs(TMP,exist_ok=True)
-S=pickle.load(open(QUI+'/snap.pkl','rb')); OUT=QUI+'/../viewer/d/'
+S=pickle.load(open(QUI+'/snap2.pkl','rb')); OUT=QUI+'/../viewer/d/'
 def img(n): 
     return apri(n)
 def rid(n):

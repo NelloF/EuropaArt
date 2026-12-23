@@ -45,7 +45,8 @@ class M:
                 if h is not None: return h+d
         return 0.
     # blocco: spigolo davanti a terra (fx,fy), x dei due spigoli laterali, y della gronda davanti, tetto
-    def block(s,fx,fy,xl,xr,ye,roof,h0=0.,e=(0,0,0)):
+    def block(s,fx,fy,xl,xr,ye,roof,h0=0.,e=(0,0,0),z=None):   # z: spostamenti trovati da snap2 (colmo in fondo, vertici alti delle mansarde)
+        z=list(z or [])+[0]*8; mv=lambda p,i:(p[0]+z[i],p[1]+z[i+1],p[2])
         sl,sr,o=s.sl,s.sr,s.o; hw=h0+fy-ye; dl,dr,dz=e; hl=hw-dl; hR=hw-dr
         ly=(fx-xl)*sl; ry=(xr-fx)*sr
         g=lambda x,y,h:(x,y,h)
@@ -61,18 +62,18 @@ class M:
         if k in('gl','gr'):      # timpano sul muro sinistro / destro; a=[y del vertice davanti, sporgenza della facciata oltre il tetto]
             pz=a[1] if len(a)>1 else 0
             if k=='gl':
-                m=mid((xl,ye-ly+dl,hl),(fx,ye,hw)); A=up(m,a[0]); v=(B[0]-L[0],B[1]-L[1]); Z=(A[0]+v[0],A[1]+v[1]+dz,A[2]+(hR-hw if k=='gl' else hl-hw)-dz)
+                m=mid((xl,ye-ly+dl,hl),(fx,ye,hw)); A=up((m[0]+z[2],m[1],m[2]),a[0]); v=(B[0]-L[0],B[1]-L[1]); Z=(A[0]+v[0],A[1]+v[1]+dz,A[2]+(hR-hw if k=='gl' else hl-hw)-dz)
                 s.add(wr); s.add(wl); s.facciata((xl,ye-ly+dl,hl),(fx,ye,hw),A,pz,a[2] if len(a)>2 else None)
-                s.add([F,R,Z,A]); s.add([L,A,Z,B])
+                Z=mv(Z,0); s.add([F,R,Z,A]); s.add([L,A,Z,mv(B,3)])
             else:
-                m=mid((fx,ye,hw),(xr,ye-ry+dr,hR)); A=up(m,a[0]); v=(B[0]-R[0],B[1]-R[1]); Z=(A[0]+v[0],A[1]+v[1]+dz,A[2]+(hR-hw if k=='gl' else hl-hw)-dz)
+                m=mid((fx,ye,hw),(xr,ye-ry+dr,hR)); A=up((m[0]+z[2],m[1],m[2]),a[0]); v=(B[0]-R[0],B[1]-R[1]); Z=(A[0]+v[0],A[1]+v[1]+dz,A[2]+(hR-hw if k=='gl' else hl-hw)-dz)
                 s.add(wl); s.add(wr); s.facciata((fx,ye,hw),(xr,ye-ry+dr,hR),A,pz,a[2] if len(a)>2 else None)
-                s.add([L,F,A,Z]); s.add([R,B,Z,A])
+                Z=mv(Z,0); s.add([L,F,A,Z]); s.add([R,mv(B,3),Z,A])
             return
         s.add(wl); s.add(wr)
         if k=='f': s.add([L,F,R,B])
         elif k=='p':
-            A=up(cen,a[0]); 
+            A=up((cen[0]+z[0],cen[1],cen[2]),a[0]+z[1])
             for p,q in((L,F),(F,R),(R,B),(B,L)): s.add([p,q,A])
         elif k=='h':             # padiglione: estremi del colmo x1 y1 x2 y2 (pixel)
             x1,y1,x2,y2=a; hr=cen[2]+cen[1]-(y1+y2)/2; P1=(x1,y1,hr);P2=(x2,y2,hr)
@@ -83,7 +84,7 @@ class M:
         elif k in('m','mp','mf'):     # mansarda: rientro t, y dello spigolo davanti in alto, (vertice)
             t=a[0]; f=mid(F,cen,t); dh=f[1]-a[1]; T=[]
             for p in(L,F,R,B): q=mid(p,cen,t); T.append((q[0],q[1]-dh,q[2]+dh))
-            l,f,r,b=T
+            l,f,r,b=[mv(p,2*i) for i,p in enumerate(T)]
             for p,q,q2,p2 in((L,F,f,l),(F,R,r,f),(R,B,b,r),(B,L,l,b)): s.add([p,q,q2,p2])
             if k=='mp' and len(a)>2:
                 c=mid(l,r); A=up(c,a[2])
@@ -349,17 +350,17 @@ def ricalco(m,k,v):   # volumi ricalcati punto per punto sul disegno (vedi case/
         g=v[0]; E=[tuple(v[i:i+2]) for i in range(1,len(v)-2,2)]; h=g-max(y for _,y in E); ap=(v[-2],v[-1],h+(E[0][1]+E[-1][1])/2-v[-1])
         for a,b in zip(E,E[1:]):
             F_([(*a,h),(*b,h),(b[0],b[1]+h,0.),(a[0],a[1]+h,0.)]); m.add([(*a,h),(*b,h),ap])
-def appoggia(m,v,t,e):
-    d,h=m.giu(v[0],v[1]); m.block(v[0],v[1]+d,*v[2:],t,h,e)
+def appoggia(m,v,t,e,z=None):
+    d,h=m.giu(v[0],v[1]); m.block(v[0],v[1]+d,*v[2:],t,h,e,z)
 def compila(n,cmds,res=True):
     op=dict(v.split('=') for v in cmds[0]); s=float(op.get('s',.5)); m=M(float(op.get('l',s)),float(op.get('r',s))); m.o=float(op.get('o',2))
     for ic,c in enumerate(cmds[1:]):
         k=c[0]; m.tag=(ic,k)
         if k in('B','T'):
             sl,sr=m.sl,m.sr
-            e=(0,0,0)
-            if isinstance(c[-1],dict): m.sl,m.sr=c[-1]['s']; e=c[-1].get('e',e); c=c[:-1]
-            v=[float(x) for x in c[1:6]]; m.block(*v,c[6:],0.,e) if k!='T' else appoggia(m,v,c[6:],e); m.sl,m.sr=sl,sr
+            e=(0,0,0); z=None
+            if isinstance(c[-1],dict): m.sl,m.sr=c[-1]['s']; e=c[-1].get('e',e); z=c[-1].get('z'); c=c[:-1]
+            v=[float(x) for x in c[1:6]]; m.block(*v,c[6:],0.,e,z) if k!='T' else appoggia(m,v,c[6:],e,z); m.sl,m.sr=sl,sr
         elif k=='c':
             x,y,w,yt=map(float,c[1:5]); o=m.o; m.o=0; d,h=m.giu(x,y); m.block(x,y+d,x-w/2,x+w/2,yt,['f'],h); m.o=o
         elif k in('l','L'):
@@ -372,10 +373,11 @@ def compila(n,cmds,res=True):
             m.lathe(cx,cy,h0,pr)
         elif k in 'GAWYKHNVO': ricalco(m,k,[float(x) for x in c[1:]])
         elif k=='I': # isolato esagonale con cortile: base, gronda, colmo davanti, colmo ai lati, colmo dietro
-            yb,ye,yr,yl,yk=map(float,c[1:6]); q=1/2.6; hw=yb-ye; fz=float(c[6]) if len(c)>6 else .5; hr=hw+(ye-yr)*fz
-            Lb,Fl,Fr,Rb=(30*q,yb-93*q,0),(207*q,yb,0),(467*q,yb,0),(634*q,yb-93*q,0); up=lambda p,h:(p[0],p[1]-h,h)
+            # z: base ai lati (dy sx, dy dx), gronda ai lati, spigoli davanti (dx), 5 punti del colmo (dx dy)
+            z=c[-1]['z'] if isinstance(c[-1],dict) else [0]*18; c=c[:-1] if isinstance(c[-1],dict) else c; yb,ye,yr,yl,yk=map(float,c[1:6]); q=1/2.6; hw=yb-ye; fz=float(c[6]) if len(c)>6 else .5; hr=hw+(ye-yr)*fz
+            Lb,Fl,Fr,Rb=(30*q+z[16],yb-93*q+z[0],0),(207*q+z[4],yb,0),(467*q+z[5],yb,0),(634*q+z[17],yb-93*q+z[1],0); up=lambda p,h:(p[0],p[1]-h,h)
             for a,b in((Lb,Fl),(Fl,Fr),(Fr,Rb)): m.add([a,b,up(b,hw),up(a,hw)])
-            e=[(6*q,ye-107*q,hw),(200*q,ye,hw),(477*q,ye,hw),(657*q,ye-107*q,hw)]; k_=[(132*q,yl,hr),(252*q,yr,hr),(427*q,yr,hr),(547*q,yl,hr)]; Z=(350*q,yk,hr)
+            e=[(6*q+z[16]*.5,ye-107*q+z[2],hw),(200*q+z[4],ye,hw),(477*q+z[5],ye,hw),(657*q+z[17]*.5,ye-107*q+z[3],hw)]; k_=[(x*q+z[6+2*i],y+z[7+2*i],hr) for i,(x,y) in enumerate(((132,yl),(252,yr),(427,yr),(547,yl)))]; Z=(350*q+z[14],yk+z[15],hr)
             for i in range(3): m.add([e[i],e[i+1],k_[i+1],k_[i]])
             C=(350*q,yr-12,hr-70*fz)
             for a,b in((k_[0],k_[1]),(k_[1],k_[2]),(k_[2],k_[3]),(k_[3],Z),(Z,k_[0])): m.add([a,b,C])

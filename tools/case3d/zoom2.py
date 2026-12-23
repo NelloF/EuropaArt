@@ -17,7 +17,7 @@ def org(ns):
     return J
 G_=[n for n in N if n.startswith('chiesa_grande')]
 def coppie(ns,out,mesh=False):
-    R={k:v[1] for k,v in pickle.load(open(QUI+'/snap.pkl','rb')).items()} if mesh else {}
+    R={k:v[1] for k,v in pickle.load(open(QUI+'/snap2.pkl','rb')).items()} if mesh else {}
     for i in range(0,len(ns),2):
         T=[disegna(n,mesh=compila(n,R[n],False) if mesh else None) for n in ns[i:i+2]]; o=Image.new('RGB',(2000,max(t.height for t in T))); [o.paste(t,(j*1001,0)) for j,t in enumerate(T)]; o.save(f'{out}{i//2}.png')
 if __name__=='__main__' and sys.argv[1]!='org': coppie(sys.argv[3:] or G_,sys.argv[1],sys.argv[2]=='m'); print(G_)
