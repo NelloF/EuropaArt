@@ -159,8 +159,8 @@ class M:
     def pezzi(s,al,fase,minp=6):
         m=np.zeros(al.shape,np.uint8)
         for f in s.F: cv2.fillPoly(m,[np.round(np.array([[p[0],p[1]] for p in f])*16-8).astype(np.int32)],255,cv2.LINE_8,4)
-        s.unc=(al>127)&(m==0); n,lab,st,_=cv2.connectedComponentsWithStats(s.unc.astype(np.uint8),connectivity=8); C=[]; lab,st,PUN=stacca(lab,st,n,al>127); n=len(st); ID,PL=s.mappa(al.shape,[t[1]=='Q' for t in s.T] if fase==2 else None); op=al>127
-        buono=np.array([abs(p[0])<=1.15 and -.9<p[1]<=.75 for p in PL]+[False]); GR=np.array([t[0] for t in s.T]+[-1]); SANO=np.array([abs(p[0])<=1.15 and -1.08<=p[1]<=.75 for p in PL]+[False]); CAM=np.array([t[1] in('c','S') or (s.palazzo and t[1]=='l') for t in s.T]+[False])
+        s.unc=(al>127)&(m==0); n,lab,st,_=cv2.connectedComponentsWithStats(s.unc.astype(np.uint8),connectivity=8); C=[]; lab,st,PUN=stacca(lab,st,n,al>127,m>0); n=len(st); ID,PL=s.mappa(al.shape,[t[1]=='Q' for t in s.T] if fase==2 else None); op=al>127
+        buono=np.array([abs(p[0])<=1.15 and -.9<p[1]<=.75 for p in PL]+[False]); GR=np.array([t[0] for t in s.T]+[-1]); SANO=np.array([(abs(p[0])<=1.15 and -1.08<=p[1]<=.75) or t[1] in('l','L','O') for p,t in zip(PL,s.T)]+[False]); CAM=np.array([t[1] in('c','S') or (s.palazzo and t[1]=='l') for t in s.T]+[False])
         for i in range(1,n):
             x,y,w,h,ar=st[i]
             if ar<minp: continue
@@ -226,7 +226,7 @@ class M:
             m=np.zeros(sh,np.uint8); cv2.fillPoly(m,[np.round(p[:,:2]*16-8).astype(np.int32)],1,cv2.LINE_8,4); ys,xs=np.nonzero(m)
             h=co[0]*(xs+.5)+co[1]*(ys+.5)+co[2]; g=h>Hm[ys,xs]; Hm[ys[g],xs[g]]=h[g]; ID[ys[g],xs[g]]=k
         return ID,PL
-def stacca(lab,st,n,op):   # stacca croci e pinnacoli dal bordo di tetto a cui sono attaccati
+def stacca(lab,st,n,op,cop=None):   # stacca croci e pinnacoli dal bordo di tetto a cui sono attaccati
     st=[list(q) for q in st]; P=set()
     for i in range(1,n):
         x,y,w,h,ar=st[i]
@@ -240,6 +240,7 @@ def stacca(lab,st,n,op):   # stacca croci e pinnacoli dal bordo di tetto a cui s
             while a>0 and op[q,a-1]: a-=1
             while b<255 and op[q,b+1]: b+=1
             if xc[-1]-xc[0]>24 or b-a>24: break
+            if cop is not None and q-y>=8 and cop[q,a:b+1].mean()>.3: break   # qui comincia la guglia
             c=(a+b)/2
             if c0 is None: c0=c
             if abs(c-c0)>5.5: break
@@ -278,12 +279,13 @@ def leggi():
             ln=ln.split('#')[0].strip()
             if not ln: continue
             if ln[0]=='@':
-                t=ln[1:].split(); vec=R.get(t[0]); q0=QO.get(t[0]); ora=[]; cur=R[t[0]]=[t[1:]]; ox,oy,K,y0=(MX,0,1/MK,MY) if t[0]=='mercato' else (0,0,1,0) if 'px' in t else O[t[0]]; cur[0]=[q for q in t[1:] if q!='px' and not q.startswith('keep=') and q!='prima']; tile=ox
+                t=ln[1:].split(); pxm='px' in t; vec=R.get(t[0]); q0=QO.get(t[0]); ora=[]; cur=R[t[0]]=[t[1:]]; ox,oy,K,y0=(MX,0,1/MK,MY) if t[0]=='mercato' else (0,0,1,0) if 'px' in t else O[t[0]]; cur[0]=[q for q in t[1:] if q!='px' and not q.startswith('keep=') and q!='prima']; tile=ox
                 if vec and (q0 and any(q.startswith('keep=') or q=='prima' for q in t[1:])): cur[0]=vec[0]; cur+=[vec[int(i)] for q in t if q.startswith('keep=') for i in q[5:].split(',')]
                 continue
             if ln.startswith('keep='): cur+=[vec[int(i)] for i in ln[5:].split(',')]; continue
             for c in ln.split(';'):
                 c=c.split()
+                if c and pxm and c[0] in 'GAWYKHNVO': cur.append([c[0]]+[float(x) for x in c[1:]]); continue
                 if c and c[0] in 'GAWYKHN': cur.append([c[0]]+qcv(c,q0)); continue
                 if c: cur.append(conv(c,lambda v:float(v)*MK+MX if ox==MX else (float(v)-ox)/K,lambda v:(float(v)-oy)/K+y0,lambda v:float(v)/K))
     return R
@@ -317,6 +319,14 @@ def ricalco(m,k,v):   # volumi ricalcati punto per punto sul disegno (vedi case/
         m.add(f if area(f)<0 else f[::-1])
     pt=[tuple(v[i:i+2]) for i in range(0,len(v)-1,2)]
     if k=='W': F_([P(*v[i:i+3]) for i in range(0,len(v),3)])
+    elif k=='V':                        # falda piana: 3 punti x y g che danno il piano, poi il contorno x y
+        A_=np.array([[v[i],v[i+1],1.] for i in(0,3,6)]); co=np.linalg.solve(A_,[v[i+2]-v[i+1] for i in(0,3,6)]); F_([(x,y,float(co@[x,y,1.])) for x,y in zip(v[9::2],v[10::2])])
+    elif k=='O':                        # torre poligonale: cx g n angoli(n, gradi: -90 sinistra, 0 davanti, 90 destra), poi anelli rx ry y (y = centro dell'anello nel disegno)
+        cx,g=v[:2]; n=int(v[2]); an=[math.radians(a) for a in v[3:3+n]]; an+=[a+math.pi for a in an[1:-1]] if an[-1]-an[0]>3 else []; rg=[v[i:i+3] for i in range(3+n,len(v)-2,3)]
+        Q=lambda q,a:(cx+q[0]*math.sin(a),q[2]+q[1]*math.cos(a),g-q[2])
+        for q,w in zip(rg,rg[1:]):
+            for a,b in zip(an,an[1:]+an[:1]):
+                f=[Q(q,a),Q(q,b),Q(w,b),Q(w,a)]; m.add(f[:3] if w[0]<.3 else [f[0],f[2],f[3]] if q[0]<.3 else f)
     elif k=='Y':                        # parete verticale sopra la linea di terra (xa,ga)-(xb,gb)
         xa,ga,xb,gb=v[:4]; g=lambda x:ga+(gb-ga)*(x-xa)/(xb-xa); F_([P(x,min(y,g(x)),g(x)) for x,y in zip(v[4::2],v[5::2])])
     elif k=='G':                        # tetto a capanna: F gronda davanti, L altra gronda, A colmo davanti, E e Z in fondo
@@ -360,7 +370,7 @@ def compila(n,cmds,res=True):
                 else: pr.append((float(c[i]),float(c[i+1]))); i+=2
             if d: pr=[(pr[0][0],cy+d)]+pr; cy+=d   # il tamburo scende fino al tetto
             m.lathe(cx,cy,h0,pr)
-        elif k in 'GAWYKHN': ricalco(m,k,[float(x) for x in c[1:]])
+        elif k in 'GAWYKHNVO': ricalco(m,k,[float(x) for x in c[1:]])
         elif k=='I': # isolato esagonale con cortile: base, gronda, colmo davanti, colmo ai lati, colmo dietro
             yb,ye,yr,yl,yk=map(float,c[1:6]); q=1/2.6; hw=yb-ye; fz=float(c[6]) if len(c)>6 else .5; hr=hw+(ye-yr)*fz
             Lb,Fl,Fr,Rb=(30*q,yb-93*q,0),(207*q,yb,0),(467*q,yb,0),(634*q,yb-93*q,0); up=lambda p,h:(p[0],p[1]-h,h)
