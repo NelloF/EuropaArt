@@ -15,6 +15,7 @@ Uso:
   python gen_battle_openai.py                          # tutto (circa 500 immagini; i file gia' fatti vengono saltati, si puo' interrompere e riprendere)
   python gen_battle_openai.py --cosa terreno           # solo tessere   (terreno | alberi | case | oggetti, anche piu' d'uno)
   python gen_battle_openai.py --cosa alberi --regione freddo --stagioni inverno
+  python gen_battle_openai.py --cosa alberi --regione mediterraneo --stagioni inverno --rifai   # SOLO i 3 alberi mediterranei innevati (stesso albero estivo + neve sulla chioma): 3 immagini
   python gen_battle_openai.py --cosa case --stile Roma Paris --stagioni estate inverno
   python gen_battle_openai.py --cosa case --tipi isolato --stile gen --stagioni estate   # PROVA: isolato (blocco di case che riempie l'esagono) per lo stile generico
   python gen_battle_openai.py --cosa case --tipi isolato --stagioni estate inverno            # isolati di tutti gli stili, con la neve
@@ -115,6 +116,15 @@ REG = {
         ["a single tall date palm with a slim curved trunk and a crown of long feathery fronds, with date clusters", "a single shorter fan palm with a thick trunk and a round crown of fronds", "a single flat-topped acacia tree with a thin dark twisted trunk"],
         {'primavera': "spring: fresh green fronds and leaves", 'estate': "summer: green, dry and sunny", 'autunno': "autumn: nearly unchanged, slightly yellow-golden tips", 'inverno': "winter: mild, evergreen, absolutely NO snow, slightly paler light"}),
 }
+# inverno degli alberi singoli dove nel gioco servono innevati (la versione "inverno" si usa SOLO sulle caselle con la neve): una descrizione per ogni albero di REG
+TREE_SNOW = {
+    'mediterraneo': [
+        "winter after a snowfall: the flat umbrella canopy stays green, with soft natural cushions of white snow resting on TOP of the foliage clumps and dark green needles clearly visible below and between them; a little snow in the forks of the bare branches",
+        "winter after a snowfall: the silver-green olive foliage stays, with small irregular patches of white snow resting on the upper side of the leaf clumps and on the thick gnarled boughs; green leaves clearly visible everywhere below the snow",
+        "winter after a snowfall: the narrow cypress stays dark green, with small irregular dabs of white snow caught on the tufts of foliage, more on the upper part and on the side facing the light, scattered INSIDE the crown and not along its outline; most of the crown remains dark green"],
+}
+SNOW_RULES = (" La neve segue i volumi della chioma, con ombre azzurrine morbide, dipinta come il resto. VIETATO: contorno o bordo bianco attorno alla sagoma, alone chiaro, brina uniforme su tutto il profilo,"
+              " chiazza, disco o mucchio di neve alla base, neve per terra. Il tronco finisce netto in basso, sullo sfondo trasparente. ")
 TREE = (128, 192, (4, 4, 124, 188))   # tela, riquadro occupato (base del tronco in basso al centro)
 TRPROMPT = """Albero singolo per un gioco da tavolo storico di ambientazione napoleonica.
 Soggetto: {sogg}.
@@ -346,6 +356,29 @@ def fit_obj(raw, spec, out_png, bb=None):
     c.alpha_composite(im, (round(x0 * ss + (bw - im.width) / 2), round(y1 * ss - im.height)))
     c = c.resize((w, h), Image.LANCZOS); os.makedirs(os.path.dirname(out_png), exist_ok=True); c.save(out_png); return c
 
+def game_tree(base):
+    """albero estivo gia' nel gioco (128x192), cercato nelle cartelle dei due repo; None se non c'e'."""
+    here = os.path.dirname(os.path.abspath(__file__)); f = base + '_estate.png'
+    for d in (os.path.join(here, '..', 'objects'), os.path.join(here, '..', '..', 'EuropaArt', 'objects'), os.path.join(here, '..', 'unity', 'Assets', 'Resources', 'Art', 'objects'), os.path.join(OUT, 'objects')):
+        if os.path.exists(os.path.join(d, f)): return os.path.normpath(os.path.join(d, f))
+    return None
+
+def tree_ref(base, rawb):
+    """disegno di partenza ricavato dall'albero del gioco, ingrandito su una tela 1024x1024: serve se raw_battle/ non c'e' piu'."""
+    g = game_tree(base)
+    if not g: print('   ATTENZIONE: manca', base + '_estate.png', "- la base verra' ridisegnata da zero (albero diverso da quello del gioco)", flush=True); return
+    im = Image.open(g).convert('RGBA'); im = im.resize((im.width * 5, im.height * 5), Image.LANCZOS)
+    c = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0)); c.alpha_composite(im, ((1024 - im.width) // 2, (1024 - im.height) // 2)); os.makedirs(RAW, exist_ok=True); c.save(rawb)
+    print('   base presa da', g, flush=True)
+
+def fit_like(raw, like, out_png):
+    """rimpicciolisce il disegno e lo mette esattamente dove sta l'albero di riferimento (stessa altezza, stessa base, stesso centro): cambiando stagione l'albero non si sposta."""
+    R = Image.open(like).convert('RGBA'); x0, y0, x1, y1 = R.getbbox(); ss = 4
+    im = remove_bg(Image.open(raw)).convert('RGBA'); im = im.crop(im.getbbox()); k = (y1 - y0) * ss / im.height
+    im = im.resize((max(1, round(im.width * k)), (y1 - y0) * ss), Image.LANCZOS); c = Image.new('RGBA', (R.width * ss, R.height * ss), (0, 0, 0, 0))
+    t = Image.new('RGBA', c.size, (0, 0, 0, 0)); t.paste(im, (round((x0 + x1) * ss / 2 - im.width / 2), y0 * ss)); c.alpha_composite(t)
+    c = c.resize(R.size, Image.LANCZOS); os.makedirs(os.path.dirname(out_png), exist_ok=True); c.save(out_png); return c
+
 def _rng(name): return random.Random(zlib.crc32(name.encode()))
 
 def snow(im):
@@ -505,19 +538,23 @@ def main():
         for rg in (a.regione or REG):
             for n, desc in enumerate(REG[rg][2]):
                 base = f'albero_{rg}_{n}'; rawb = os.path.join(RAW, 'tree_' + base + '.png'); outb = os.path.join(OUT, 'objects', base + '_estate.png')
-                if not os.path.exists(rawb) or a.rifai:
+                if not os.path.exists(rawb) and 'estate' not in stagioni: tree_ref(base, rawb)   # manca il disegno grezzo: si riparte da quello che c'e' gia' nel gioco
+                if not os.path.exists(rawb) or (a.rifai and 'estate' in stagioni):   # l'albero di partenza si ridisegna solo se si chiede l'estate: altrimenti le altre stagioni sarebbero di un albero diverso
                     print('-> albero', base, flush=True)
                     d = obtain('tree_' + base, TRPROMPT.format(sogg=desc + ". " + REG[rg][3]['estate']))
                     if not d: continue
                     rawb = save_raw(d, 'tree_' + base)
                 bb = remove_bg(Image.open(rawb)).getbbox()
-                if not ex(outb): fit_obj(rawb, TREE, outb, bb)
+                if 'estate' in stagioni and not ex(outb): fit_obj(rawb, TREE, outb, bb)
                 for s_ in [x for x in stagioni if x != 'estate']:
                     name = f'{base}_{s_}'; outp = os.path.join(OUT, 'objects', name + '.png')
                     if ex(outp): continue
                     print('-> albero', name, flush=True)
-                    d = obtain('tree_' + name, TREE_EDIT.format(n=REG[rg][3][s_]) + STYLE, ref=rawb)
-                    if d: fit_obj(save_raw(d, 'tree_' + name), TREE, outp, bb)
+                    snow_ = TREE_SNOW.get(rg) if s_ == 'inverno' else None
+                    d = obtain('tree_' + name, TREE_EDIT.format(n=snow_[n] if snow_ else REG[rg][3][s_]) + (SNOW_RULES if snow_ else '') + STYLE, ref=rawb)
+                    if d:
+                        rw = save_raw(d, 'tree_' + name); g = game_tree(base) if snow_ else None
+                        fit_like(rw, g, outp) if g else fit_obj(rw, TREE, outp, bb)
 
     if 'moli' in cosa:   # triangolini di porticciolo (tessere di terreno molo_piatto / molo_dx / molo_sx, sopra il mare accanto alla citta')
         for name in MOLI:
