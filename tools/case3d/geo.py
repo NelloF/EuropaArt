@@ -168,7 +168,7 @@ class M:
         buono=np.array([abs(p[0])<=1.15 and -.9<p[1]<=.75 for p in PL]+[False]); GR=np.array([t[0] for t in s.T]+[-1]); SANO=np.array([(abs(p[0])<=1.15 and -1.08<=p[1]<=.75) or t[1] in('l','L','O') for p,t in zip(PL,s.T)]+[False]); CAM=np.array([t[1] in('c','S') or (s.palazzo and t[1]=='l') for t in s.T]+[False])
         for i in range(1,n):
             x,y,w,h,ar=st[i]
-            if ar<minp: continue
+            if ar<minp or w<=2 or (w<=3 and h>6*w): continue   # bordi di muro larghi un pixel: inclinando sembrano aghi
             M_=(lab==i)
             if fase==2 and (ar<45 or cv2.distanceTransform(np.pad(M_[y:y+h,x:x+w].astype(np.uint8),1),cv2.DIST_L2,3).max()<2.6): continue   # briciole: via
             ys,xs=np.nonzero(M_); yb=ys.max(); hb=0
