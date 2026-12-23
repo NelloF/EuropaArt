@@ -1,6 +1,8 @@
 # fortezza a stella (7 esagoni): sei punte (NE E SE SO O NO), ognuna con mesh sana e mesh rotta (breccia vera). Coordinate lette sul disegno:
 # u = 1/100 della larghezza di objects/fortezza_fiore.png (960x713), y in giu', h = altezza nelle stesse unita' (a 50 gradi il punto cade sul pixel x,y).
-import json,math,numpy as np,cv2
+import json,math,os,numpy as np,cv2
+from raddrizza import ritocca
+OR=os.path.dirname(os.path.abspath(__file__))+'/orig/'   # immagini di partenza, prima del ritocco
 from PIL import Image
 O='/home/claude/europaart/objects/'
 KX=3.75; KY=KX*.0062/.005587; Y0=300-600/15.36*KY; H=7.4; HF=5.1   # tela 256x450 (il gioco disegna il forte un po' piu' alto che largo); H = cima del muro, HF = pavimento
@@ -52,13 +54,13 @@ RAGGI=[[(50,19.3),(50,17),(50,5)],[(64.7,24.3),(67.2,23.1),(70.6,24.9),(92,15)],
 FUORI=[[(100,0)],[(100,30)],[(100,74)],[(0,74)],[(0,30)],[(0,0)]]
 def zona(k): return [(50,34.6)]+RAGGI[k]+FUORI[k]+RAGGI[(k+1)%6][::-1]
 def immagini(s):   # (intera, tutta rotta) RGBA 960x713
-    suf='_neve' if s=='inverno' else ''; A=Image.open(O+'fortezza_fiore'+suf+'.png').convert('RGBA'); R=np.array(Image.open(O+'fortezza_fiore_rotto.png').convert('RGBA'))
+    suf='_neve' if s=='inverno' else ''; A=Image.open(OR+'fortezza_fiore'+suf+'.png').convert('RGBA'); R=np.array(Image.open(OR+'fortezza_fiore_rotto.png').convert('RGBA'))
     if suf:   # manca la versione tutta rotta con la neve: si rimette insieme dai sei pezzi
         bb={'E':(919,331),'SE':(732,603),'SW':(307,601),'W':(281,333),'NW':(407,144),'NE':(734,174)}; rgb=np.array(A)[...,:3].copy()
         for k,(x,y) in bb.items():
             d=np.array(Image.open(O+f'fortezza_fiore_d_{k}_neve.png').convert('RGBA')); x=round(x*.625); y=round(y*.625); h=min(d.shape[0],713-y); w=min(d.shape[1],960-x); d=d[:h,:w]; a=np.clip(d[...,3:]/200.,0,1); z=rgb[y:y+h,x:x+w]; z[:]=(z*(1-a)+d[...,:3]*a).astype(np.uint8)
         R[...,:3]=rgb
-    return A,Image.fromarray(R)
+    return ritocca(A,T,B),ritocca(Image.fromarray(R),T,B)
 def su_tela(im,w=768):
     k=w/256; c=Image.new('RGBA',(w,round(450*k))); t=im.resize((round(100*KX*k),round(713/9.6*KY*k)),Image.LANCZOS); x=round((128-50*KX)*k); y=round(Y0*k); c.paste(t.crop((-x,0,-x+w,t.height)),(0,y)); return c
 def viewer(OUT):
@@ -71,7 +73,7 @@ def gioco():   # bmesh/fortezza.txt: @NE muri sani, @NE_r muri rotti, @NE_p pavi
     g=lambda f:' '.join('%g'%v for v in f); L=['# piano %g'%round(HF*KY,3)]
     for k,n in enumerate(NOMI):
         for t,F in(('',punta(k,0,'muri')),('_r',punta(k,1,'muri')),('_p',punta(k,0,'pavimento'))): L+=['@'+n+t]+[g(f) for f in F]
-    open('/home/claude/europaart/bmesh/fortezza.txt','w').write('\n'.join(L[1:])+'\n'); immagini('inverno')[1].save(O+'fortezza_fiore_rotto_neve.png'); print(L[0],'Y0',Y0,'KX',KX,'KY',KY)
+    open('/home/claude/europaart/bmesh/fortezza.txt','w').write('\n'.join(L[1:])+'\n'); e,i=immagini('estate'),immagini('inverno'); [q.save(O+n+'.png') for q,n in((e[0],'fortezza_fiore'),(e[1],'fortezza_fiore_rotto'),(i[0],'fortezza_fiore_neve'),(i[1],'fortezza_fiore_rotto_neve'))]; print(L[0],'Y0',Y0,'KX',KX,'KY',KY)
 if __name__=='__main__':
     gioco()
     OUT='/home/claude/case3d/viewer/d/'; i=[q for q in json.load(open(OUT+'indice.json')) if q['stile']!='fortezza']; i.append(viewer(OUT)); json.dump(i,open(OUT+'indice.json','w'),separators=(',',':'))
