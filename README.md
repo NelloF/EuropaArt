@@ -10,8 +10,9 @@ Dal gioco: Impostazioni -> "Aggiorna grafiche" scarica i PNG nuovi o cambiati (p
 Mesh degli edifici usate dal gioco nelle battaglie (alpha 0.0.013 in poi): un file di testo per stile, `@nome` apre un edificio (`_inverno` = versione invernale).
 Ogni riga e' una faccia: terne `x y h` in pixel dell'immagine 256x450 (h = altezza da terra; a 50 gradi il punto cade sul pixel x,y).
 Le righe `s du dv ...` sono statue e croci su un rettangolo, con lo scarto del ritaglio nell'immagine ritoccata (`img`).
-Si rigenerano con `tools/case3d` (snap.py, esporta.py, in_art.py).
+Si rigenerano con `tools/case3d` (snap.py, snap2.py, esporta.py, in_art.py); `aggiunte.txt` = volumi ricalcati a mano.
 
 Intestazione `@nome img A Z`: l'edificio usa l'immagine `bmesh/<nome>.png` (statue e croci ritagliate a parte) invece di quella in `bhouses/`; A e Z = bordi sinistro e destro del disegno originale, in frazione della larghezza. Se cambia il disegno in `bhouses/` va rifatta anche la mesh (tools/case3d).
 
 Statue e fontana delle piazze: `bmesh/statua_*.txt` (tools/case3d/piazza.py); l'immagine larga 100 pixel della tela, centrata, bordo basso a y 300. Le statue usano `objects/statua_*_3d.png` (base e figura separate).
+`bmesh/rovine_casa.txt`: montagnola delle case crollate, vale per l'immagine normale e per quella innevata.
