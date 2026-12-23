@@ -137,7 +137,7 @@ class M:
                 g=j==i
                 if not E[i] or not g.any(): continue
                 A,t,nn,L=E[i]; d=D[g,i]; u=np.clip((X[g]-A)@t,0,L); cop=len(np.unique((u/2).astype(int)))*2/max(2,L)   # quanta parte del lato sborda
-                dd=min(2. if s.T[k][1] in('l','L','c') else 8.,np.percentile(d,96)+.8)   # cupole e camini non si prendono il tetto accanto
+                dd=min(2. if s.T[k][1] in('l','L','c','Z') else 8.,np.percentile(d,96)+.8)   # cupole e camini non si prendono il tetto accanto
                 if cop<.16 and dd>2.5: dd=0 if cop<.08 else 2.5
                 base=muro and nn[1]>.5 and (a*A[0]+b*A[1]+c)<3
                 if base: dd=min(dd,4.5)
@@ -320,6 +320,13 @@ def ricalco(m,k,v):   # volumi ricalcati punto per punto sul disegno (vedi case/
         m.add(f if area(f)<0 else f[::-1])
     pt=[tuple(v[i:i+2]) for i in range(0,len(v)-1,2)]
     if k=='W': F_([P(*v[i:i+3]) for i in range(0,len(v),3)])
+    elif k=='Z':                        # torre a base quadrata: quota a terra del centro, poi anelli dal basso (lx ly fx fy rx ry); altezza = quota - y del centro
+        cg=v[0]; R_=[v[i:i+6] for i in range(1,len(v)-5,6)]
+        def an(q): h=cg-(q[1]+q[5])/2; return [(q[0],q[1],h),(q[2],q[3],h),(q[4],q[5],h),(q[0]+q[4]-q[2],q[1]+q[5]-q[3],h)]
+        A_=[an(q) for q in R_]
+        for a,b in zip(A_,A_[1:]):
+            for i in((0,1,2,3) if b[1][0]-b[0][0]<a[1][0]-a[0][0]-.05 and b[2][0]-b[0][0]<a[2][0]-a[0][0] else (0,1)): j=(i+1)%4; F_([a[i],a[j],b[j],b[i]])
+        F_(A_[-1])
     elif k=='V':                        # falda piana: 3 punti x y g che danno il piano, poi il contorno x y
         A_=np.array([[v[i],v[i+1],1.] for i in(0,3,6)]); co=np.linalg.solve(A_,[v[i+2]-v[i+1] for i in(0,3,6)]); F_([(x,y,float(co@[x,y,1.])) for x,y in zip(v[9::2],v[10::2])])
     elif k=='O':                        # torre poligonale: cx g n angoli(n, gradi: -90 sinistra, 0 davanti, 90 destra), poi anelli rx ry y (y = centro dell'anello nel disegno)
@@ -371,7 +378,7 @@ def compila(n,cmds,res=True):
                 else: pr.append((float(c[i]),float(c[i+1]))); i+=2
             if d: pr=[(pr[0][0],cy+d)]+pr; cy+=d   # il tamburo scende fino al tetto
             m.lathe(cx,cy,h0,pr)
-        elif k in 'GAWYKHNVO': ricalco(m,k,[float(x) for x in c[1:]])
+        elif k in 'GAWYKHNVOZ': ricalco(m,k,[float(x) for x in c[1:]])
         elif k=='I': # isolato esagonale con cortile: base, gronda, colmo davanti, colmo ai lati, colmo dietro
             # z: base ai lati (dy sx, dy dx), gronda ai lati, spigoli davanti (dx), 5 punti del colmo (dx dy)
             z=c[-1]['z'] if isinstance(c[-1],dict) else [0]*18; c=c[:-1] if isinstance(c[-1],dict) else c; yb,ye,yr,yl,yk=map(float,c[1:6]); q=1/2.6; hw=yb-ye; fz=float(c[6]) if len(c)>6 else .5; hr=hw+(ye-yr)*fz

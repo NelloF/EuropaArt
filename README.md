@@ -16,3 +16,5 @@ Intestazione `@nome img A Z`: l'edificio usa l'immagine `bmesh/<nome>.png` (stat
 
 Statue e fontana delle piazze: `bmesh/statua_*.txt` (tools/case3d/piazza.py); l'immagine larga 100 pixel della tela, centrata, bordo basso a y 300. Le statue usano `objects/statua_*_3d.png` (base e figura separate).
 `bmesh/rovine_casa.txt`: montagnola delle case crollate, vale per l'immagine normale e per quella innevata.
+
+Fortezza: `objects/fortezza_fiore*_3d.png` = immagini per la mesh (botti ritagliate a parte in alto a destra), il gioco le usa al posto di quelle senza `_3d`. Campanili delle chiese grandi: `tools/case3d/torri.txt`.

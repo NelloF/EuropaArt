@@ -19,6 +19,23 @@ ROTTO={0:[(0,.4),(.2,.7),(.6,1),(.72,.1),(1,0)],1:[(0,0),(.24,.1),(.36,2),(.5,3.
  9:[(0,0),(.6,.1),(.68,3),(.8,4.1),(1,4.2)],10:[(0,4.2),(.28,3.8),(.38,.4),(1,.1)],11:[(0,.1),(.25,.3),(.33,1.7),(.52,1.7),(.6,.1),(1,0)],
  12:[(0,0),(.17,.2),(.24,3.4),(.4,3.4),(.47,.2),(.8,.3),(.87,1.4),(1,2)],13:[(0,2.2),(.42,2),(.5,.2),(1,0)],14:[(0,0),(.28,.2),(.36,2.6),(.62,3),(.74,.4),(1,0)],
  15:[(0,0),(.5,.4),(1,.2)],16:[(0,.3),(.3,1),(.6,1),(.68,0),(1,0)],17:[(0,0),(.5,0),(.6,2.2),(.9,2.4),(1,.6)]}
+# botti: tappo (cx cy rx ry), fondo, riquadro (x0 x1 y0 y1), spostamento a destra del ritaglio; e contorno del corpo (sinistra, destra, y della pancia, mezza larghezza del fondo)
+def _bo(cx,cy,rx,ry,yb,xl,xr,ym,rb,cb,dx,dy): return ((cx,cy,rx,ry),yb,(xl-.15,xr+.15,cy-ry-.15,yb),dx,dy),(xl,xr,ym,rb,cb)
+_B=[[_bo(67.65,27.68,1.27,.75,31.45,66.0,69.1,29.6,1.2,67.5,7,-18),_bo(70.2,29.13,1.22,.78,33.0,68.6,71.68,30.9,1.15,70.1,10,-19)],[_bo(66.7,26.9,1.33,.82,30.88,65.18,68.25,29,1.2,66.7,7.6,-18),_bo(69.45,28.68,1.4,.85,32.72,67.85,71.22,30.5,1.3,69.5,10.6,-19)]]
+BOTTI=[[q[0] for q in l] for l in _B]
+def botti(im,rotto,sana=None):   # ritaglia le botti in una zona vuota a destra e ridipinge il pavimento dietro
+    a=np.array(im); S=8; H_,W_=a.shape[:2]; M=[]
+    for ((cx,cy,rx,ry),yb,bb,dx,dy),(xl,xr,ym,rb,cb) in _B[rotto]:
+        m=np.zeros((H_*2,W_*2),np.uint8); t=np.linspace(0,1,24); lat=lambda x0,y0,xm,x1,y1:[( (1-u)**2*x0+2*u*(1-u)*(2*xm-.5*(x0+x1))+u*u*x1,y0+(y1-y0)*u) for u in t]
+        P=lat(cx-rx,cy,xl,cb-rb,yb-.5)+[(cb-rb*math.cos(v),yb-.5+.5*math.sin(v)) for v in np.linspace(0,math.pi,20)]+lat(cx+rx,cy,xr,cb+rb,yb-.5)[::-1]+[(cx+rx*math.cos(v),cy-ry*math.sin(v)) for v in np.linspace(0,math.pi,24)]
+        cv2.fillPoly(m,[np.round(np.array(P)*19.2*16).astype(np.int32)],255,cv2.LINE_AA,4); M.append(cv2.resize(m,(W_,H_),interpolation=cv2.INTER_AREA)/255.)
+    o=a.copy(); buco=cv2.dilate((np.maximum(*M)>.02).astype(np.uint8),np.ones((9,9),np.uint8)); fonte=np.array(sana)[...,:3] if sana is not None else a[:,::-1,:3]; fonte=np.ascontiguousarray(fonte)   # il lato ovest specchiato (o la versione sana gia' ripulita): stesso muro e stesso pavimento, senza botti
+    x,y,w,h=cv2.boundingRect(buco); o[...,:3]=cv2.seamlessClone(fonte,np.ascontiguousarray(a[...,:3]),buco*255,(x+w//2,y+h//2),cv2.NORMAL_CLONE)
+    for i,(((cx,cy,rx,ry),yb,(x0,x1,y0,y1),dx,dy),_) in enumerate(_B[rotto]):
+        rgb=a[...,:3].copy()
+        if i==0: rgb=cv2.inpaint(rgb,cv2.dilate((M[1]>.02).astype(np.uint8),np.ones((3,3),np.uint8)),4,cv2.INPAINT_TELEA)   # la parte coperta dall'altra botte
+        X0,X1,Y0_,Y1=[int(round(v*9.6)) for v in(x0-.3,x1+.3,y0-.3,y1+.3)]; d=int(round(dx*9.6)); e=int(round(dy*9.6)); assert o[Y0_+e:Y1+e,X0+d:X1+d,3].max()<60,o[Y0_+e:Y1+e,X0+d:X1+d,3].max(); o[Y0_+e:Y1+e,X0+d:X1+d,:3]=rgb[Y0_:Y1,X0:X1]; o[Y0_+e:Y1+e,X0+d:X1+d,3]=(M[i][Y0_:Y1,X0:X1]*255).astype(np.uint8)
+    return Image.fromarray(o)
 def sporge(i):   # dietro la cima sporge un filo, per i sassi che superano il bordo (stesso valore per i due lati dell'angolo: niente fessure)
     a=(i-1)%18; v=[0.,0.]
     if a in VISTI or i in VISTI: return v
@@ -45,14 +62,18 @@ def punta(k,rotto,parte=None):   # parte: 'muri' o 'pavimento' (per il gioco)
         for q,w in zip(A,A[1:]):
             for a,b in zip(an,an[1:]): f=[Q(q,a),Q(q,b),Q(w,b),Q(w,a)]; ad(*(f[:3] if w[0]<.1 else f))
     if NOMI[k]=='NW': giro(32.8,25,[(2.5,17.6),(2.2,17),(2.2,14.7),(2.9,13.9),(1.6,12.1),(.45,10.6),(0,9.8)])   # torretta
-    if NOMI[k]=='E':
-        for x,y0,y1 in((67.5,30.2,27.3),(70.2,31.8,29)) if not rotto else((66.8,30.2,27.2),(69.6,31.9,28.9)): giro(x,y0+HF,[(1.55,y0),(1.6,y1),(0,y1)])   # barili
+    X=[]
+    if NOMI[k]=='E' and parte!='pavimento':   # botti: un rettangolo in piedi e il tappo orizzontale; l'immagine e' ritagliata a parte (vedi botti)
+        for b in BOTTI[1 if rotto else 0]:
+            (cx,cy,rx,ry),yb,(x0,x1,y0,y1),dx,dy=b; yf=cy+ry; q=lambda x,y,h:[128+(x-50)*KX,Y0+y*KY,h*KY]; ht=HF+yb-yf
+            for P_ in([q(x0,y1,HF+yb-y1),q(x1,y1,HF+yb-y1),q(x1,yf,ht),q(x0,yf,ht)],[q(x0,yf,ht),q(x1,yf,ht),q(x1,y0,ht),q(x0,y0,ht)]): X.append([round(v,2) for p in P_ for v in p]+[round(dx*KX,3),round(dy*KY,3)])
     F=F if parte=='muri' else G if parte=='pavimento' else F+G
-    return [[round(v,2) for x,y,h in f for v in(128+(x-50)*KX,Y0+y*KY,h*KY)] for f in F]
+    return [[round(v,2) for x,y,h in f for v in(128+(x-50)*KX,Y0+y*KY,h*KY)] for f in F]+X
 # confini tra le punte nell'immagine: centro, tacca interna, tacca esterna, piede, fuori
-RAGGI=[[(50,19.3),(50,17),(50,5)],[(64.7,24.3),(67.2,23.1),(70.6,24.9),(92,15)],[(64.7,40.6),(67.3,42.2),(70.1,49.9),(92,57)],[(50,46.2),(50,59.2),(50,74)],[(34.8,40.7),(32.2,42),(29.6,49.8),(8,57)],[(34.8,24.4),(32.2,23.1),(29.2,24.3),(8,15)]]
+RAGGI=[[(50,19.3),(50,17),(50,5)],[(64.7,24.3),(67.2,23.1),(70.6,24.9),(71.7,24),(71.7,6),(92,6)],[(64.7,40.6),(67.3,42.2),(70.1,49.9),(92,57)],[(50,46.2),(50,59.2),(50,74)],[(34.8,40.7),(32.2,42),(29.6,49.8),(8,57)],[(34.8,24.4),(32.2,23.1),(29.2,24.3),(8,15)]]
 FUORI=[[(100,0)],[(100,30)],[(100,74)],[(0,74)],[(0,30)],[(0,0)]]
 def zona(k): return [(50,34.6)]+RAGGI[k]+FUORI[k]+RAGGI[(k+1)%6][::-1]
+def immagini3(s): A,R=immagini(s); A=botti(A,0); return A,botti(R,1,A)
 def immagini(s):   # (intera, tutta rotta) RGBA 960x713
     suf='_neve' if s=='inverno' else ''; A=Image.open(OR+'fortezza_fiore'+suf+'.orig').convert('RGBA'); R=np.array(Image.open(OR+'fortezza_fiore_rotto.orig').convert('RGBA'))
     if suf:   # manca la versione tutta rotta con la neve: si rimette insieme dai sei pezzi
@@ -66,14 +87,16 @@ def su_tela(im,w=768):
 def viewer(OUT):
     sett=[{'nome':n,'sano':punta(k,0),'rotto':punta(k,1),'zona':[[round(128+(x-50)*KX,1),round(Y0+y*KY,1)] for x,y in zona(k)]} for k,n in enumerate(NOMI)]
     for s in('estate','inverno'):
-        a,r=map(su_tela,immagini(s)); o=Image.new('RGBA',(a.width*2+4,a.height)); o.paste(a,(0,0)); o.paste(r,(a.width+4,0)); o.save(OUT+f'fortezza_{s}.webp',quality=92,exact=True)
+        a,r=map(su_tela,immagini3(s)); o=Image.new('RGBA',(a.width*2+4,a.height)); o.paste(a,(0,0)); o.paste(r,(a.width+4,0)); o.save(OUT+f'fortezza_{s}.webp',quality=92,exact=True)
         json.dump([o.width,{'nome':'fortezza','x':0,'w':a.width,'h':a.height,'xr':a.width+4,'terra':1,'piano':round(HF*KY,2),'suolo':round(3.75/.0858/140,4),'facce':[f for q in sett for f in q['sano']],'sett':sett}],open(OUT+f'fortezza_{s}.json','w'),separators=(',',':'))
     return {'stile':'fortezza','case':[{'nome':'fortezza','tri':sum(len(f)//3-2 for q in sett for f in q['sano'])}]}
 def gioco():   # bmesh/fortezza.txt: @NE muri sani, @NE_r muri rotti, @NE_p pavimento (contorno I0 I1 centro I2 I3); objects/fortezza_fiore_rotto_neve.png
     g=lambda f:' '.join('%g'%v for v in f); L=['# piano %g'%round(HF*KY,3)]
     for k,n in enumerate(NOMI):
-        for t,F in(('',punta(k,0,'muri')),('_r',punta(k,1,'muri')),('_p',punta(k,0,'pavimento'))): L+=['@'+n+t]+[g(f) for f in F]
-    open('/home/claude/europaart/bmesh/fortezza.txt','w').write('\n'.join(L[1:])+'\n'); e,i=immagini('estate'),immagini('inverno'); [q.save(O+n+'.png') for q,n in((e[0],'fortezza_fiore'),(e[1],'fortezza_fiore_rotto'),(i[0],'fortezza_fiore_neve'),(i[1],'fortezza_fiore_rotto_neve'))]; print(L[0],'Y0',Y0,'KX',KX,'KY',KY)
+        for t,F in(('',punta(k,0,'muri')),('_r',punta(k,1,'muri')),('_p',punta(k,0,'pavimento'))): L+=['@'+n+t]+[('s %g %g '%tuple(f[-2:])+g(f[:-2])) if len(f)==14 else g(f) for f in F]
+    open('/home/claude/europaart/bmesh/fortezza.txt','w').write('\n'.join(L[1:])+'\n'); e,i=immagini('estate'),immagini('inverno'); [q.save(O+n+'.png') for q,n in((e[0],'fortezza_fiore'),(e[1],'fortezza_fiore_rotto'),(i[0],'fortezza_fiore_neve'))]
+    [q.save(O+n+'_3d.png') for l,m in((immagini3('estate'),('fortezza_fiore','fortezza_fiore_rotto')),(immagini3('inverno'),('fortezza_fiore_neve','fortezza_fiore_rotto_neve'))) for q,n in zip(l,m)]   # con le botti ritagliate a parte: per le mesh
+    print(L[0],'Y0',Y0,'KX',KX,'KY',KY)
 if __name__=='__main__':
     gioco()
     OUT='/home/claude/case3d/viewer/d/'; i=[q for q in json.load(open(OUT+'indice.json')) if q['stile']!='fortezza']; i.append(viewer(OUT)); json.dump(i,open(OUT+'indice.json','w'),separators=(',',':'))
@@ -82,5 +105,5 @@ if __name__=='__main__':
     for g,r in((b,0),(im,1)):
         for k in range(6):
             for f in punta(k,r):
-                p=np.array(f).reshape(-1,3); q=np.stack([((p[:,0]-128)/KX+50)*19.2,(p[:,1]-Y0)/KY*19.2],1); cv2.polylines(g,[np.round(q).astype(np.int32)],True,(0,255,80),1,cv2.LINE_AA)
+                p=np.array(f[:12] if len(f)==14 else f).reshape(-1,3); q=np.stack([((p[:,0]-128)/KX+50)*19.2,(p[:,1]-Y0)/KY*19.2],1); cv2.polylines(g,[np.round(q).astype(np.int32)],True,(0,255,80),1,cv2.LINE_AA)
     Image.fromarray(np.hstack([b[150:1340,300:1620],im[150:1340,300:1620]])).save('/tmp/fm.png')

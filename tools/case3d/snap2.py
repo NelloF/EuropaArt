@@ -49,8 +49,49 @@ def cupola(n,cmds):   # cupolette a quattro spicchi: il profilo si misura sul co
     if q[-1][0]>.4: o+=[0.,0.,float(top)]
     for i in il: out[i]=None
     out.insert(it+1,o); return [c for c in out if c is not None]
+TOR={}
+for l_ in open(QUI+'/torri.txt'):
+    l_=l_.split('#')[0].strip()
+    if l_: p_=[q.split() for q in l_.split(';')]; TOR['chiesa_grande_'+p_[0][0]]=([int(x) for x in p_[0][2:]],[[float(x) for x in q] for q in p_[1:-1]],p_[-1])
+def torre(n,cmds):   # campanile a piani: pareti fra un cornicione e l'altro, larghe quanto la sagoma del disegno
+    if n not in TOR: return cmds
+    via,R,T=TOR[n]; al=alpha(n)>110; K=[c for c in R if len(c)==6]; sr=np.median([(c[3]-c[5])/(c[4]-c[2]) for c in K]); R=[c if len(c)==6 else c+[c[3]-sr*(c[4]-c[2])] for c in R]
+    cy=lambda c:(c[1]+c[5])/2; cg=cy(R[0]); out=[]
+    def dentro(c,il,ir,y): # stesso centro, piu' stretta di il e ir
+        sl=(c[3]-c[1])/(c[2]-c[0]); s=(c[3]-c[5])/(c[4]-c[2]); w=c[4]-c[0]; k=(w-il-ir)/w; lx,rx=c[0]+il,c[4]-ir; fx=lx+(c[2]-c[0])*k; m=(sl*(fx-lx)+s*(rx-fx))/2; fy=y+m; return [lx,fy-sl*(fx-lx),fx,fy,rx,fy-s*(rx-fx)]
+    def bordo(y0,y1,x,d):  # rientro della parete rispetto alla punta del cornicione, dalla trasparenza
+        V=[]
+        for y in np.arange(y0,y1,1.):
+            r=al[int(np.clip(y,0,449))]; xs=np.nonzero(r)[0]
+            if d>0: q=[a for a in xs if a>=x-1.5]; V.append(q[0]-x if q and not r[max(0,int(x)-3):int(x)].any() else np.nan)
+            else: q=[a for a in xs if a<=x+1]; V.append(x-q[-1]-1 if q and not r[int(x)+1:int(x)+4].any() else np.nan)
+        V=np.array(V); V=V[~np.isnan(V)]; m=np.median(V) if len(V)>3 else np.nan; return float(m) if .8<m<8 else 3.2
+    G=list(R[0])
+    for i,c in enumerate(R[1:],1):
+        p=R[i-1]; h=max(8,c[1]-3); y1,y0=(p[1]-3 if i>1 else p[1]-8),c[1]+6; il=bordo(y0,y1,c[0],1); ir=bordo(c[5]+6,(p[5] if i>1 else p[5]-8)-3,c[4],-1); t=dentro(c,il,ir,cy(c)+3.2)
+        if i>1:
+            a=t[0]-p[0]; b=p[4]-t[4]; G+=dentro(p,max(.6,a),max(.6,b),cy(p))
+        G+=t; G+=c
+    c=R[-1]; cx,top,yb,rb=map(float,T[1:5]); fl=T[5] if len(T)>5 else ''; w=(c[4]-c[0])/2; m=(c[3]-cy(c)); ry=m/w if fl=='q' else .45
+    if fl=='f': G+=dentro(c,1.2,1.2,cy(c)-.6); u=w-rb*1.04; G+=dentro(c,u,u,yb+1.)
+    P=[]
+    for y in range(int(top),int(yb)+1):
+        r=cv2.morphologyEx(np.pad(al[y].astype(np.uint8),12)[None],cv2.MORPH_CLOSE,np.ones((1,9),np.uint8))[0,12:-12]>0; x=int(cx)   # finestre passanti della lanterna: chiuse
+        if not r[x]: continue
+        a=b=x
+        while a>0 and r[a-1]: a-=1
+        while b<255 and r[b+1]: b+=1
+        P.append((min((b-a+1)/2,rb if fl!='f' and y>yb-13 else rb*1.35),y+.5))   # in basso i pinnacoli agli angoli non contano
+    P.append((rb,yb)); q=cv2.approxPolyDP(np.float32(P).reshape(-1,1,2),.8,False)[:,0][::-1]; q=[(float(a),float(b)) for a,b in q if b<=yb+.6]
+    yc=cy(c)-.3
+    if fl!='f' and yc>yb+.5: q=[(min(rb,w*.93),yc)]+q
+    a0=float(np.clip(math.degrees(math.asin(np.clip((c[2]-(c[0]+c[4])/2)/w,-.6,.6))),-35,35)); an=[-90.,a0,90.] if fl=='q' else [-90.,-60.,-30.,0.,30.,60.,90.]
+    o=['O',cx,cg,len(an)]+an
+    for a,b in q: o+=[a,a*ry,b]
+    if q[-1][0]>.4: o+=[0.,0.,q[-1][1]-.4]
+    out=[c_ for j,c_ in enumerate(cmds) if j not in via]; return out[:1]+[['Z',cg]+[float(x) for x in G],o]+out[1:]
 def snap2(n,cmds):
-    cmds=cupola(n,cmds)
+    cmds=torre(n,cupola(n,cmds))
     if n=='mercato': return cmds
     G=grad(n); out=copy.deepcopy(cmds); al=alpha(n)>90; al2=cv2.dilate(al.astype(np.uint8),K5)>0; op=dict(v.split('=') for v in out[0]); s0=float(op.get('s',.5)); S0=[float(op.get('l',s0)),float(op.get('r',s0))]; o=float(op.get('o',2))
     for i,c in enumerate(out):
@@ -109,6 +150,7 @@ if __name__=='__main__':
     import sys,pickle; from multiprocessing import Pool; from lista import N
     f=QUI+'/snap.pkl'; S=pickle.load(open(f,'rb')); ns=[n for n in(sys.argv[1:] or N) if n!='mercato']
     with Pool() as p: rs=p.starmap(snap2,[(n,S[n][1]) for n in ns],chunksize=1)
-    S2=dict(S)
+    S2=dict(S); f2=QUI+'/snap2.pkl'
+    if sys.argv[1:] and os.path.exists(f2): S2.update(pickle.load(open(f2,'rb')))   # calcolo parziale: gli altri restano com'erano
     for n,x in zip(ns,rs): S2[n]=(S[n][0],x)
     pickle.dump(S2,open(QUI+'/snap2.pkl','wb')); print('fatti',len(ns))
