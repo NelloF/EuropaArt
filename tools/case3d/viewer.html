@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case in 3D: tutti gli stili</title>
+<meta name="claude:search" content="Viewer di 199 edifici dipinti di un gioco strategico proiettati su blocchi 3D. Si sceglie paese ed edificio, si confronta la sagoma attuale con la versione a blocchi, si inclina la visuale, si ingrandisce con due dita, si passa da estate a inverno, si mostra la mesh e si segnano gli edifici da correggere copiandone l'elenco.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Alegreya+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#5b98a5,#16343c);--ink:light-dark(#0b2228,#eaf4f4);--pan:light-dark(#f3e3cf,#23292b);--pink:light-dark(#2a1a12,#f6e9da);--acc:#c8512f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit}
+button{font-weight:700;min-height:44px;padding:0 14px;border:2px solid currentColor;background:none;color:inherit;border-radius:6px;cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding:0 16px}.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header .w{padding-top:12px;padding-bottom:10px;display:grid;gap:8px}
+h1{font:700 32px/1.1 "Alegreya",Georgia,serif;margin:0;flex:1 1 260px;overflow-wrap:anywhere}
+select{min-height:44px;padding:0 10px;border-radius:6px;border:2px solid var(--ink);background:var(--pan);color:var(--pink);font-weight:700}
+#info{font-size:15px}
+</style>
+<header><div class="w">
+<div class="r"><h1 id="nome">Carico…</h1><button id="cop">Copia nome</button><button id="seg" aria-pressed="false">Da correggere</button></div>
+<div class="r"><button id="pre" aria-label="Edificio precedente">‹ Prima</button><button id="suc" aria-label="Edificio successivo">Dopo ›</button><label for="pae" class="r">Paese <select id="pae"></select></label><span id="info"></span></div>
+</div></header>
+<style>
+#str{display:flex;gap:6px;overflow-x:auto;padding:4px 16px 8px;max-width:1240px;margin:auto}
+#str button{flex:none;width:104px;height:auto;padding:4px;border-color:transparent;font-size:13px;line-height:1.15;position:relative}
+#str button[aria-pressed=true]{border-color:var(--acc)}#str canvas{display:block;width:92px;height:104px;margin:auto}
+#str .f::after{content:"da correggere";display:block;color:#fff;background:var(--acc);border-radius:3px}
+#v{position:relative;height:min(62vh,640px);touch-action:none;cursor:grab}#k{display:block;width:100%;height:100%}
+.t{position:absolute;top:6px;width:50%;text-align:center;font-weight:700;font-size:17px;pointer-events:none}.t+.t{left:50%}
+#v::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--ink);opacity:.35}
+#zb{padding-top:8px;padding-bottom:10px}#zm,#zp{min-width:48px;font-size:20px}
+#v.solo::after,#v.solo .t:first-of-type{display:none}#v.solo .t{left:0;width:100%}
+</style>
+<div id="str"></div>
+<div id="zb" class="w r"><button id="so" aria-pressed="false">Solo 3D</button><button id="zm" aria-label="Rimpicciolisci">−</button><button id="zp" aria-label="Ingrandisci">+</button><button id="z1">Vista intera</button><output id="zo">1×</output></div>
+<div id="v"><canvas id="k"></canvas><div class="t">Com'è ora</div><div class="t">A blocchi</div></div>
+<style>
+#c{background:var(--pan);color:var(--pink);padding:14px 0 28px}#c .w{display:grid;gap:12px}
+#c label{font-weight:700;display:grid;gap:2px}input[type=range]{width:100%;height:40px;accent-color:var(--acc)}
+.due{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+textarea{width:100%;min-height:84px;border:2px solid var(--pink);border-radius:6px;background:transparent;color:inherit;padding:8px;font-size:16px}
+h2{font:700 22px/1.1 "Alegreya",Georgia,serif;margin:6px 0 0}#c p{margin:0;max-width:65ch}
+</style>
+<section id="c"><div class="w">
+<div class="due"><label for="e"><span>Inclinazione: <output id="eo">30</output>°</span><input id="e" type="range" min="10" max="50" step="0.5" value="30"></label>
+<label for="p"><span>Spostamento laterale</span><input id="p" type="range" min="-1" max="1" step="0.01" value="0"></label></div>
+<div class="r"><button id="inv" aria-pressed="false">Inverno</button><button id="g" aria-pressed="false">Mostra la mesh</button><button id="al" aria-pressed="true">Altezza contenuta</button><button id="an" aria-pressed="false">Muovi da sola</button></div>
+<h2>Da correggere</h2><p>Premi «Da correggere» sugli edifici che non vanno e scrivi accanto al nome cosa cambiare. Poi copia l'elenco e incollalo in chat.</p>
+<textarea id="ele" aria-label="Elenco degli edifici da correggere" placeholder="Nessun edificio segnato"></textarea>
+<div class="r"><button id="cel">Copia elenco</button><span id="msg" role="status"></span></div>
+</div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+const T=THREE,W=256,H=450,S=Math.sin(50*Math.PI/180),C=Math.cos(50*Math.PI/180),CX=128,CY=300,$=i=>document.getElementById(i);
+const PAESI={Amsterdam:'Amsterdam',Berlin:'Berlino','El-Djazair':'Algeri',Firenze:'Firenze',Kobenhavn:'Copenaghen',Konstantiniyye:'Costantinopoli',Lisboa:'Lisbona',London:'Londra',Madrid:'Madrid',Napoli:'Napoli',Paris:'Parigi',Roma:'Roma','Sankt-Peterburg':'San Pietroburgo',Stockholm:'Stoccolma',Tbilisi:'Tbilisi (Caucaso)',Torino:'Torino',Venezia:'Venezia',Warszawa:'Varsavia',Wien:'Vienna',bal:'Balcani',mercato:'Mercato (tutti i paesi)',gen:'Generico',me:'Medio Oriente'};
+// stato
+let IDX=[],TUTTE=[],cur=0,st='estate',el=30,pan=0,grid=false,bassa=true,solo=false,auto=false,vivo=0,z=1,zx=.5,zy=.5;   // zoom: ingrandimento e centro (0..1) della parte inquadrata
+const D={};                       // stile_stagione -> {tex, img, case}
+// ---- caricamento
+const pagina=s=>D[s]||(D[s]=(async()=>{const[j,img]=await Promise.all([fetch('d/'+s+'.json').then(r=>r.json()),new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='d/'+s+'.webp'})]);
+ const c={};for(const r of j.slice(1))c[r.nome]=r;return{aw:j[0],img,c,geo:{}}})());
+// le statue stanno ritagliate in una fascia vuota dell'immagine (facce con 14 numeri: gli ultimi due sono lo scarto nel ritaglio)
+function tela(p,r,intera){const c=document.createElement('canvas');c.width=r.w;c.height=r.h;const g=c.getContext('2d');g.drawImage(p.img,r.x,0,r.w,r.h,0,0,r.w,r.h);
+ if(intera){const k=r.w/W;for(const f of r.facce)if(f.length===14){const x=f[0],y=f[10],w=f[3]-x,h=f[1]-y;g.clearRect((x+f[12])*k-1,(y+f[13])*k-1,w*k+2,h*k+2);g.drawImage(p.img,r.x+(x+f[12])*k,(y+f[13])*k,w*k,h*k,x*k,y*k,w*k,h*k)}}return c}
+const tx=c=>{const t=new T.CanvasTexture(c);t.minFilter=T.LinearFilter;t.generateMipmaps=false;return t};
+function texDi(p,r){if(!r.tex){r.tex=tx(tela(p,r,false));r.piatta=r.facce.some(f=>f.length===14)?tx(tela(p,r,true)):r.tex}return r.tex}
+// ---- mesh: ogni punto (x,y,h) a 50 gradi ricade sul pixel (x,y)
+const P=(x,y,h)=>[x-CX,h/C,-((CY-y)-h)/S];
+function geo(r){if(r.geo)return r.geo;const v=[],u=[],l=[],pv=[],pl=[];for(const f of r.facce){const n=f.length/3|0,du=f[12]||0,dv=f[13]||0,st=f.length===14,q=i=>P(f[i*3],f[i*3+1],f[i*3+2]);for(let i=1;i<n-1;i++)for(const k of[0,i,i+1]){v.push(...q(k));pv.push(...Q(f[k*3],f[k*3+1]));u.push((f[k*3]+(st?du:0))/W,1-(f[k*3+1]+(st?dv:0))/H)}for(let i=0;i<n;i++){const j=(i+1)%n;l.push(...q(i),...q(j));pl.push(...Q(f[i*3],f[i*3+1]),...Q(f[j*3],f[j*3+1]))}}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));const e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(l,3));g.userData={v,p:pv};e.userData={v:l,p:pl};return r.geo={g,e}}
+// a 50 gradi la mesh coincide col piano di prima; il volume si apre nei primi 4 gradi di inclinazione (ogni punto scorre lungo il raggio di vista, sul disegno resta fermo)
+function apri(g,t){const a=g.attributes.position,{v,p}=g.userData;for(let i=0;i<v.length;i++)a.array[i]=p[i]+(v[i]-p[i])*t;a.needsUpdate=true}
+const fi=30*Math.PI/180,sp=Math.sin(80*Math.PI/180),Q=(x,y)=>{const l=(375-y)/sp;return[x-CX,l*Math.sin(fi),-((CY-375)/S)-l*Math.cos(fi)]};
+const g0=new T.BufferGeometry();{const q=[[0,H],[W,H],[W,0],[0,0]],v=[],u=[];for(const i of[0,1,2,0,2,3]){v.push(...Q(...q[i]));u.push(q[i][0]/W,1-q[i][1]/H)}g0.setAttribute('position',new T.Float32BufferAttribute(v,3));g0.setAttribute('uv',new T.Float32BufferAttribute(u,2))}
+const cv=$('k'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.setScissorTest(true);R.autoClear=false;
+const mat=new T.MeshBasicMaterial({side:T.DoubleSide,alphaTest:.5}),mat0=new T.MeshBasicMaterial({side:T.DoubleSide,alphaTest:.5}),pieno=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>','#include <alphatest_fragment>\ndiffuseColor.a=1.;')}},wm=new T.LineBasicMaterial({color:0x00ff55}),gm=new T.MeshBasicMaterial({transparent:true,depthWrite:false,side:T.DoubleSide}),suoli={};pieno(mat);pieno(mat0);
+for(const s of['estate','inverno'])suoli[s]=new T.TextureLoader().load('d/suolo_'+s+'.png',t=>{t.minFilter=T.LinearFilter;t.generateMipmaps=false;t.needsUpdate=true;draw()});
+function scena(){const s=new T.Scene();for(const[c,r]of[[0,0],[1,0],[-1,0],[.5,1],[-.5,1],[.5,-1],[-.5,-1]]){const m=new T.Mesh(new T.PlaneGeometry(1.768*140,2.036*140/S),gm);m.rotation.x=-Math.PI/2;m.position.set(c*1.7320508*140,0,r*1.5*140/S);m.renderOrder=-1;s.add(m)}return s}
+const s1=scena(),s2=scena(),m1=new T.Mesh(g0,mat0),m2=new T.Group(),mm=new T.Mesh(g0,mat),ll=new T.LineSegments(g0,wm);m2.add(mm,ll);s1.add(m1);s2.add(m2);
+const cam=new T.PerspectiveCamera(18,1,10,20000);
+function draw(){if(!cv.clientWidth||!mat.map)return;const w=cv.clientWidth,h=cv.clientHeight,ww=solo?w:w/2;R.setSize(w,h,false);const a=ww/h,e=el*Math.PI/180,sz=Math.max(250,165/a),d=sz/Math.tan(9*Math.PI/180);
+ cam.aspect=a;const x=pan*Math.min(sz*a*.6,330);cam.position.set(x,95+d*Math.sin(e),d*Math.cos(e));cam.lookAt(x,95,0);const m=.5/z;zx=Math.min(1-m,Math.max(m,zx));zy=Math.min(1-m,Math.max(m,zy));cam.setViewOffset(ww,h,(zx-m)*ww,(zy-m)*h,ww/z,h/z);$('zo').textContent=z.toFixed(1).replace('.',',').replace(',0','')+'×';
+ m2.scale.y=bassa?C/Math.cos(e):1;if(mm.geometry.userData.v){const s=Math.min(1,(50-el)/4),t=.03+.97*s*s*(3-2*s);apri(mm.geometry,t);apri(ll.geometry,t)}ll.visible=grid;gm.map=suoli[st];
+ R.setClearColor(0,0);(solo?[s2]:[s1,s2]).forEach((s,i)=>{R.setViewport(i*ww,0,ww,h);R.setScissor(i*ww,0,ww,h);R.clear();R.render(s,cam)});$('eo').textContent=Math.round(el);$('e').value=el;$('p').value=pan}
+// ---- scelta edificio
+async function vai(i,scorri=true){const pr=cur;cur=(i+TUTTE.length)%TUTTE.length;if(pr!==cur)z=1;const t=TUTTE[cur],k=++vivo;$('nome').textContent=t.nome;$('pae').value=t.stile;const g=IDX.find(q=>q.stile===t.stile);
+ $('info').textContent=`${cur+1} di ${TUTTE.length} · ${t.tri} triangoli`;stato();striscia(g,scorri);
+ try{const p=await pagina(t.stile+'_'+st),r=p.c[t.nome];if(k!==vivo)return;if(!r){$('info').textContent+=' · senza versione invernale';return}
+  const q=geo(r);mm.geometry=q.g;ll.geometry=q.e;mat.map=texDi(p,r);mat.needsUpdate=true;mat0.map=r.piatta;mat0.needsUpdate=true;draw();miniature(g,p,k);memo()}catch(e){console.error(e);$('info').textContent='Immagini non caricate: ricarica la pagina'}}
+let gS='';function striscia(g,scorri){if(gS!==g.stile){gS=g.stile;$('str').replaceChildren(...g.case.map(c=>{const b=document.createElement('button'),k=document.createElement('canvas');k.width=184;k.height=208;b.append(k,c.nome.replace('_'+g.stile,''));b.dataset.n=c.nome;b.onclick=()=>vai(TUTTE.findIndex(q=>q.nome===c.nome),false);return b}))}
+ for(const b of $('str').children){const on=b.dataset.n===TUTTE[cur].nome;b.setAttribute('aria-pressed',on);b.classList.toggle('f',segnati().includes(b.dataset.n));if(on&&scorri){const s=$('str');s.scrollLeft=b.offsetLeft-s.clientWidth/2+52}}}
+function miniature(g,p,k){for(const b of $('str').children){const r=p.c[b.dataset.n],q=b.firstChild,x=q.getContext('2d');x.clearRect(0,0,184,208);if(r){const f=r.w/256;r.mini=r.mini||tela(p,r,true);x.drawImage(r.mini,0,45*f,r.w,360*f,18,0,148,208)}}}
+// ---- elenco da correggere
+const righe=()=>$('ele').value.split('\n'),segnati=()=>righe().map(r=>r.trim().split(/[\s:]/)[0]).filter(Boolean);
+function stato(){$('seg').setAttribute('aria-pressed',segnati().includes(TUTTE[cur].nome))}
+$('seg').onclick=()=>{const n=TUTTE[cur].nome;if(segnati().includes(n))$('ele').value=righe().filter(r=>r.trim().split(/[\s:]/)[0]!==n).join('\n');else $('ele').value=[...righe().filter(r=>r.trim()),n+': '].join('\n');dopo()};
+$('ele').oninput=()=>dopo();function dopo(){stato();striscia(IDX.find(q=>q.stile===TUTTE[cur].stile),false);memo()}
+function memo(){try{localStorage.setItem('case3d',JSON.stringify({ele:$('ele').value,nome:TUTTE[cur].nome,st,el,bassa,solo,grid}))}catch(e){}}
+async function copia(t,ok){try{await navigator.clipboard.writeText(t);$('msg').textContent=ok}catch(e){$('ele').focus();$('ele').select();$('msg').textContent='Copia bloccata dal browser: seleziona il testo a mano'}}
+$('cop').onclick=()=>{copia(TUTTE[cur].nome,'Copiato: '+TUTTE[cur].nome);$('cop').textContent='Copiato';setTimeout(()=>$('cop').textContent='Copia nome',1200)};
+$('cel').onclick=()=>$('ele').value.trim()?copia($('ele').value.trim(),'Elenco copiato'):$('msg').textContent='Nessun edificio segnato';
+// ---- comandi
+const press=()=>{for(const[i,v]of[['inv',st==='inverno'],['g',grid],['al',bassa],['so',solo],['an',auto]])$(i).setAttribute('aria-pressed',v);$('v').classList.toggle('solo',solo)};
+const tog=(i,f)=>$(i).onclick=()=>{f();press();draw();memo()};
+tog('g',()=>grid=!grid);tog('al',()=>bassa=!bassa);tog('so',()=>solo=!solo);
+$('inv').onclick=()=>{st=st==='estate'?'inverno':'estate';press();vai(cur,false)};
+$('pre').onclick=()=>vai(cur-1);$('suc').onclick=()=>vai(cur+1);
+$('pae').onchange=e=>vai(TUTTE.findIndex(q=>q.stile===e.target.value));
+$('e').oninput=x=>{el=+x.target.value;fermo();draw()};$('p').oninput=x=>{pan=+x.target.value;fermo();draw()};
+addEventListener('keydown',e=>{if(/TEXTAREA|SELECT|INPUT/.test(e.target.tagName))return;if(e.key==='ArrowRight')vai(cur+1);if(e.key==='ArrowLeft')vai(cur-1)});
+function fermo(){auto=false;press()}let t0=0;function gira(t){if(!auto)return;if(!t0)t0=t;const k=(t-t0)/1000;el=32+18*Math.cos(k*.9);pan=.6*Math.sin(k*.6);draw();requestAnimationFrame(gira)}
+$('an').onclick=()=>{auto=!auto;press();t0=0;if(auto)requestAnimationFrame(gira)};
+// un dito: inclina e sposta. due dita: zoom e trascinamento. rotella: zoom. doppio tocco: ingrandisce lì, o torna intera
+const vv=$('v'),dita=new Map();let gesto=null,tocco=0;
+const punto=(x,y)=>{const b=cv.getBoundingClientRect(),w=solo?b.width:b.width/2;return[((x-b.left)%w)/w,(y-b.top)/b.height]};   // posizione dentro la propria metà
+function zoom(k,[u,v]){const n=Math.min(8,Math.max(1,z*k));zx+=(u-.5)*(1/z-1/n);zy+=(v-.5)*(1/z-1/n);z=n;draw()}   // il punto sotto le dita resta fermo
+const due=()=>{const[a,b]=[...dita.values()];return{d:Math.max(20,Math.hypot(a[0]-b[0],a[1]-b[1])),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
+vv.onpointerdown=x=>{fermo();try{vv.setPointerCapture(x.pointerId)}catch(e){}dita.set(x.pointerId,[x.clientX,x.clientY]);gesto=dita.size===2?due():null;
+ if(dita.size>1){tocco=0;return}const t=x.timeStamp,p=[x.clientX,x.clientY];if(tocco&&t-tocco.t<320&&Math.hypot(p[0]-tocco.p[0],p[1]-tocco.p[1])<30){tocco=0;if(z>1){z=1;draw()}else zoom(3,punto(...p))}else tocco={t,p}};
+vv.onpointermove=x=>{const p=dita.get(x.pointerId);if(!p)return;const n=[x.clientX,x.clientY];dita.set(x.pointerId,n);if(tocco&&Math.hypot(n[0]-tocco.p[0],n[1]-tocco.p[1])>12)tocco=0;
+ if(dita.size===2&&gesto){const g=due(),b=cv.getBoundingClientRect();zx-=(g.x-gesto.x)/(solo?b.width:b.width/2)/z;zy-=(g.y-gesto.y)/b.height/z;zoom(g.d/gesto.d,punto(g.x,g.y));gesto=g}
+ else if(dita.size===1){el=Math.min(50,Math.max(10,el-(n[1]-p[1])*.15));pan=Math.min(1,Math.max(-1,pan-(n[0]-p[0])*.004/z));draw()}};
+vv.onpointerup=vv.onpointercancel=x=>{dita.delete(x.pointerId);gesto=null;memo()};
+vv.addEventListener('wheel',x=>{x.preventDefault();zoom(Math.exp(-x.deltaY*.0015),punto(x.clientX,x.clientY))},{passive:false});
+$('zp').onclick=()=>zoom(1.5,[.5,.5]);$('zm').onclick=()=>zoom(1/1.5,[.5,.5]);$('z1').onclick=()=>{z=1;draw()};
+window.prova=async(n,e,p,o={})=>{el=e;pan=p;grid=!!o.grid;bassa=o.bassa!==false;solo=!!o.solo;st=o.st||'estate';press();await vai(TUTTE.findIndex(q=>q.nome===n))};
+const ro=new ResizeObserver(draw);ro.observe(cv);
+fetch('d/indice.json').then(r=>r.json()).then(j=>{IDX=j.sort((a,b)=>PAESI[a.stile].localeCompare(PAESI[b.stile]));const u=['gen','bal','me','mercato'];IDX.sort((a,b)=>u.includes(a.stile)-u.includes(b.stile));TUTTE=IDX.flatMap(g=>g.case.map(c=>({...c,stile:g.stile})));
+ $('pae').replaceChildren(...IDX.map(g=>{const o=document.createElement('option');o.value=g.stile;o.textContent=PAESI[g.stile];return o}));let m={};try{m=JSON.parse(localStorage.getItem('case3d'))||{}}catch(e){}
+ $('ele').value=m.ele||'';if(m.st)st=m.st;if(m.el)el=m.el;if(m.bassa===false)bassa=false;solo=!!m.solo;grid=!!m.grid;press();const i=TUTTE.findIndex(q=>q.nome===(m.nome||'case_Venezia_1'));window.pronto=1;return vai(Math.max(0,i))}).catch(e=>{console.error(e);$('nome').textContent='Dati non caricati: ricarica la pagina'});
+}</script></body></html>
