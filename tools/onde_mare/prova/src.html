@@ -10,6 +10,7 @@ input[type=range]{width:100%;accent-color:var(--ac);height:28px}output{text-alig
 .b{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}button{background:var(--pan);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:10px 14px;font:inherit;min-height:44px;cursor:pointer}
 button[aria-pressed=true]{border-color:var(--ac);color:var(--ac)}button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 .k{display:flex;gap:24px;min-height:44px;align-items:center}.k label{display:flex;gap:10px;align-items:center}input[type=color]{width:52px;height:40px;padding:2px;background:var(--pan);border:1px solid var(--ln);border-radius:8px;cursor:pointer}
+#gr{display:block;width:100%;height:64px;border-radius:8px;border:1px solid var(--ln)}.s{display:grid;grid-template-columns:1fr auto 1fr;color:var(--mu);font-size:14px;margin:4px 0}.s span:last-child{text-align:right}
 #v{background:var(--pan);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;user-select:all;overflow-wrap:anywhere}p{color:var(--mu);margin:8px 0}
 </style></head><body><canvas id="c" aria-label="Mare animato visto dalla battaglia"></canvas><main>
 <div class="r"><label for="el">Visuale</label><input id="el" type="range" min="10" max="50" step="1"><output id="oel"></output></div>
@@ -26,12 +27,14 @@ button[aria-pressed=true]{border-color:var(--ac);color:var(--ac)}button:focus-vi
 <div class="r"><label for="ey">Altezza ↕</label><input id="ey" type="range" min="0" max="20" step="0.5"><output id="oey"></output></div>
 <div class="r"><label for="ep">Periodo</label><input id="ep" type="range" min="1" max="15" step="0.5"><output id="oep"></output></div>
 <h2>Colore: onde lunghe</h2>
-<div class="k"><label><input id="g1" type="color"> cresta</label><label><input id="g2" type="color"> cavo</label></div>
+<div class="k"><label><input id="g1" type="color"> colore 1</label><label><input id="g2" type="color"> colore 2</label></div>
 <div class="r"><label for="gi">Intensità</label><input id="gi" type="range" min="0" max="100" step="5"><output id="ogi"></output></div>
-<h2>Colore: distanza dalla camera</h2>
-<div class="k"><label><input id="d1" type="color"> vicino</label><label><input id="d2" type="color"> lontano</label></div>
-<div class="r"><label for="di">Intensità</label><input id="di" type="range" min="0" max="100" step="5"><output id="odi"></output></div>
-<div class="r"><label for="dp">Passaggio</label><input id="dp" type="range" min="4" max="60" step="2"><output id="odp"></output></div>
+<canvas id="gr" aria-label="Sezione di un'onda con il gradiente"></canvas><div class="s"><span>← dietro</span><span>cresta</span><span>davanti →</span></div>
+<div class="r"><label for="gp">Posizione</label><input id="gp" type="range" min="-50" max="50" step="1"><output id="ogp"></output></div>
+<div class="r"><label for="gw">Tinta piena</label><input id="gw" type="range" min="0" max="90" step="1"><output id="ogw"></output></div>
+<p>Quanto sfuma verso il colore 2:</p>
+<div class="r"><label for="gf">Davanti</label><input id="gf" type="range" min="0" max="100" step="1"><output id="ogf"></output></div>
+<div class="r"><label for="gb">Dietro</label><input id="gb" type="range" min="0" max="100" step="1"><output id="ogb"></output></div>
 <h2>Colore: casuale per ogni ondina</h2>
 <div class="k"><label><input id="r1" type="color"> colore 1</label><label><input id="r2" type="color"> colore 2</label></div>
 <div class="r"><label for="ri">Intensità</label><input id="ri" type="range" min="0" max="100" step="5"><output id="ori"></output></div>
@@ -41,20 +44,26 @@ button[aria-pressed=true]{border-color:var(--ac);color:var(--ac)}button:focus-vi
 <div class="b"><button id="stop" aria-pressed="false">Ferma le onde</button><button id="col" aria-pressed="false">Mostra il movimento</button><button id="sea" aria-pressed="false">Inverno</button><button id="ov" aria-pressed="false">Senza colori</button><button id="rst">Valori iniziali</button></div>
 <p>Quando ti piace, mandami questi valori:</p><div id="v"></div><div class="b"><button id="cp">Copia i valori</button></div></main>
 <script>
-const IMG=/*IMG*/,DAT=/*DAT*/;const $=i=>document.getElementById(i),D={el:18,a:6.5,l:3.5,p:10,w:0,na:.5,ns:4,ex:20,ey:0,ep:8,g1:'#ffe699',g2:'#0d1f4d',gi:35,d1:'#6f8f8a',d2:'#b9cbd6',di:20,dp:30,r1:'#d9e6d0',r2:'#2c4a63',ri:15,m1:'#f2e2b0',m2:'#1c3560',mi:15};let V={...D};try{const o=JSON.parse(localStorage.getItem('onde4')||'{}');for(const k in D)if(typeof o[k]==typeof D[k])V[k]=o[k]}catch(e){}
+const IMG=/*IMG*/,DAT=/*DAT*/;const $=i=>document.getElementById(i),D={el:18,a:6.5,l:3.5,p:10,w:0,na:.5,ns:4,ex:20,ey:0,ep:8,g1:'#5f8cad',g2:'#344c5c',gi:65,gp:5,gw:15,gf:45,gb:100,r1:'#ffffff',r2:'#000000',ri:10,m1:'#ffffff',m2:'#000000',mi:15};let V={...D};try{const o=JSON.parse(localStorage.getItem('onde5')||'{}');for(const k in D)if(typeof o[k]==typeof D[k])V[k]=o[k]}catch(e){}
 let stagione='estate',fermo=false,mostra=false,senza=false;
 const cv=$('c'),gl=cv.getContext('webgl',{antialias:true,alpha:false});
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.log(gl.getShaderInfoLog(o));return o};
-const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,`attribute vec2 p,uv;attribute float lift;attribute vec3 ce;uniform vec2 T;uniform vec4 W;uniform vec2 A;uniform vec3 E;uniform vec3 N;uniform mat4 M;uniform float on;varying vec2 u;varying float z,q,lon,cas,mot;
+const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,`attribute vec2 p,uv;attribute float lift;attribute vec3 ce;uniform vec2 T;uniform vec4 W;uniform vec2 A;uniform vec3 E;uniform vec3 N;uniform mat4 M;uniform float on;varying vec2 u;varying float z,q,fa,cas,mot;
 const float GK=.76604444;float disturbo(vec2 p){return .5*(sin(p.x*.9+1.7*sin(p.y*.7+N.z)+.6)+sin(p.y*1.1+1.4*sin(p.x*.6-N.z*.8)+2.1));}
-void main(){float s=sin((dot(ce.xy,W.xy)+disturbo(ce.xy*N.y)*N.x)*W.z-W.w);q=s;s*=on;cas=fract(ce.z*7.31);mot=sin(ce.z-E.z);float y=p.y+lift*(T.x-1.);float h=lift/GK*T.y+s*A.x+sin(ce.z-E.z)*E.y*on;vec3 w=vec3(p.x+cos(ce.z-E.z)*E.x*on,h,-y/GK);z=y;u=uv;gl_Position=M*vec4(w,1.);lon=gl_Position.w;}`));
-gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`precision mediump float;varying vec2 u;varying float z,q,lon,cas,mot;uniform sampler2D t;uniform vec2 F,L;uniform float m,ond;uniform vec4 C[8];
+void main(){float ar=(dot(ce.xy,W.xy)+disturbo(ce.xy*N.y)*N.x)*W.z-W.w,s=sin(ar);fa=ar/6.2831853-.25;q=s;s*=on;cas=fract(ce.z*7.31);mot=sin(ce.z-E.z);float y=p.y+lift*(T.x-1.);float h=lift/GK*T.y+s*A.x+sin(ce.z-E.z)*E.y*on;vec3 w=vec3(p.x+cos(ce.z-E.z)*E.x*on,h,-y/GK);z=y;u=uv;gl_Position=M*vec4(w,1.);}`));
+gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 u;varying float z,q,fa,cas,mot;uniform sampler2D t;uniform vec2 F;uniform float m,ond;uniform vec4 C[6],G;
 vec3 ov(vec3 b,vec3 c){return mix(2.*b*c,1.-2.*(1.-b)*(1.-c),step(.5,b));}
 vec3 strato(vec3 b,vec4 alto,vec4 basso,float k){return mix(b,ov(b,mix(basso.rgb,alto.rgb,k)),alto.a);}
+/* x: 0 = cresta, positivo = davanti. Parte piena larga G.y, poi sfuma davanti (G.z) e dietro (G.w) */
+float grad(float x){x=fract(x-G.x+.5)-.5;float h=G.y*.5,f=x>0.?G.z:G.w;return 1.-smoothstep(0.,1.,(abs(x)-h)/max(.002,f*(.5-h)));}
 void main(){vec4 c=texture2D(t,u);
-c.rgb=strato(c.rgb,C[2],C[3],1.-smoothstep(0.,1.,(lon-L.x)/L.y+.5));
-c.rgb=strato(c.rgb,C[0],C[1],q*.5+.5);
-if(ond>.5){c.rgb=strato(c.rgb,C[4],C[5],cas);c.rgb=strato(c.rgb,C[6],C[7],mot*.5+.5);}
+c.rgb=strato(c.rgb,C[0],C[1],grad(fa));
+if(ond>.5){c.rgb=strato(c.rgb,C[2],C[3],cas);c.rgb=strato(c.rgb,C[4],C[5],mot*.5+.5);}
 vec3 g=mix(vec3(.05,.12,.3),vec3(1.,.9,.6),q*.5+.5);c.rgb=mix(c.rgb,g,m*.6);float k=clamp((z-F.x)/(F.y-F.x),0.,1.);c.rgb=mix(c.rgb,vec3(.612,.725,.776),k*k);gl_FragColor=c;}`));
 gl.linkProgram(P);gl.useProgram(P);const U=n=>gl.getUniformLocation(P,n),L=['p','uv','lift','ce'].map(n=>gl.getAttribLocation(P,n));
 const R0=-34,R1=12,C0=-20,C1=20,K=1.768/198,S3=Math.sqrt(3),G={};
@@ -72,10 +81,15 @@ const v=[ex[0],u[0],b[0],0,ex[1],u[1],b[1],0,ex[2],u[2],b[2],0,-dt(ex),-dt(u),-d
 function giro(t){const dt=Math.min(.1,(t-pr)/1000);pr=t;if(!fermo){fase+=dt/V.p*2*Math.PI;fas2+=dt/V.ep*2*Math.PI;fas3+=dt*.12}disegna();requestAnimationFrame(giro)}
 function disegna(){const r=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*r),h=Math.round(cv.clientHeight*r);if(cv.width!=w||cv.height!=h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);gl.clearColor(.612,.725,.776,1);gl.clear(gl.COLOR_BUFFER_BIT);const g=G[stagione];if(!g.t[0]||!g.t[1])return;
 gl.bindBuffer(gl.ARRAY_BUFFER,g.B);L.forEach((a,i)=>{gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,[2,2,1,3][i],gl.FLOAT,false,32,[0,8,16,20][i])});
-const t=10*Math.min(1,Math.max(0,(50-V.el)/40))*Math.PI/180,a=V.w*Math.PI/3;gl.uniformMatrix4fv(U('M'),false,cam());gl.uniform2f(U('T'),Math.cos(t),Math.sin(t));gl.uniform4f(U('W'),Math.cos(a),Math.sin(a),2*Math.PI/(V.l*S3),fase);gl.uniform2f(U('A'),V.a/100*S3,0);gl.uniform3f(U('E'),V.ex/200*S3,V.ey/200*S3,fas2);gl.uniform3f(U('N'),V.na*S3,2*Math.PI/(V.ns*S3),fas3);gl.uniform2f(U('F'),14,50);
-const K=[];for(const k of 'gdrm')for(const j of '12'){const n=parseInt(V[k+j].slice(1),16);K.push((n>>16)/255,(n>>8&255)/255,(n&255)/255,senza?0:V[k+'i']/100)}gl.uniform4fv(U('C'),K);gl.uniform2f(U('L'),cv.width<cv.height?44:34,V.dp*S3);gl.uniform1f(U('ond'),0);gl.uniform1f(U('on'),0);gl.uniform1f(U('m'),0);gl.bindTexture(gl.TEXTURE_2D,g.t[0]);gl.drawArrays(gl.TRIANGLES,0,g.n);gl.uniform1f(U('ond'),1);gl.uniform1f(U('on'),1);gl.uniform1f(U('m'),mostra?1:0);gl.bindTexture(gl.TEXTURE_2D,g.t[1]);gl.drawArrays(gl.TRIANGLES,g.n,g.m)}
+const t=10*Math.min(1,Math.max(0,(50-V.el)/40))*Math.PI/180,a=V.w*Math.PI/3;gl.uniformMatrix4fv(U('M'),false,cam());gl.uniform2f(U('T'),Math.cos(t),Math.sin(t));gl.uniform4f(U('W'),Math.cos(a),Math.sin(a),2*Math.PI/(V.l*S3),fase%(2*Math.PI));gl.uniform2f(U('A'),V.a/100*S3,0);gl.uniform3f(U('E'),V.ex/200*S3,V.ey/200*S3,fas2);gl.uniform3f(U('N'),V.na*S3,2*Math.PI/(V.ns*S3),fas3);gl.uniform2f(U('F'),14,50);
+const K=[];for(const k of 'grm')for(const j of '12'){const n=parseInt(V[k+j].slice(1),16);K.push((n>>16)/255,(n>>8&255)/255,(n&255)/255,senza?0:V[k+'i']/100)}gl.uniform4fv(U('C'),K);gl.uniform4f(U('G'),V.gp/100,V.gw/100,V.gf/100,V.gb/100);gl.uniform1f(U('ond'),0);gl.uniform1f(U('on'),0);gl.uniform1f(U('m'),0);gl.bindTexture(gl.TEXTURE_2D,g.t[0]);gl.drawArrays(gl.TRIANGLES,0,g.n);gl.uniform1f(U('ond'),1);gl.uniform1f(U('on'),1);gl.uniform1f(U('m'),mostra?1:0);gl.bindTexture(gl.TEXTURE_2D,g.t[1]);gl.drawArrays(gl.TRIANGLES,g.n,g.m)}
 const N1=(x,d)=>x.toLocaleString('it',{maximumFractionDigits:d}),DIR=['→ destra','↗ in alto a destra','↖ in alto a sinistra','← sinistra','↙ in basso a sinistra','↘ in basso a destra'];
-function agg(){for(const k in D)$(k).value=V[k];$('oel').textContent=V.el+'°';$('oa').textContent=N1(V.a,1)+'%';$('ol').textContent=N1(V.l,1)+' esag.';$('op').textContent=N1(V.p,1)+' s';$('ow').textContent=DIR[V.w][0];$('ona').textContent=N1(V.na,1)+' esag.';$('ons').textContent=N1(V.ns,0)+' esag.';for(const k of 'gdrm')$('o'+k+'i').textContent=V[k+'i']+'%';$('odp').textContent=V.dp+' esag.';$('oex').textContent=N1(V.ex,1)+'%';$('oey').textContent=N1(V.ey,1)+'%';$('oep').textContent=N1(V.ep,1)+' s';$('v').textContent=`altezza ${N1(V.a,1)}% di un esagono, lunghezza ${N1(V.l,1)} esagoni, periodo ${N1(V.p,1)} s; irregolarità ${N1(V.na,1)} su ${N1(V.ns,0)} esagoni; ellisse larga ${N1(V.ex,1)}%, alta ${N1(V.ey,1)}%, periodo ${N1(V.ep,1)} s; colori overlay: onde ${V.g1} ${V.g2} ${V.gi}%, distanza ${V.d1} ${V.d2} ${V.di}% su ${V.dp} esagoni, casuale ${V.r1} ${V.r2} ${V.ri}%, singola ${V.m1} ${V.m2} ${V.mi}%`;try{localStorage.setItem('onde4',JSON.stringify(V))}catch(e){}}
+const hx=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16));
+function sezione(){const c=$('gr'),r=Math.min(2,devicePixelRatio||1),w=c.width=Math.round(c.clientWidth*r)||600,h=c.height=Math.round(64*r),x=c.getContext('2d'),a=hx(V.g1),b=hx(V.g2);
+for(let i=0;i<w;i++){let p=i/w-.5-V.gp/100;p=p-Math.floor(p+.5);const H=V.gw/200,f=(p>0?V.gf:V.gb)/100;let t=Math.min(1,Math.max(0,(Math.abs(p)-H)/Math.max(.002,f*(.5-H))));t=1-t*t*(3-2*t);x.fillStyle=`rgb(${a.map((v,j)=>Math.round(b[j]+(v-b[j])*t))})`;x.fillRect(i,0,1,h)}
+x.strokeStyle='#fff';x.lineWidth=2*r;x.beginPath();for(let i=0;i<=w;i+=2)x.lineTo(i,h*(.5-.34*Math.cos((i/w-.5)*2*Math.PI)));x.stroke()}
+addEventListener('resize',()=>sezione());
+function agg(){for(const k in D)$(k).value=V[k];$('oel').textContent=V.el+'°';$('oa').textContent=N1(V.a,1)+'%';$('ol').textContent=N1(V.l,1)+' esag.';$('op').textContent=N1(V.p,1)+' s';$('ow').textContent=DIR[V.w][0];$('ona').textContent=N1(V.na,1)+' esag.';$('ons').textContent=N1(V.ns,0)+' esag.';for(const k of 'grm')$('o'+k+'i').textContent=V[k+'i']+'%';$('ogp').textContent=(V.gp>0?'+':'')+V.gp+'%';for(const k of['gw','gf','gb'])$('o'+k).textContent=V[k]+'%';sezione();$('oex').textContent=N1(V.ex,1)+'%';$('oey').textContent=N1(V.ey,1)+'%';$('oep').textContent=N1(V.ep,1)+' s';$('v').textContent=`altezza ${N1(V.a,1)}% di un esagono, lunghezza ${N1(V.l,1)} esagoni, periodo ${N1(V.p,1)} s; irregolarità ${N1(V.na,1)} su ${N1(V.ns,0)} esagoni; ellisse larga ${N1(V.ex,1)}%, alta ${N1(V.ey,1)}%, periodo ${N1(V.ep,1)} s; colori overlay: onde ${V.g1} ${V.g2} ${V.gi}% (posizione ${V.gp}%, piena ${V.gw}%, sfuma davanti ${V.gf}%, dietro ${V.gb}%), casuale ${V.r1} ${V.r2} ${V.ri}%, singola ${V.m1} ${V.m2} ${V.mi}%`;try{localStorage.setItem('onde5',JSON.stringify(V))}catch(e){}}
 for(const k in D)$(k).oninput=e=>{V[k]=e.target.type=='color'?e.target.value:+e.target.value;agg()};const tog=(i,f)=>$(i).onclick=e=>{const x=e.currentTarget.getAttribute('aria-pressed')!='true';e.currentTarget.setAttribute('aria-pressed',x);f(x)};
 tog('stop',x=>fermo=x);tog('ov',x=>senza=x);$('cp').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText($('v').textContent);b.textContent='Copiati'}catch(_){const g=getSelection();g.selectAllChildren($('v'));b.textContent='Selezionati: ora copia'}setTimeout(()=>b.textContent='Copia i valori',2000)};tog('col',x=>mostra=x);tog('sea',x=>stagione=x?'inverno':'estate');$('rst').onclick=()=>{V={...D};agg()};
 let y0=null;cv.onpointerdown=e=>{y0=e.clientY;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(y0==null)return;V.el=Math.max(10,Math.min(50,Math.round((V.el-(e.clientY-y0)*.15)*10)/10));y0=e.clientY;agg()};cv.onpointerup=cv.onpointercancel=()=>{y0=null;V.el=Math.round(V.el);agg()};
