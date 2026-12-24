@@ -147,7 +147,7 @@ class M:
                 g=j==i
                 if not E[i] or not g.any(): continue
                 A,t,nn,L=E[i]; d=D[g,i]; u=np.clip((X[g]-A)@t,0,L); cop=len(np.unique((u/2).astype(int)))*2/max(2,L)   # quanta parte del lato sborda
-                dd=min(2. if s.T[k][1] in('l','L','c','Z','O','X') else 8.,np.percentile(d,96)+.8)   # cupole e camini non si prendono il tetto accanto
+                dd=min(2. if s.T[k][1] in('l','L','c','Z','O','X','J') else 8.,np.percentile(d,96)+.8)   # cupole e camini non si prendono il tetto accanto
                 if cop<.16 and dd>2.5: dd=0 if cop<.08 else 2.5
                 base=muro and nn[1]>.5 and (a*A[0]+b*A[1]+c)<3
                 if base: dd=min(dd,4.5)
@@ -392,6 +392,8 @@ def compila(n,cmds,res=True):
             if hf is not None and 0<h0-hf<25 and not n.startswith('chiesa_grande'): h0=hf
             m.lathe(cx,cy,h0,pr)
         elif k in 'GAWYKHNVOZ': ricalco(m,k,[float(x) for x in c[1:]])
+        elif k=='J': # scatola sospesa: spigolo davanti x, terra sotto, sinistra, destra, y cima e fondo dello spigolo, pendenze
+            fx,g_,xl,xr,yt,yb,sl,sr=[float(x) for x in c[1:9]]; o=(m.sl,m.sr,m.o); m.sl,m.sr,m.o=sl,sr,0; m.block(fx,yb,xl,xr,yt,['f'],max(0.,g_-yb)); m.sl,m.sr,m.o=o
         elif k=='X': # scatola attaccata al muro (balconi.txt): facciata, blocco, spigolo davanti, sinistra, destra, y cima e fondo
             w,ib,fx,xl,xr,yt,yb=[float(x) for x in c[1:8]]; B_=[q for q in cmds[1:] if q[0]=='B'][int(ib)-1]; Fx,Fy=float(B_[1]),float(B_[2]); sl,sr=B_[-1]['s'] if isinstance(B_[-1],dict) else (m.sl,m.sr)
             g=Fy-sl*max(0.,Fx-xr)+sr*(xr-fx) if w<.5 else Fy-sr*(xl-Fx)+sl*(fx-xl); o=(m.sl,m.sr,m.o); m.sl,m.sr,m.o=sl,sr,0; m.block(fx,yb,xl,xr,yt,['f'],max(0.,g-yb)); m.sl,m.sr,m.o=o
