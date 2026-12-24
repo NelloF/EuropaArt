@@ -1,0 +1,133 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taglio del mare</title>
+<meta name="claude:search" content="Strumento per disegnare tagli sulle quattro tessere esagonali del mare di un gioco (estate, primavera, autunno, inverno), dare a ogni pezzo un'inclinazione e controllare che i tagli combacino con gli esagoni vicini, e vedere il mare con la visuale che si abbassa. I tagli si copiano come testo. Editor di tagli, anteprima delle onde in rilievo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b2a3f;--pan:#123a54;--ink:#eef5f2;--dim:#a9c6cf;--cut:#ff7350;--sel:#ffe08a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:14px 16px 32px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px}
+h1{font-size:32px;line-height:1.05;margin:0;grid-column:1/-1}
+h2{font-size:20px;margin:0 0 8px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}h1{font-size:27px}}
+button{font:inherit;font-weight:500;color:var(--ink);background:var(--pan);border:0;border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.r{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;align-items:center}
+canvas{display:block;width:100%;border-radius:10px}
+#ed{touch-action:none;cursor:crosshair;background:#082031}
+label{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin:10px 0}
+input[type=range]{grid-column:1/-1;width:100%;height:32px;accent-color:var(--cut)}
+output{font-weight:700;font-variant-numeric:tabular-nums}
+p{margin:8px 0;color:var(--dim)}#msg{min-height:1.5em;color:var(--sel)}
+textarea{width:100%;height:90px;background:#082031;color:var(--dim);border:0;border-radius:8px;font-size:16px;padding:8px}
+</style></head><body><main>
+<h1>Taglio del mare</h1>
+<section>
+<div class="r" id="mare"><button id="q-costa" data-k="costa">Città e battaglie di costa</button><button id="q-aperto" data-k="aperto">Battaglie navali</button></div>
+<div class="r" id="sea"></div>
+<div class="r" id="mode"></div>
+<canvas id="ed" width="851" height="934" aria-label="Tessera del mare da tagliare, con gli esagoni vicini"></canvas>
+<p id="msg" role="status"></p>
+<div class="r"><button id="undo">Annulla</button><button id="clear">Cancella tutti</button><button id="same">Usa questi tagli in tutte le stagioni</button></div>
+</section>
+<section>
+<h2>Come si vede in battaglia</h2>
+<canvas id="pv" width="1100" height="760" aria-label="Anteprima del mare con i pezzi inclinati"></canvas>
+<label for="el">Visuale<output id="elo"></output><input id="el" type="range" min="10" max="50" value="16"></label>
+<label for="inc"><span id="incl">Inclinazione di tutti i pezzi</span><output id="inco"></output><input id="inc" type="range" min="-40" max="40" value="10"></label>
+<p>Valori positivi: si alza il bordo lontano del pezzo. Negativi: si alza il bordo vicino. A 50 gradi il mare resta sempre piatto.</p>
+<div class="r"><button id="anim">Abbassa la visuale</button><button id="bord" aria-pressed="false">Mostra i bordi</button></div>
+<h2>Da mandare a Claude</h2>
+<div class="r"><button id="copy">Copia i tagli</button></div>
+<textarea id="out" readonly aria-label="Testo con i tagli"></textarea>
+</section>
+</main><script>{
+const T=/*TILES*/;
+const PX=194,PY=168,S=2,TW=PX*S,TH=PY*2*S,E=3.2,VX=-34,VY=-32,$=i=>document.getElementById(i),SEA=['estate','primavera','autunno','inverno'],HEX=[[99,2],[196,58],[196,170],[99,226],[2,170],[2,58]],KEYS={aperto:'taglio-mare-1',costa:'taglio-costa-1'};let mare='costa';
+// il disegno si ripete a ogni esagono: spostamenti verso i vicini
+const OFF=[];for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)OFF.push([PX*i+PX/2*j,PY*j]);OFF.sort((a,b)=>Math.hypot(...a)-Math.hypot(...b));
+const mv=(l,o)=>l.map(p=>[p[0]+o[0],p[1]+o[1]]),mod=(a,n)=>((a%n)+n)%n;
+let st,mode='taglia',sel=-1,cur=null,P=[],L=null,bord=false,IM={costa:{},aperto:{}},img=IM.costa;
+function carica(){st={sea:'estate',inc:10,d:{}};for(const s of SEA)st.d[s]={t:[],i:[]};
+try{const o=JSON.parse(localStorage.getItem(KEYS[mare]));if(o&&o.d){st.inc=o.inc??10;st.sea=SEA.includes(o.sea)?o.sea:'estate';for(const s of SEA)if(o.d[s])st.d[s]=o.d[s]}}catch(e){}}carica();
+const save=()=>{try{localStorage.setItem(KEYS[mare],JSON.stringify(st))}catch(e){}out()};
+const D=()=>st.d[st.sea],mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const hexPath=g=>{HEX.forEach((p,i)=>g[i?'lineTo':'moveTo'](...p));g.closePath()};
+const line=(g,l,k)=>{g.beginPath();l.forEach((p,i)=>g[i?'lineTo':'moveTo'](p[0]*k,p[1]*k));g.stroke()};
+const segNear=(p,a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*x+(p[1]-a[1])*y)/(x*x+y*y||1)));return[a[0]+x*t,a[1]+y*t]};
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+// punto piu' vicino su un taglio o su una sua copia nei vicini (skip = indice del taglio di partenza: di quello contano solo le copie)
+function near(p,cuts,skip=-1){let m=[1e9,null];cuts.forEach((l,k)=>{for(const o of OFF){if(k===skip&&!o[0]&&!o[1])continue;const c=mv(l,o);for(let i=1;i<c.length;i++){const q=segNear(p,c[i-1],c[i]),d=dist(p,q);if(d<m[0])m=[d,q,k]}}});return m}
+const inside=p=>HEX.every((a,i)=>{const b=HEX[(i+1)%6];return(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0])>=0});
+function simp(l,e){if(l.length<3)return l;let m=0,k=0;for(let i=1;i<l.length-1;i++){const d=dist(l[i],segNear(l[i],l[0],l.at(-1)));if(d>m){m=d;k=i}}return m>e?[...simp(l.slice(0,k+1),e).slice(0,-1),...simp(l.slice(k),e)]:[l[0],l.at(-1)]}
+let TX=null,RUN=[],FREE=[];
+function pezzi(){ // il mare ripetuto (due esagoni) e' un foglio che si richiude su se stesso: i pezzi passano da un esagono all'altro
+  const w=TW,h=TH,c=mk(w,h),g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,w,h);g.strokeStyle='#000';g.lineWidth=2.4;g.lineCap=g.lineJoin='round';
+  const O2=[];for(let j=-4;j<=5;j++)for(let i=-5;i<=5;i++)O2.push([PX*i+PX/2*j,PY*j]);
+  for(const l of D().t){const x0=Math.min(...l.map(p=>p[0])),x1=Math.max(...l.map(p=>p[0])),y0=Math.min(...l.map(p=>p[1])),y1=Math.max(...l.map(p=>p[1]));for(const o of O2)if(x1+o[0]>-3&&x0+o[0]<PX+3&&y1+o[1]>-3&&y0+o[1]<PY*2+3)line(g,mv(l,o),S)}
+  const a=g.getImageData(0,0,w,h).data;L=new Int32Array(w*h).fill(-1);const nb=j=>{const x=j%w,y=j/w|0;return[y*w+(x?x-1:w-1),y*w+(x<w-1?x+1:0),(y?y-1:h-1)*w+x,(y<h-1?y+1:0)*w+x]};let n=0;const q=[];
+  for(let i=0;i<w*h;i++){if(L[i]!==-1||a[i*4]<200)continue;q.length=0;q.push(i);L[i]=n;for(let k=0;k<q.length;k++)for(const m of nb(q[k]))if(L[m]===-1&&a[m*4]>=200){L[m]=n;q.push(m)}if(q.length<160)for(const j of q)L[j]=-2;else n++}
+  const pa=[...Array(n).keys()],fi=k=>pa[k]===k?k:pa[k]=fi(pa[k]);for(let y=0;y<PY*S;y+=2)for(let x=0;x<w;x+=2){const p=L[y*w+x],r=L[(y+PY*S)*w+(x+w/2)%w];if(p>=0&&r>=0)pa[fi(p)]=fi(r)}   // lo stesso pezzo nei due esagoni
+  let todo=[];for(let j=0;j<w*h;j++)if(L[j]<0)todo.push(j);
+  while(n&&todo.length){const ch=[],rest=[];for(const j of todo){const m=nb(j).find(m=>L[m]>=0);if(m!==undefined)ch.push(j,L[m]);else rest.push(j)}if(!ch.length)break;for(let k=0;k<ch.length;k+=2)L[ch[k]]=ch[k+1];todo=rest}
+  const id={};let N=0;for(let j=0;j<w*h;j++)if(L[j]>=0){const f=fi(L[j]);L[j]=id[f]??=N++}
+  P=[...Array(N)].map(()=>({s:[],v:null}));for(let y=2;y<226;y+=2)for(let x=2;x<196;x+=2)if(inside([x,y])){const k=at([x,y]);if(k>=0)P[k].s.push([x,y])}
+  {const w2=100,h2=116,G=new Int16Array(w2*h2),Q=new Int32Array(w2*h2).fill(-1);P.forEach((p,k)=>p.s.forEach(t=>Q[(t[1]/2)*w2+t[0]/2]=k));   // etichetta nel punto piu' interno del pezzo
+    for(const d of[1,-1])for(let j=0;j<w2*h2;j++){const i=d>0?j:w2*h2-1-j;if(Q[i]<0)continue;let m=d>0?999:G[i];for(const n of[i-d,i-d*w2])m=Math.min(m,Q[n]===Q[i]?G[n]+1:1);G[i]=m}
+    for(const p of P){let b=0;p.pt=[99,114];for(const t of p.s){const v=G[(t[1]/2)*w2+t[0]/2]-Math.abs(t[0]-99)*.02;if(v>b){b=v;p.pt=t}}}}
+  P.map((p,i)=>i).sort((a,b)=>P[a].pt[1]-P[b].pt[1]||P[a].pt[0]-P[b].pt[0]).forEach((o,i)=>P[o].n=i+1);
+  for(const i of D().i){const k=at([i.x,i.y]);if(k>=0)P[k].v=i.v}
+  if(sel>=P.length)sel=-1;
+  TX=mk(w,h*2);{const g=TX.getContext('2d'),m=img[st.sea];if(m)for(let j=-1;j<=4;j++)for(let i=-2;i<=2;i++)g.drawImage(m,(PX*i+(j&1?PX/2:0))*S,PY*j*S,198*S,228*S)}
+  RUN=[];for(let x=0;x<w;x+=2){const R=[],cut=[];for(let y=0;y<h;y++)if(L[y*w+x]!==L[mod(y-1,h)*w+x])cut.push(y);cut.forEach((y,i)=>R.push([L[y*w+x],y,i+1<cut.length?cut[i+1]:cut[0]+h]));RUN.push(R)}
+  FREE=[];D().t.forEach((l,k)=>{if(l.length>2&&dist(l[0],l.at(-1))<1)return;for(const p of[l[0],l.at(-1)])if(near(p,D().t,k)[0]>1.6)FREE.push(p)})}
+const at=p=>L[mod(Math.round(p[1]*S),TH)*TW+mod(Math.round(p[0]*S),TW)];
+function edit(){const g=$('ed').getContext('2d'),R=[];for(const o of OFF)R.unshift(o);g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,851,934);g.setTransform(E,0,0,E,-VX*E,-VY*E);
+  if(img[st.sea])for(const o of[...OFF].sort((a,b)=>a[1]-b[1]))g.drawImage(img[st.sea],o[0],o[1],198,228);
+  if(sel>=0&&P[sel]){const c=mk(TW,TH),q=c.getContext('2d'),im=q.createImageData(TW,TH);for(let j=0;j<L.length;j++)if(L[j]===sel){im.data[j*4]=255;im.data[j*4+1]=224;im.data[j*4+2]=138;im.data[j*4+3]=95}q.putImageData(im,0,0);for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)g.drawImage(c,PX*i,PY*2*j,PX,PY*2)}
+  g.fillStyle='#08203166';g.beginPath();g.rect(VX,VY,270,296);hexPath(g);g.fill('evenodd');
+  g.strokeStyle='#eef5f2aa';g.lineWidth=.8;g.setLineDash([4,3]);g.beginPath();hexPath(g);g.stroke();g.setLineDash([]);
+  g.lineCap=g.lineJoin='round';const A=cur?[...D().t,cur]:D().t;for(const o of R){const me=!o[0]&&!o[1];for(const[c,w]of[['#082031',me?2.7:2.2],[me?'#ff7350':'#ffb7a3',me?1.4:1]]){g.strokeStyle=c;g.lineWidth=w;A.forEach(l=>line(g,mv(l,o),1))}}
+  g.lineWidth=1.6;g.strokeStyle='#ffe08a';for(const p of FREE)for(const o of OFF){g.beginPath();g.arc(p[0]+o[0],p[1]+o[1],4.5,0,7);g.stroke()}
+  g.font='700 8px "Alegreya Sans",sans-serif';g.textAlign='center';g.textBaseline='middle';const tag=(t,x,y,c)=>{const w=g.measureText(t).width+5;g.fillStyle='#082031cc';g.fillRect(x-w/2,y-5.5,w,11);g.fillStyle=c;g.fillText(t,x,y+.4)};
+  if(P.length>1)P.forEach(p=>{const v=p.v??st.inc;tag(p.n+': '+(v>0?'+':'')+v+'°',p.pt[0],p.pt[1],p.v==null?'#eef5f2':'#ffe08a')});
+  if(!D().t.length&&!cur){tag("Trascina per fare un taglio: puoi uscire dall'esagono,",99,108,'#eef5f2');tag('la linea rientra dal lato opposto',99,120,'#eef5f2')}}
+function view(){const el=+$('el').value,r=Math.PI/180,s50=Math.sin(50*r),k0=Math.sin(el*r)/s50,f=(50-el)/40,c=$('pv'),q=c.getContext('2d'),z=1.6,hh=Math.ceil(c.height/z),hc=mk(TW,hh),g=hc.getContext('2d'),per=TH*k0,K=P.map(p=>{const v=p.v??st.inc;return[v,Math.max(.02,Math.sin((el+v*f)*r)/s50)]});
+  if(!TX)return;for(let y=0;y<hh;y+=per)g.drawImage(TX,0,0,TW,TH,0,y,TW,per+1);
+  RUN.forEach((R,i)=>{const x=i*2;for(let y=-per;y<hh+per;y+=per)for(const[l,a,b]of R){if(l<0)continue;const[v,k]=K[l],d=(b-a)*k,t=v>=0?y+b*k0-d:y+a*k0;if(t>hh||t+d<0)continue;g.drawImage(TX,x,a,2,b-a,x,t,2,d+.6);if(bord){g.fillStyle='#ff7350';g.fillRect(x,t,2,1.5)}}});
+  q.clearRect(0,0,c.width,c.height);for(let x=0;x<c.width;x+=TW*z)q.drawImage(hc,x,0,TW*z+.5,hh*z);
+  $('elo').textContent=el+'°'}
+function lab(){const p=P[sel],v=p?(p.v??st.inc):st.inc;$('incl').textContent=p?'Inclinazione del pezzo '+p.n:'Inclinazione di tutti i pezzi';$('inc').value=v;$('inco').textContent=(v>0?'+':'')+v+'°'}
+function out(){const o={};for(const s of SEA)if(st.d[s].t.length)o[s]={tagli:st.d[s].t,pezzi:st.d[s].i};$('out').value=JSON.stringify({mare,passo:[PX,PY],inclinazione:st.inc,stagioni:o})}
+function all(p=true){if(p)pezzi();edit();view();lab();document.querySelectorAll('#sea button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.sea));document.querySelectorAll('#mare button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===mare));document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===mode));save()}
+const say=t=>$('msg').textContent=t;
+$('sea').innerHTML=SEA.map(s=>`<button id="s-${s}" data-k="${s}">${s[0].toUpperCase()+s.slice(1)}</button>`).join('');
+$('mode').innerHTML=[['taglia','Taglia'],['pezzo','Scegli un pezzo'],['togli','Togli un taglio']].map(m=>`<button id="m-${m[0]}" data-k="${m[0]}">${m[1]}</button>`).join('');
+$('mare').onclick=e=>{const k=e.target.dataset.k;if(k&&k!==mare){const q=st.sea;mare=k;img=IM[k];carica();st.sea=q;sel=-1;cur=null;say('');all()}};
+$('sea').onclick=e=>{const k=e.target.dataset.k;if(k){st.sea=k;sel=-1;say('');all()}};
+$('mode').onclick=e=>{const k=e.target.dataset.k;if(k){mode=k;if(k==='taglia')sel=-1;say(k==='pezzo'?"Tocca un pezzo e cambia la sua inclinazione con il cursore":k==='togli'?'Tocca un taglio per toglierlo':'');all(false)}};
+const pos=e=>{const b=$('ed').getBoundingClientRect();return[(e.clientX-b.left)/b.width*851/E+VX,(e.clientY-b.top)/b.height*934/E+VY]};
+$('ed').onpointerdown=e=>{e.preventDefault();const p=pos(e);
+  if(mode==='pezzo'){const k=at(p);sel=k===sel?-1:k;all(false);return}
+  if(mode==='togli'){const m=near(p,D().t);if(m[0]<10){D().t.splice(m[2],1);sel=-1;all()}return}
+  try{$('ed').setPointerCapture(e.pointerId)}catch(x){}cur=[p];edit()};
+$('ed').onpointermove=e=>{if(!cur)return;for(const v of e.getCoalescedEvents?.()??[e]){const p=pos(v);if(dist(p,cur.at(-1))>1)cur.push(p)}edit()};
+const fine=()=>{if(!cur)return;let l=cur;cur=null;
+  let len=0;for(let i=1;i<l.length;i++)len+=dist(l[i],l[i-1]);if(len<8){edit();return}
+  if(dist(l[0],l.at(-1))<12&&len>40)l.push(l[0].slice());else for(const e of[0,1]){const T=[...D().t,l],m=near(e?l.at(-1):l[0],T,T.length-1);if(m[0]<13)l=e?[...l.slice(0,-1),m[1]]:[m[1],...l.slice(1)]}   // i capi vicini a un taglio, o alla copia del taglio stesso nel vicino, ci si attaccano
+  const n=P.length;D().t.push(simp(l,.6).map(p=>p.map(v=>Math.round(v*2)/2)));sel=-1;all();
+  say(FREE.length?'I cerchi gialli segnano i capi che non combaciano con niente':P.length>n?'I tagli combaciano, i pezzi sono '+P.length:'I tagli combaciano')};
+$('ed').onpointerup=fine;$('ed').onpointercancel=()=>{cur=null;edit()};
+$('undo').onclick=()=>{D().t.pop();sel=-1;say('');all()};
+let sure=0;$('clear').onclick=()=>{if(Date.now()-sure>3000){sure=Date.now();say('Tocca di nuovo per cancellare tutti i tagli di questa stagione');return}sure=0;D().t=[];D().i=[];sel=-1;say('');all()};
+$('same').onclick=()=>{const o=JSON.stringify(D());for(const s of SEA)st.d[s]=JSON.parse(o);save();say('Tagli e inclinazioni copiati nelle quattro stagioni')};
+$('el').oninput=()=>{stop();view()};
+$('inc').oninput=e=>{const v=+e.target.value,p=P[sel];if(p){p.v=v;D().i=P.filter(q=>q.v!=null).map(q=>({x:q.pt[0],y:q.pt[1],v:q.v}))}else st.inc=v;edit();view();lab();save()};
+$('bord').onclick=e=>{bord=!bord;e.target.setAttribute('aria-pressed',bord);view()};
+let an=0;const stop=()=>{cancelAnimationFrame(an);an=0;$('anim').textContent='Abbassa la visuale'};
+$('anim').onclick=()=>{if(an)return stop();$('anim').textContent='Ferma';const t0=performance.now(),go=t=>{const u=((t-t0)/6000)%1;$('el').value=30+20*Math.cos(u*2*Math.PI);view();an=requestAnimationFrame(go)};an=requestAnimationFrame(go)};
+$('copy').onclick=async()=>{out();try{await navigator.clipboard.writeText($('out').value);say('Copiato: incollalo nella chat')}catch(e){$('out').focus();$('out').select();say('Copia il testo selezionato qui sotto e incollalo nella chat')}$('copy').textContent='Copiato';setTimeout(()=>$('copy').textContent='Copia i tagli',2000)};
+for(const m in IM)for(const s of SEA){const i=new Image;i.onload=()=>{IM[m][s]=i;if(m===mare&&s===st.sea)all()};i.src=T[m][s]}
+all();document.fonts?.ready.then(edit);
+}</script></body></html>
