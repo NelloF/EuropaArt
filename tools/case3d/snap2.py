@@ -99,6 +99,10 @@ FRO={}
 for l_ in open(QUI+'/frontoni.txt'):
     l_=l_.split('#')[0].split()
     if l_: FRO.setdefault(l_[0],[]).append((int(l_[1]),[float(x) for x in l_[2:]]))
+BAL={}
+for l_ in open(QUI+'/balconi.txt'):
+    l_=l_.split('#')[0].split()
+    if l_: BAL.setdefault(l_[0],[]).append([float(x) for x in l_[1:]])
 PAL={}
 for l_ in open(QUI+'/palazzi.txt'):
     l_=l_.split('#')[0].strip()
@@ -202,6 +206,7 @@ def snap2(n,cmds):
         elif l[0]=='g': q=out[int(l[1])]; q=out[int(l[1])]=list(q); q[2]=float(q[2])+float(l[2])   # sposta in avanti (a terra) un blocco B: la cupola che ci sta sopra lo segue
         else: out[int(l[1])]=c(l[2:]) if l[0]=='=' else None
     out=[c for c in out if c is not None]
+    out+=[['X']+q for q in BAL.get(n,[])]
     for l in AGG.get(n,[]): out.append([l[0]]+[float(x) for x in l[1:]])
     return out
 if __name__=='__main__':
