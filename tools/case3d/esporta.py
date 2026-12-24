@@ -32,14 +32,15 @@ def allinea(n):   # trova scala e spostamento estate -> inverno
     return P(bp),best
 def con_statue(n,f,m,box,pri=None):   # f = nome file; toglie le statue dal disegno e aggiunge i quad
     if not box:
-        ca=rid(f)[0].astype(np.uint8) if f!=n else alpha(n); m.residui(ca); return pack(m.F if n=='mercato' else ritaglia(appoggia_a_terra(m.F,[],ca))),None
-    o,ca,qu,M_=statue.fai_statue(f,img(f),m,box,pri); o.save(TMP+f+'.png'); m.residui(ca)
+        ca=rid(f)[0].astype(np.uint8) if f!=n else alpha(n); m.residui(ca); m.F0=[list(f) for f in m.F[:m.nf]]; return pack(m.F if n=='mercato' else ritaglia(appoggia_a_terra(m.F,[],ca))),None
+    o,ca,qu,M_=statue.fai_statue(f,img(f),m,box,pri); o.save(TMP+f+'.png'); m.residui(ca); m.F0=[list(f) for f in m.F[:m.nf]]   # allargate ma non ancora ritagliate
     m.F=ritaglia(appoggia_a_terra(m.F,qu,ca))
     return pack(m.F)+[[round(float(v),2) for p in q[:4] for v in p]+[round(float(v),2) for v in q[4]] for q in qu],M_
 def fai(n):
-    box=ST.get(n); m=compila(n,S[n][1],False); out={'nome':n}; out['estate'],M_=con_statue(n,n,m,box)
+    box=ST.get(n); m=compila(n,S[n][1],False); out={'nome':n}; T0=list(m.T[:m.nf])   # l'inverno riparte dalle facce estive non ancora ritagliate (m.F0)
+    out['estate'],M_=con_statue(n,n,m,box)
     if os.path.exists(D+n+'_inverno.png'):
-        v,z=allinea(n); w=M(); w.F=[[(p[0]*v[0]+v[2],p[1]*v[1]+v[3],p[2]*v[1]) for p in f] for f in m.F[:m.nf]]; w.T=m.T[:m.nf]; w.palazzo=m.palazzo; w.nopali=m.nopali; w.piatto=n in('casa_Napoli_0','chiesa_piccola_Roma_1','chiesa_grande_me_0'); w.nf=len(w.F)
+        v,z=allinea(n); w=M(); w.F=[[(p[0]*v[0]+v[2],p[1]*v[1]+v[3],p[2]*v[1]) for p in f] for f in m.F0]; w.T=T0; w.palazzo=m.palazzo; w.nopali=m.nopali; w.assi={k:(a*v[0]+v[2],b*v[1]+v[3],[(q[0]*v[0],q[1]*v[1]+v[3]) for q in pp]) for k,(a,b,pp) in m.assi.items()}; w.nolar=m.nolar; w.pia=[(a*v[0]+v[2],b*v[1]+v[3],g*v[1]+v[3]) for a,b,g in m.pia]; w.noq=[(int(a*v[0]+v[2]),int(b*v[1]+v[3])) for a,b in m.noq]; w.piatto=n in('casa_Napoli_0','chiesa_piccola_Roma_1','chiesa_grande_me_0'); w.nf=len(w.F)
         bi=pr=None
         if box:
             G=statue.G; bi=[(a*v[0]+v[2]-1,b*v[0]+v[2]+1,c*v[1]+v[3]-2,d*v[1]+v[3]) for a,b,c,d in box]; A=np.float32([[v[0],0,v[2]*G],[0,v[1],v[3]*G]]); pr=[cv2.warpAffine(q.astype(np.uint8),A,(256*G,450*G))>0 for q in M_]

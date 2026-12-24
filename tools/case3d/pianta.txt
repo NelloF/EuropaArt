@@ -1,0 +1,5 @@
+# altezza a terra imposta a statue e pinnacoli: nome, x, y di un punto, g
+chiesa_grande_Paris_1 230 235 308
+chiesa_grande_Amsterdam_0 119 198 318
+chiesa_grande_Torino_0 81 200 349
+chiesa_grande_Torino_0 81 215 349

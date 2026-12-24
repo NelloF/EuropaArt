@@ -1,0 +1,6 @@
+# pezzi di tetto che il programma scambia per statue: nome, x, y di un pixel del pezzo
+chiesa_grande_Roma_0 118 215
+chiesa_grande_Warszawa_0 80 250
+chiesa_grande_Torino_0 57 222
+chiesa_grande_Roma_0 234 252
+chiesa_grande_Roma_0 240 275

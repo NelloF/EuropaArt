@@ -1,0 +1,7 @@
+# facce il cui contorno e' gia' quello del disegno: non si allungano (nome, numeri dei comandi contati da 1 dopo le opzioni)
+chiesa_grande_Firenze_0 5
+chiesa_grande_Torino_0 8
+chiesa_grande_Wien_0 7
+chiesa_grande_gen_0 8
+chiesa_grande_El-Djazair_0 14
+chiesa_grande_me_0 21 23

@@ -215,6 +215,7 @@ def snap2(n,cmds):
         c=lambda q:[q[0]]+[float(x) for x in q[1:]]
         if l[0]=='+': out.append(c(l[1:]))
         elif l[0]=='g': q=out[int(l[1])]; q=out[int(l[1])]=list(q); q[2]=float(q[2])+float(l[2])   # sposta in avanti (a terra) un blocco B: la cupola che ci sta sopra lo segue
+        elif l[0]=='r': q=out[int(l[1])]=list(out[int(l[1])]); q[4]=float(l[2])   # bordo destro di un blocco B (sotto le cupole: non deve spuntare dal tamburo)
         else: out[int(l[1])]=c(l[2:]) if l[0]=='=' else None
     out=[c for c in out if c is not None]
     for q in CAMI.get(n,[]):   # camini con i comignoli: corpo e vasi in due scatole (camini.txt)
@@ -223,7 +224,7 @@ def snap2(n,cmds):
         else: print('  camino non trovato',n,q[:2])
     out+=[['X']+q for q in BAL.get(n,[])]
     out+=[['D']+q for q in TET.get(n,[])]
-    for l in AGG.get(n,[]): out.append([l[0]]+[float(x) for x in l[1:]])
+    for l in AGG.get(n,[]): out.append([l[0]]+[x if x=='d' else float(x) for x in l[1:]])
     return out
 if __name__=='__main__':
     import sys,pickle; from multiprocessing import Pool; from lista import N

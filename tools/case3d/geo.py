@@ -18,7 +18,7 @@ def alpha(n):
     return a
 def area(f): return sum(f[i][0]*f[(i+1)%len(f)][1]-f[(i+1)%len(f)][0]*f[i][1] for i in range(len(f)))/2
 class M:
-    def __init__(s,sl=.5,sr=.5): s.F=[];s.piedi=False;s.palazzo=False;s.piatto=False;s.T=[];s.fac=None;s.tag=(0,'B');s.sl=sl;s.sr=sr;s.o=2.;s.storto=0.;s.muri=[];s.noretro=False;s.linguaf=False;s.nopali=False
+    def __init__(s,sl=.5,sr=.5): s.F=[];s.piedi=False;s.palazzo=False;s.piatto=False;s.T=[];s.fac=None;s.tag=(0,'B');s.sl=sl;s.sr=sr;s.o=2.;s.storto=0.;s.muri=[];s.noretro=False;s.linguaf=False;s.nopali=False;s.assi={};s.noq=[];s.nolar=();s.pia=[]
     def add(s,f,keep=False):
         f=[tuple(float(v) for v in p) for p in f]
         if keep or area(f)<-0.3: s.F.append(f); s.T.append(s.tag)
@@ -161,6 +161,7 @@ class M:
         py,px=np.nonzero(ID>=0); chi=np.zeros(lab.max()+1,int); chi[lab[py,px]]=ID[py,px]
         ys,xs=np.nonzero(un&(dist<=9)); own=chi[lab[ys,xs]]; dietro=[]
         for k in np.unique(own):
+            if s.T[k][0] in s.nolar: continue   # nolarga.txt: contorno letto sul disegno, non si tocca
             f=s.F[k]; n=len(f); P=np.array([p[:2] for p in f]); a_=area(f); sg=1 if a_>0 else -1
             X=np.stack([xs[own==k]+.5,ys[own==k]+.5],1); E=[]
             for i in range(n):
@@ -220,6 +221,7 @@ class M:
             else: sano=True
             sago=i in PUN or (len(v)>0 and w<=22 and h>1.1*max(3,min(w,base)) and ar<700 and simm(M_[y:y+h,x:x+w])>.38) or (len(v)>0 and w<=30 and ar<450 and h>.7*w and simm(M_[y:y+h,x:x+w])>.62 and x>12 and x+w<244) or (gr>=0 and all(CAM[k] for k in v) and base>=.4*w)
             if sago and (i not in PUN or h<w) and w>12 and base>=.75*w and not all(CAM[k] for k in v): sago=False   # largo e pieno alla base: tetto
+            if any(M_[max(0,q[1]-3):q[1]+4,max(0,q[0]-3):q[0]+4].any() for q in s.noq): sago=False   # noquad.txt: pezzo di tetto, non statua
             if s.piedi and ar>=55: sago=False; pes={}; gr=-1; v=v[:0]   # merci del mercato: in piedi a terra
             if fase==1 and not sago: continue
             if sago:   # croci, statue, comignoli: UN rettangolo verticale sul bounding box, giu' fino alla geometria
@@ -232,6 +234,11 @@ class M:
                 if hit:
                     if hit[0]+2<450 and SANO[ID[hit[0]+2,hit[1]]]: hit=(hit[0]+2,hit[1])
                     ff=s.F[ID[hit]]; g_=hit[0]+.5+min(max(float(PL[ID[hit]]@np.array([hit[1]+.5,hit[0]+.5,1])),min(q[2] for q in ff)),max(q[2] for q in ff)); a,b,y0,y1=xs.min()-1.,xs.max()+2.,y-1.,hit[0]+1.
+                    for cx_,cg_,pr_ in s.assi.values():   # statue sul bordo della cupola: stanno sull'asse e in piedi sul cornicione
+                        dx=abs(xm-cx_); R_=[q[1] for q in pr_ if q[0]>=dx+.5] or [min(q[1] for q in pr_ if q[0]>=max(w_[0] for w_ in pr_)-.5)]
+                        if R_ and dx>.7*pr_[0][0] and dx>7 and dx<max(w_[0] for w_ in pr_)+2 and min(R_)-16<y1<pr_[0][1]: g_=cg_; y1=max(y1,min(R_)+1.)
+                    for q in s.pia:
+                        if x-1<=q[0]<=x+w+1 and y-1<=q[1]<=y+h+1: g_=q[2]
                     s.tag=(gr,'Q'); s.add([(a,y1,g_-y1),(b,y1,g_-y1),(b,y0,g_-y0),(a,y0,g_-y0)],True); s.tag=(gr,'R'); C.append((x,y,w,h,ar)); continue
             pl=(0,-1,yb+1.) if len(v)==0 else None
             if s.piatto and w>15 and not sago and ar<.45*w*h: continue   # striscia di neve isolata: non si disegna
@@ -439,8 +446,30 @@ def ricalco(m,k,v):   # volumi ricalcati punto per punto sul disegno (vedi case/
 def appoggia(m,v,t,e,z=None):
     d,h=m.giu(v[0],v[1]); m.block(v[0],v[1]+d,*v[2:],t,h,e,z)
 NORETRO={(l.split()[0],int(l.split()[1])) for l in open(os.path.dirname(os.path.abspath(__file__))+'/noretro.txt') if l.strip() and l[0]!='#'}
+NOL={}
+for l_ in open(QUI+'/nolarga.txt'):
+    l_=l_.split('#')[0].split()
+    if l_: NOL[l_[0]]=[int(x)-1 for x in l_[1:]]
+PIA={}
+for l_ in open(QUI+'/pianta.txt'):
+    l_=l_.split('#')[0].split()
+    if l_: PIA.setdefault(l_[0],[]).append((int(l_[1]),int(l_[2]),float(l_[3])))
+NOQ={}
+for l_ in open(QUI+'/noquad.txt'):
+    l_=l_.split('#')[0].split()
+    if l_: NOQ.setdefault(l_[0],[]).append((int(l_[1]),int(l_[2])))
 def compila(n,cmds,res=True):
     op=dict(v.split('=') for v in cmds[0]); s=float(op.get('s',.5)); m=M(float(op.get('l',s)),float(op.get('r',s))); m.o=float(op.get('o',2))
+    if n.startswith('chiesa_grande'):   # l'angolo di una falda che cade sull'angolo di una parete ne prende l'altezza: niente fessure sotto la gronda
+        PY=[(c[j],c[j+1],c[2]+(c[4]-c[2])*(c[j]-c[1])/(c[3]-c[1])) for c in cmds[1:] if c[0]=='Y' and abs(c[3]-c[1])>1 for j in range(5,len(c)-1,2)]; Q=[]
+        for c in cmds:
+            if c and c[0]=='W':
+                c=list(c)
+                for j in range(1,len(c)-2,3):
+                    for x,y,g_ in PY:
+                        if abs(x-c[j])<1. and abs(y-c[j+1])<1. and g_-y>25 and abs(g_-c[j+2])<9: c[j+2]=g_; break
+            Q.append(c)
+        cmds=Q
     for ic,c in enumerate(cmds[1:]):
         k=c[0]; m.tag=(ic,k)
         if k in('B','T'):
@@ -464,6 +493,9 @@ def compila(n,cmds,res=True):
             if d: pr=[(pr[0][0],cy+d)]+pr; cy+=d   # il tamburo scende fino al tetto
             hf=m.quota(cx,pr[0][1]+.5*pr[0][0]) if k=='l' and pr[0][0]>12 else None   # il piede davanti tocca il tetto: il tamburo non resta sospeso
             if hf is not None and 0<h0-hf<25 and not n.startswith('chiesa_grande'): h0=hf
+            if n.startswith('chiesa_grande') and k=='l':
+                m.assi[ic]=(cx,cy+h0,pr[:])
+                if pr[0][0]>20: q_=min(26.,h0); pr=[(pr[0][0],cy+q_)]+pr; m.lathe(cx,cy+q_,h0-q_,pr); continue   # il tamburo prosegue sotto il tetto: niente buchi al piede
             m.lathe(cx,cy,h0,pr)
         elif k in 'GAWYKHNVOZ': ricalco(m,k,[float(x) for x in c[1:]])
         elif k=='J': # scatola sospesa: spigolo davanti x, terra sotto, sinistra, destra, y cima e fondo dello spigolo, pendenze
@@ -496,5 +528,6 @@ def compila(n,cmds,res=True):
                 if p[0][2]<1 and p[1][2]<1 and min(p[2][2],p[3][2])>12 and abs(p[0][0]-p[3][0])<.6 and abs(p[1][0]-p[2][0])<.6: m.F[i]=p[:2]+[(q[0],q[1]-2.5,q[2]+2.5) for q in p[2:]]; break
     m.nf=len(m.F)
     m.piedi=n=='mercato'; m.palazzo=n.startswith('palazzo'); m.nopali=n in('case_Firenze_0','case_Wien_1','case_Stockholm_0')
+    m.noq=NOQ.get(n,[]); m.nolar=NOL.get(n,()); m.pia=PIA.get(n,[])
     if res: m.residui(alpha(n))
     return m

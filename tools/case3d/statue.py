@@ -89,6 +89,8 @@ def fai_statue(n,img,m,box,priors=None):
                 if 0<=xm+dx<256 and ID[q,xm+dx]>=0: hh=q+.5+float(PL[ID[q,xm+dx]]@np.array([xm+dx+.5,q+.5,1])); break
             if hh is not None: break
         if hh is None: hh=yb
+        for q in getattr(m,'pia',[]):   # pianta.txt: altezza a terra imposta
+            if b[0]-1<=q[0]<=b[1]+1 and b[2]-1<=q[1]<=b[3]+1: hh=q[2]-1.2
         hh+=1.2; X0,X1,Y0,Y1=x0/G,x1/G,y0/G,y1/G   # un soffio davanti, per non sfarfallare col tetto
         quad.append([[X0,Y1,hh-Y1],[X1,Y1,hh-Y1],[X1,Y0,hh-Y0],[X0,Y0,hh-Y0],[u/G-X0,v/G-Y0]])
     o=Image.fromarray(base).resize(img.size,Image.LANCZOS) if w0!=256*G else Image.fromarray(base)
