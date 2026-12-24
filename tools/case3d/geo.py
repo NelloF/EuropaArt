@@ -18,7 +18,7 @@ def alpha(n):
     return a
 def area(f): return sum(f[i][0]*f[(i+1)%len(f)][1]-f[(i+1)%len(f)][0]*f[i][1] for i in range(len(f)))/2
 class M:
-    def __init__(s,sl=.5,sr=.5): s.F=[];s.piedi=False;s.palazzo=False;s.piatto=False;s.T=[];s.fac=None;s.tag=(0,'B');s.sl=sl;s.sr=sr;s.o=2.
+    def __init__(s,sl=.5,sr=.5): s.F=[];s.piedi=False;s.palazzo=False;s.piatto=False;s.T=[];s.fac=None;s.tag=(0,'B');s.sl=sl;s.sr=sr;s.o=2.;s.storto=0.;s.muri=[];s.noretro=False;s.linguaf=False;s.nopali=False
     def add(s,f,keep=False):
         f=[tuple(float(v) for v in p) for p in f]
         if keep or area(f)<-0.3: s.F.append(f); s.T.append(s.tag)
@@ -44,6 +44,14 @@ class M:
                 h=s.quota(x+dx,y+d)
                 if h is not None: return h+d
         return 0.
+    def piana(s,a,b,c,p,cap=9.):   # falda piana: quota di p perche' stia nel piano di a,b,c (il colmo puo' pendere al piu' di cap)
+        d=(b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1])
+        if abs(d)<40: return p
+        u=((p[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(p[1]-a[1]))/d; v=((b[0]-a[0])*(p[1]-a[1])-(p[0]-a[0])*(b[1]-a[1]))/d; h=a[2]+u*(b[2]-a[2])+v*(c[2]-a[2])-p[2]
+        s.storto+=max(0.,abs(h)-3.); return (p[0],p[1],p[2]+max(-cap,min(cap,h)))
+    def retro(s,L,A,Z,b):   # falda dietro il colmo, piana quanto si puo'; noretro.txt elenca i casi in cui sporgerebbe come un'asse sospesa
+        if s.noretro: return None
+        t=s.storto; q=s.piana(L,A,Z,b,25.); s.storto=t; return q
     # blocco: spigolo davanti a terra (fx,fy), x dei due spigoli laterali, y della gronda davanti, tetto
     def block(s,fx,fy,xl,xr,ye,roof,h0=0.,e=(0,0,0),z=None):   # z: spostamenti trovati da snap2 (colmo in fondo, vertici alti delle mansarde)
         z=list(z or [])+[0]*8; mv=lambda p,i:(p[0]+z[i],p[1]+z[i+1],p[2])
@@ -63,13 +71,14 @@ class M:
             pz=a[1] if len(a)>1 else 0
             if k=='gl':
                 m=mid((xl,ye-ly+dl,hl),(fx,ye,hw)); A=up((m[0]+z[2],m[1],m[2]),a[0]); v=(B[0]-L[0],B[1]-L[1]); Z=(A[0]+v[0],A[1]+v[1]+dz,A[2]+(hR-hw if k=='gl' else hl-hw)-dz)
-                s.add(wr); s.add(wl); s.facciata((xl,ye-ly+dl,hl),(fx,ye,hw),A,pz,a[2] if len(a)>2 else None)
-                Z=mv(Z,0); s.add([F,R,Z,A]); s.add([L,A,Z,mv(B,3)])
+                s.muri+=[tuple(wr[2][:2]),tuple(wr[3][:2])]; s.add(wr); s.add(wl); s.facciata((xl,ye-ly+dl,hl),(fx,ye,hw),A,pz,a[2] if len(a)>2 else None)
+                Z=s.piana(F,R,A,mv(Z,0)); B=s.retro(L,A,Z,mv(B,3)); s.add([F,R,Z,A]); s.add([L,A,Z,B]) if B else None
             else:
                 m=mid((fx,ye,hw),(xr,ye-ry+dr,hR)); A=up((m[0]+z[2],m[1],m[2]),a[0]); v=(B[0]-R[0],B[1]-R[1]); Z=(A[0]+v[0],A[1]+v[1]+dz,A[2]+(hR-hw if k=='gl' else hl-hw)-dz)
-                s.add(wl); s.add(wr); s.facciata((fx,ye,hw),(xr,ye-ry+dr,hR),A,pz,a[2] if len(a)>2 else None)
-                Z=mv(Z,0); s.add([L,F,A,Z]); s.add([R,mv(B,3),Z,A])
+                s.muri+=[tuple(wl[2][:2]),tuple(wl[3][:2])]; s.add(wl); s.add(wr); s.facciata((fx,ye,hw),(xr,ye-ry+dr,hR),A,pz,a[2] if len(a)>2 else None)
+                Z=s.piana(L,F,A,mv(Z,0)); B=s.retro(R,A,Z,mv(B,3)); s.add([L,F,A,Z]); s.add([R,B,Z,A]) if B else None
             return
+        if k!='f' or s.linguaf: s.muri+=[tuple(wl[2][:2]),tuple(wl[3][:2]),tuple(wr[2][:2])]
         s.add(wl); s.add(wr)
         if k=='f': s.add([L,F,R,B])
         elif k=='p':
@@ -78,17 +87,20 @@ class M:
         elif k=='h':             # padiglione: estremi del colmo x1 y1 x2 y2 (pixel)
             x1,y1,x2,y2=a; hr=cen[2]+cen[1]-(y1+y2)/2; P1=(x1,y1,hr);P2=(x2,y2,hr)
             if y1<=y2: # colmo che scende a destra: parallelo al muro sinistro
+                P1=s.piana(L,F,P2,P1); B=s.piana(P1,P2,R,B,12.)
                 s.add([L,F,P2,P1]);s.add([F,R,P2]);s.add([R,B,P1,P2]);s.add([B,L,P1])
             else:      # colmo che sale a destra: parallelo al muro destro
+                P2=s.piana(F,R,P1,P2); B=s.piana(L,P1,P2,B,12.)
                 s.add([L,F,P1]);s.add([F,R,P2,P1]);s.add([R,B,P2]);s.add([B,L,P1,P2])
         elif k=='q':             # padiglione tronco: i quattro angoli del piano in cima (sinistra, davanti, destra, dietro)
             hr=cen[2]+cen[1]-(a[1]+a[3]+a[5]+a[7])/4; l,f,r,b=[(a[i],a[i+1],hr) for i in(0,2,4,6)]
+            l=s.piana(L,F,f,l); r=s.piana(F,R,f,r); b=s.piana(l,f,r,b)
             for p,q,q2,p2 in((L,F,f,l),(F,R,r,f),(R,B,b,r),(B,L,l,b)): s.add([p,q,q2,p2])
             s.add([l,f,r,b])
         elif k in('m','mp','mf'):     # mansarda: rientro t, y dello spigolo davanti in alto, (vertice)
             t=a[0]; f=mid(F,cen,t); dh=f[1]-a[1]; T=[]
             for p in(L,F,R,B): q=mid(p,cen,t); T.append((q[0],q[1]-dh,q[2]+dh))
-            l,f,r,b=[mv(p,2*i) for i,p in enumerate(T)]
+            l,f,r,b=[mv(p,2*i) for i,p in enumerate(T)]; l=s.piana(L,F,f,l); r=s.piana(F,R,f,r); b=s.piana(l,f,r,b)
             for p,q,q2,p2 in((L,F,f,l),(F,R,r,f),(R,B,b,r),(B,L,l,b)): s.add([p,q,q2,p2])
             if k=='mp' and len(a)>2:
                 c=mid(l,r); A=up(c,a[2])
@@ -98,6 +110,17 @@ class M:
             dh=a[0]; R2=(R[0],R[1]-dh,R[2]+dh);B2=(B[0],B[1]-dh,B[2]+dh); s.add([L,F,R2,B2]); s.add([F,(R[0]-o,R[1],R[2]),R2])
         elif k=='sr':
             dh=a[0]; L2=(L[0],L[1]-dh,L[2]+dh);B2=(B[0],B[1]-dh,B[2]+dh); s.add([F,R,B2,L2]); s.add([(L[0]+o,L[1],L[2]),F,L2])
+    def camino(s,x,y,w,yt):   # ogni spigolo scende finche' tocca la falda: la base segue il tetto
+        d,h=s.giu(x,y); fy=y+d; Q=[]
+        for px,py in((x-w/2,fy-w/2*s.sl),(x,fy),(x+w/2,fy-w/2*s.sr)):
+            t=0
+            if px!=x:
+                for i in range(41):
+                    z=s.quota(px,py+i)
+                    if z is not None and z>=h-i-.3: t=i; break
+            Q.append((px,py+t,h-t))
+        T=[(p[0],py-(fy-yt),h+fy-yt) for p,py in zip(Q,(fy-w/2*s.sl,fy,fy-w/2*s.sr))]
+        s.add([Q[0],Q[1],T[1],T[0]]); s.add([Q[1],Q[2],T[2],T[1]]); s.add([T[0],T[1],T[2],(T[0][0]+T[2][0]-T[1][0],T[0][1]+T[2][1]-T[1][1],T[0][2])])
     def facciata(s,a,b,A,pz,sp=None):
         if s.fac:   # profilo vero (gradoni, volute): strisce verticali sul piano del muro
             H=lambda x,y:(x,y,a[2]+(b[2]-a[2])*(x-a[0])/(b[0]-a[0])+a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])-y); G=lambda x:H(x,a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])+1.2);   # la base entra un filo nel muro: niente fessure
@@ -165,7 +188,7 @@ class M:
                     z=C_-A; r=(z[0]*t2[1]-z[1]*t2[0])/den; v=A+t*r; 
                     if np.hypot(*(v-v0))<=2.6*m+.5: V.append((v,i)); continue
                 V.append((v0+nn*off[p],i)); V.append((v0+n2*off[i],i))     # spigolo troppo acuto: smussato
-            s.F[k]=[(float(x),float(y),float(min(hmax+6,max(hmin-6,f[i][2]+a*(x-P[i][0])+b*(y-P[i][1]))))) for (x,y),i in V]   # ogni vertice parte dalla sua altezza: le falde storte restano attaccate al muro
+            s.F[k]=[(float(x),float(y),float(min(hmax+6,max(hmin-6,f[i][2]+(a*(x-P[i][0])+b*(y-P[i][1]) if muro else max(-3.,min(3.,a*(x-P[i][0])+b*(y-P[i][1])))))))) for (x,y),i in V]   # ogni vertice parte dalla sua altezza: le falde storte restano attaccate al muro
         for f,t in dietro: s.F.append([tuple(map(float,p)) for p in f]); s.T.append((t[0],'D'))
     def pezzi(s,al,fase,minp=6):
         m=np.zeros(al.shape,np.uint8)
@@ -201,6 +224,7 @@ class M:
                     for dx in(0,-1,1,-3,3):
                         if 0<=xm+dx<256 and SANO[ID[q_,xm+dx]]: hit=(q_,xm+dx); break
                     if hit: break
+                if s.nopali and h>2.5*w: continue   # striscia di tetto fra due case: diventerebbe un palo
                 if hit:
                     if hit[0]+2<450 and SANO[ID[hit[0]+2,hit[1]]]: hit=(hit[0]+2,hit[1])
                     ff=s.F[ID[hit]]; g_=hit[0]+.5+min(max(float(PL[ID[hit]]@np.array([hit[1]+.5,hit[0]+.5,1])),min(q[2] for q in ff)),max(q[2] for q in ff)); a,b,y0,y1=xs.min()-1.,xs.max()+2.,y-1.,hit[0]+1.
@@ -397,6 +421,9 @@ def ricalco(m,k,v):   # volumi ricalcati punto per punto sul disegno (vedi case/
         F_([l,f,q(f),q(l)]); F_([f,r,q(r),q(f)])
         if k=='H': F_([l,f,r,b]); return
         w=v[7:]; w=w if len(w)>2 else w*2; hr=h+(ly+ry)/2-(w[1]+w[3])/2; p1=(w[0],w[1],hr);p2=(w[2],w[3],hr)
+        if p1!=p2:
+            if w[1]>w[3]: p2=m.piana(f,r,p1,p2); b=m.piana(l,p1,p2,b,12.)
+            else: p1=m.piana(l,f,p2,p1); b=m.piana(p1,p2,r,b,12.)
         L_=[[l,f,p1],[f,r,p2,p1],[r,b,p2],[b,l,p1,p2]] if w[1]>w[3] else [[l,f,p2,p1],[f,r,p2],[r,b,p1,p2],[b,l,p1]]
         for t in L_:
             t=[p for i,p in enumerate(t) if i==0 or p!=t[i-1]]
@@ -407,6 +434,7 @@ def ricalco(m,k,v):   # volumi ricalcati punto per punto sul disegno (vedi case/
             F_([(*a,h),(*b,h),(b[0],b[1]+h,0.),(a[0],a[1]+h,0.)]); m.add([(*a,h),(*b,h),ap])
 def appoggia(m,v,t,e,z=None):
     d,h=m.giu(v[0],v[1]); m.block(v[0],v[1]+d,*v[2:],t,h,e,z)
+NORETRO={(l.split()[0],int(l.split()[1])) for l in open(os.path.dirname(os.path.abspath(__file__))+'/noretro.txt') if l.strip() and l[0]!='#'}
 def compila(n,cmds,res=True):
     op=dict(v.split('=') for v in cmds[0]); s=float(op.get('s',.5)); m=M(float(op.get('l',s)),float(op.get('r',s))); m.o=float(op.get('o',2))
     for ic,c in enumerate(cmds[1:]):
@@ -416,9 +444,11 @@ def compila(n,cmds,res=True):
             e=(0,0,0); z=None
             if isinstance(c[-1],dict): m.sl,m.sr=c[-1]['s']; e=c[-1].get('e',e); z=c[-1].get('z'); c=c[:-1]
             m.fac=d_.get('f') if (d_:=cmds[1+ic][-1]) and isinstance(d_,dict) else None
+            m.noretro=(n,ic) in NORETRO
+            m.linguaf=n in('palazzo_me_0','chiesa_piccola_El-Djazair_1')
             v=[float(x) for x in c[1:6]]; m.block(*v,c[6:],0.,e,z) if k!='T' else appoggia(m,v,c[6:],e,z); m.fac=None; m.sl,m.sr=sl,sr
         elif k=='c':
-            x,y,w,yt=map(float,c[1:5]); o=m.o; m.o=0; d,h=m.giu(x,y); m.block(x,y+d,x-w/2,x+w/2,yt,['f'],h); m.o=o
+            x,y,w,yt=map(float,c[1:5]); o=m.o; m.o=0; m.camino(x,y,w,yt); m.o=o
         elif k in('l','L'):
             cx,cy=float(c[1]),float(c[2]); d,h0=m.giu(cx,cy) if k=='l' else (0,0.); pr=[];i=3
             while i<len(c):
@@ -451,7 +481,14 @@ def compila(n,cmds,res=True):
         elif k=='P': # poligono libero: x y gy  (gy = pixel a terra sotto al punto)
             v=[float(x) for x in c[1:]]; m.add([(v[i],v[i+1],v[i+2]-v[i+1]) for i in range(0,len(v),3)],True)
         else: raise ValueError(c)
+    Q_={(round(x,3),round(y,3)) for x,y in m.muri}   # i muri si infilano di un filo sotto la gronda: niente fessure abbassando la vista
+    for i,(f,t) in enumerate(zip(m.F,m.T)):
+        if t[1] in 'BT' and len(f)==4 and all((round(f[j][0],3),round(f[j][1],3)) in Q_ for j in(2,3)) and f[0][2]<f[3][2]-3 and abs(f[0][0]-f[3][0])<.01: m.F[i]=f[:2]+[(p[0],p[1]-2.5,p[2]+2.5) for p in f[2:]]
+        elif t[1] in 'WKGA' and len(f)==4:   # lo stesso per i muri ricalcati
+            for j in range(4):
+                p=[f[(j+q)%4] for q in range(4)]
+                if p[0][2]<1 and p[1][2]<1 and min(p[2][2],p[3][2])>12 and abs(p[0][0]-p[3][0])<.6 and abs(p[1][0]-p[2][0])<.6: m.F[i]=p[:2]+[(q[0],q[1]-2.5,q[2]+2.5) for q in p[2:]]; break
     m.nf=len(m.F)
-    m.piedi=n=='mercato'; m.palazzo=n.startswith('palazzo')
+    m.piedi=n=='mercato'; m.palazzo=n.startswith('palazzo'); m.nopali=n in('case_Firenze_0','case_Wien_1','case_Stockholm_0')
     if res: m.residui(alpha(n))
     return m

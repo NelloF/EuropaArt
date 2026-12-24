@@ -38,7 +38,7 @@ def con_statue(n,f,m,box,pri=None):   # f = nome file; toglie le statue dal dise
 def fai(n):
     box=ST.get(n); m=compila(n,S[n][1],False); out={'nome':n}; out['estate'],M_=con_statue(n,n,m,box)
     if os.path.exists(D+n+'_inverno.png'):
-        v,z=allinea(n); w=M(); w.F=[[(p[0]*v[0]+v[2],p[1]*v[1]+v[3],p[2]*v[1]) for p in f] for f in m.F[:m.nf]]; w.T=m.T[:m.nf]; w.palazzo=m.palazzo; w.piatto=n in('casa_Napoli_0','chiesa_piccola_Roma_1','chiesa_grande_me_0'); w.nf=len(w.F)
+        v,z=allinea(n); w=M(); w.F=[[(p[0]*v[0]+v[2],p[1]*v[1]+v[3],p[2]*v[1]) for p in f] for f in m.F[:m.nf]]; w.T=m.T[:m.nf]; w.palazzo=m.palazzo; w.nopali=m.nopali; w.piatto=n in('casa_Napoli_0','chiesa_piccola_Roma_1','chiesa_grande_me_0'); w.nf=len(w.F)
         bi=pr=None
         if box:
             G=statue.G; bi=[(a*v[0]+v[2]-1,b*v[0]+v[2]+1,c*v[1]+v[3]-2,d*v[1]+v[3]) for a,b,c,d in box]; A=np.float32([[v[0],0,v[2]*G],[0,v[1],v[3]*G]]); pr=[cv2.warpAffine(q.astype(np.uint8),A,(256*G,450*G))>0 for q in M_]

@@ -157,6 +157,7 @@ def snap2(n,cmds):
         if not(k in 'cI' or t in('gl','gr','m','mp','p')): continue
         altri=[q for j,q in enumerate(out) if j!=i]; m0=compila(n,altri,False); H=hmap(m0.F) if m0.F else np.full((450,256),-1e9,np.float32); cop=rast(m0.F); sotto=compila(n,out[:i],False)
         ha=isinstance(c[-1],dict); d=dict(c[-1]) if ha else {'s':S0}; base=c[:-1] if ha else c
+        ST=[0.]
         def facce(v):
             m=M(*S0); m.o=o
             if k=='c':
@@ -166,7 +167,7 @@ def snap2(n,cmds):
                 m.sl,m.sr=d['s']; a=[float(x) for x in base[1:6]]; e=d.get('e',(0,0,0))
                 if k=='B': m.block(*a,base[6:],0.,e,v)
                 else: dd,h=sotto.giu(a[0],a[1]); m.block(a[0],a[1]+dd,*a[2:],base[6:],h,e,v)
-            return m.F
+            ST[0]=m.storto; return m.F
         if k=='c': v0=[float(x) for x in base[1:5]]; sg=[1,1,1,1]; pen=[7,7,5,8]
         elif k=='I': v0=[0.]*18; sg=[1]*4+[.5]*2+[1]*10+[1]*2; pen=[25]*4+[5]*2+[20]*10+[9]*2
         elif t in('gl','gr'): v0=[0.]*5; sg=[2,1.5,.7,2,2]; pen=[90,55,6,150,150]
@@ -174,11 +175,11 @@ def snap2(n,cmds):
         else: v0=[0.]*8; sg=[1.5]*8; pen=[30]*8
         def val(v):
             if k=='c' and v[2]<5: return -9
-            try: F=facce(v)
+            try: ST[0]=0.; F=facce(v)
             except Exception: return -9
             if not F: return -9
             r=rast(F); a=area0; fuori=(r&~al2).sum(); nuovo=(r&al&~cop).sum()
-            return score(F,G,H)*(1. if k!='I' else 1.5)-1.6*fuori/a+1.6*nuovo/a-.05*sum(((x-y)/p)**2 for x,y,p in zip(v,v0,pen))
+            return score(F,G,H)*(1. if k!='I' else 1.5)-1.6*fuori/a+1.6*nuovo/a-.05*sum(((x-y)/p)**2 for x,y,p in zip(v,v0,pen))-.04*min(3.,ST[0]/8)**2
         area0=max(60,rast(facce(v0)).sum()); v=v0[:]; b0=val(v)
         if t in('gl','gr'):   # prima lungo il colmo: di solito e' piu' corto
             q=facce(v)[-1]; (Z_,A_)=(q[2],q[1]) if t=='gl' else (q[2],q[3]); u=np.array([Z_[0]-A_[0],Z_[1]-A_[1]]); best=(b0,v)
