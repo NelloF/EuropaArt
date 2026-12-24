@@ -18,7 +18,7 @@ def alpha(n):
     return a
 def area(f): return sum(f[i][0]*f[(i+1)%len(f)][1]-f[(i+1)%len(f)][0]*f[i][1] for i in range(len(f)))/2
 class M:
-    def __init__(s,sl=.5,sr=.5): s.F=[];s.piedi=False;s.palazzo=False;s.piatto=False;s.T=[];s.tag=(0,'B');s.sl=sl;s.sr=sr;s.o=2.
+    def __init__(s,sl=.5,sr=.5): s.F=[];s.piedi=False;s.palazzo=False;s.piatto=False;s.T=[];s.fac=None;s.tag=(0,'B');s.sl=sl;s.sr=sr;s.o=2.
     def add(s,f,keep=False):
         f=[tuple(float(v) for v in p) for p in f]
         if keep or area(f)<-0.3: s.F.append(f); s.T.append(s.tag)
@@ -99,6 +99,12 @@ class M:
         elif k=='sr':
             dh=a[0]; L2=(L[0],L[1]-dh,L[2]+dh);B2=(B[0],B[1]-dh,B[2]+dh); s.add([F,R,B2,L2]); s.add([(L[0]+o,L[1],L[2]),F,L2])
     def facciata(s,a,b,A,pz,sp=None):
+        if s.fac:   # profilo vero (gradoni, volute): strisce verticali sul piano del muro
+            H=lambda x,y:(x,y,a[2]+(b[2]-a[2])*(x-a[0])/(b[0]-a[0])+a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])-y); G=lambda x:H(x,a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])+1.2);   # la base entra un filo nel muro: niente fessure
+            t_=s.tag; s.tag=(t_[0],'Z'); f_=s.fac
+            for (x0,y0),(x1,y1) in zip(f_,f_[1:]):
+                if x1-x0>.3: s.add([G(x0),G(x1),H(x1,min(y1,G(x1)[1])),H(x0,min(y0,G(x0)[1]))])
+            s.tag=t_; return
         if pz<=0 or pz>=A[1]: s.add([a,b,A]); return
         pz=A[1]-pz; sd=pz*.3 if sp is None else ye_(a,b)-sp   # facciata piu' alta del tetto (gradoni, volute): cima a pz, spalle a sd
         t=.2; w=[(1-t)*A[i]+t*a[i] for i in range(3)]; e=[(1-t)*A[i]+t*b[i] for i in range(3)]
@@ -371,7 +377,8 @@ def compila(n,cmds,res=True):
             sl,sr=m.sl,m.sr
             e=(0,0,0); z=None
             if isinstance(c[-1],dict): m.sl,m.sr=c[-1]['s']; e=c[-1].get('e',e); z=c[-1].get('z'); c=c[:-1]
-            v=[float(x) for x in c[1:6]]; m.block(*v,c[6:],0.,e,z) if k!='T' else appoggia(m,v,c[6:],e,z); m.sl,m.sr=sl,sr
+            m.fac=d_.get('f') if (d_:=cmds[1+ic][-1]) and isinstance(d_,dict) else None
+            v=[float(x) for x in c[1:6]]; m.block(*v,c[6:],0.,e,z) if k!='T' else appoggia(m,v,c[6:],e,z); m.fac=None; m.sl,m.sr=sl,sr
         elif k=='c':
             x,y,w,yt=map(float,c[1:5]); o=m.o; m.o=0; d,h=m.giu(x,y); m.block(x,y+d,x-w/2,x+w/2,yt,['f'],h); m.o=o
         elif k in('l','L'):
@@ -382,7 +389,7 @@ def compila(n,cmds,res=True):
                 else: pr.append((float(c[i]),float(c[i+1]))); i+=2
             if d: pr=[(pr[0][0],cy+d)]+pr; cy+=d   # il tamburo scende fino al tetto
             hf=m.quota(cx,pr[0][1]+.5*pr[0][0]) if k=='l' and pr[0][0]>12 else None   # il piede davanti tocca il tetto: il tamburo non resta sospeso
-            if hf is not None and 0<h0-hf<25: h0=hf
+            if hf is not None and 0<h0-hf<25 and not n.startswith('chiesa_grande'): h0=hf
             m.lathe(cx,cy,h0,pr)
         elif k in 'GAWYKHNVOZ': ricalco(m,k,[float(x) for x in c[1:]])
         elif k=='I': # isolato esagonale con cortile: base, gronda, colmo davanti, colmo ai lati, colmo dietro

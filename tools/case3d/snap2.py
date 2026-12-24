@@ -95,6 +95,10 @@ for l_ in open(QUI+'/correzioni.txt'):
     l_=l_.split('#')[0].split()
     if l_ and l_[0][0]=='@': k_=COR.setdefault(l_[0][1:],[])
     elif l_: k_.append(l_)
+FRO={}
+for l_ in open(QUI+'/frontoni.txt'):
+    l_=l_.split('#')[0].split()
+    if l_: FRO.setdefault(l_[0],[]).append((int(l_[1]),[float(x) for x in l_[2:]]))
 PAL={}
 for l_ in open(QUI+'/palazzi.txt'):
     l_=l_.split('#')[0].strip()
@@ -189,10 +193,13 @@ def snap2(n,cmds):
         if b<b0+.004: continue
         if k=='c': out[i]=['c']+[round(x,2) for x in v]
         else: d['z']=[round(x,2) for x in v]; out[i]=base+[d]
+    for i,p in FRO.get(n,[]):
+        c=out[i]; f=[[p[j],p[j+1]] for j in range(0,len(p),2)]; out[i]=c[:-1]+[dict(c[-1],f=f)] if isinstance(c[-1],dict) else c+[dict(s=S0,f=f)]
     out=palazzo(n,out)
     for l in COR.get(n,[]):
         c=lambda q:[q[0]]+[float(x) for x in q[1:]]
         if l[0]=='+': out.append(c(l[1:]))
+        elif l[0]=='g': q=out[int(l[1])]; q=out[int(l[1])]=list(q); q[2]=float(q[2])+float(l[2])   # sposta in avanti (a terra) un blocco B: la cupola che ci sta sopra lo segue
         else: out[int(l[1])]=c(l[2:]) if l[0]=='=' else None
     out=[c for c in out if c is not None]
     for l in AGG.get(n,[]): out.append([l[0]]+[float(x) for x in l[1:]])

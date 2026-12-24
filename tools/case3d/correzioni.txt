@@ -20,3 +20,30 @@
 + W 75 213 352 81.6 213 352 81.6 203 352 75 203 352
 @chiesa_piccola_El-Djazair_0
 + W 127 165.5 258.5 137 163 264 189.5 193 294.5 189.5 219 294.5 165 200 280 150 182 271.5 127 172 258.5
+# cupole delle chiese grandi: il blocco che le regge sta sull'asse della navata (g N pixel in avanti)
+@chiesa_grande_Warszawa_0
+g 3 52
+@chiesa_grande_Paris_0
+g 3 36
+@chiesa_grande_Napoli_0
+g 3 34
+@chiesa_grande_Lisboa_0
+g 3 34
+@chiesa_grande_Stockholm_0
+g 3 27
+@chiesa_grande_London_0
+g 3 22
+@chiesa_grande_Venezia_0
+g 3 28
+@chiesa_grande_Wien_0
+g 3 25
+@chiesa_grande_Paris_1
+g 3 20
+@chiesa_grande_gen_0
+g 3 16
+@chiesa_grande_Berlin_0
+g 3 12
+@chiesa_grande_Torino_0
+g 3 15
+@chiesa_grande_Madrid_0
+g 3 13
