@@ -147,7 +147,7 @@ class M:
                 g=j==i
                 if not E[i] or not g.any(): continue
                 A,t,nn,L=E[i]; d=D[g,i]; u=np.clip((X[g]-A)@t,0,L); cop=len(np.unique((u/2).astype(int)))*2/max(2,L)   # quanta parte del lato sborda
-                dd=min(2. if s.T[k][1] in('l','L','c','Z','O','X','J') else 8.,np.percentile(d,96)+.8)   # cupole e camini non si prendono il tetto accanto
+                dd=min(2. if s.T[k][1] in('l','L','c','Z','O','X','J','D') else 8.,np.percentile(d,96)+.8)   # cupole e camini non si prendono il tetto accanto
                 if cop<.16 and dd>2.5: dd=0 if cop<.08 else 2.5
                 base=muro and nn[1]>.5 and (a*A[0]+b*A[1]+c)<3
                 if base: dd=min(dd,4.5)
@@ -324,6 +324,44 @@ def conv(c,X,Y,W):
     if k=='I': return [k]+[Y(v) for v in c[1:6]]+[float(v) for v in c[6:]]
     if k=='P': return [k]+[(X,Y,Y)[i%3](v) for i,v in enumerate(c[1:])]
     raise ValueError(c)
+def tettuccio(m,cmds,v):   # corpo con tettuccio a due falde che si infila nel tetto (tettucci.txt): abbaini e corpi centrali dei palazzi
+    tipo,lato,ib=v[0],int(v[1]),int(v[2]); xl,yl,xr,yr,el,er,xa,ya=map(float,v[3:11]); pf=[float(x) for x in v[11:]]
+    Fq=[f for f,t in zip(m.F,m.T) if t[1] not in 'clLOSDPX']; Q=type('Q',(),{'F':Fq}); quota=lambda x,y: type(m).quota(Q,x,y)
+    sl,sr=m.sl,m.sr; B_=[q for q in cmds[1:] if q[0]=='B']
+    if ib: b=B_[ib-1]; sl,sr=b[-1]['s'] if isinstance(b[-1],dict) else (sl,sr)
+    if lato==2: d=(0.,-1.)
+    elif lato==0: d=(1.,-sr)
+    else: d=(-1.,-sl)
+    if tipo=='r':
+        fx,fy=float(b[1]),float(b[2]); g=(lambda x:fy-sl*(fx-x)) if lato==0 else (lambda x:fy-sr*(x-fx)); p=3.; gl,gr=[g(x+p*d[0]*-1*-1)+p*-d[1] for x in(xl,xr)]; yl,yr=gl,gr
+    else:
+        ql,qr=quota(xl,yl),quota(xr,yr)
+        if ql is None or qr is None: print('  abbaino fuori dal tetto',v); return
+        gl,gr=yl+ql,yr+qr
+        if abs((gr-gl)-(yr-yl))>4: a=((gl-yl)+(gr-yr))/2; gl,gr=yl+a,yr+a
+    G=lambda x:gl+(gr-gl)*(x-xl)/(xr-xl); pt=lambda x,y,t,h:(x+d[0]*t,G(x)+d[1]*t-h,h)
+    def dietro(x,y):   # dove il punto, spinto in dentro in orizzontale, incontra il tetto
+        h=G(x)-y
+        for i in range(1,160):
+            t=i*.5; q=pt(x,y,t,h); z=quota(q[0],q[1])
+            if z is not None and z>=h-.05: return t
+        return None
+    ta,tl,tr=dietro(xa,ya),dietro(xl,el),dietro(xr,er)
+    if ta is None: ta=14. if tipo=='r' else 6.
+    ta=min(ta,70. if tipo=='r' else 1.7*(xr-xl)); tl=ta*.4 if tl is None or tl>ta else tl; tr=ta*.4 if tr is None or tr>ta else tr
+    F=lambda f: m.add(f if area(f)<0 else f[::-1])
+    P=lambda x,y,t=0.: pt(x,y,t,G(x)-y)
+    pol=[(xl,yl),(xr,yr),(xr,er),(xa,ya),(xl,el)] if not pf else None
+    if pf:
+        q=[(pf[i],pf[i+1]) for i in range(0,len(pf),2)]
+        for (x0,y0),(x1,y1) in zip(q,q[1:]): F([P(x0,G(x0)),P(x1,G(x1)),P(x1,y1),P(x0,y0)])
+    else: F([P(*q) for q in pol])
+    vis=lambda f: m.add(f)   # orientate: quelle voltate di spalle le scarta add
+    F([P(xl,el),P(xa,ya),P(xa,ya,ta),P(xl,el,tl)]) if lato==1 or lato==2 else None
+    F([P(xr,er),P(xa,ya),P(xa,ya,ta),P(xr,er,tr)]) if lato in(0,2) else None
+    s_=max(.5,tr if lato==0 else tl)
+    if lato==0: F([P(xr,yr),pt(xr,yr,s_,G(xr)-yr),P(xr,er,s_),P(xr,er)]); F([P(xl,el),P(xa,ya),P(xa,ya,ta),P(xl,el,tl)])
+    if lato==1: F([P(xl,yl),pt(xl,yl,s_,G(xl)-yl),P(xl,el,s_),P(xl,el)]); F([P(xr,er),P(xa,ya),P(xa,ya,ta),P(xr,er,tr)])
 def ricalco(m,k,v):   # volumi ricalcati punto per punto sul disegno (vedi case/40.txt)
     P=lambda x,y,g:(x,y,g-y)          # g = pixel a terra sotto al punto
     def F_(f):                          # orienta la faccia verso chi guarda
@@ -403,9 +441,11 @@ def compila(n,cmds,res=True):
             Lb,Fl,Fr,Rb=(30*q+z[16],yb-93*q+z[0],0),(207*q+z[4],yb,0),(467*q+z[5],yb,0),(634*q+z[17],yb-93*q+z[1],0); up=lambda p,h:(p[0],p[1]-h,h)
             for a,b in((Lb,Fl),(Fl,Fr),(Fr,Rb)): m.add([a,b,up(b,hw),up(a,hw)])
             e=[(6*q+z[16]*.5,ye-107*q+z[2],hw),(200*q+z[4],ye,hw),(477*q+z[5],ye,hw),(657*q+z[17]*.5,ye-107*q+z[3],hw)]; k_=[(x*q+z[6+2*i],y+z[7+2*i],hr) for i,(x,y) in enumerate(((132,yl),(252,yr),(427,yr),(547,yl)))]; Z=(350*q+z[14],yk+z[15],hr)
+            if fz<.2: e=[(Lb[0],e[0][1],hw),(Fl[0],ye,hw),(Fr[0],ye,hw),(Rb[0],e[3][1],hw)]   # terrazza: niente gronda sporgente
             for i in range(3): m.add([e[i],e[i+1],k_[i+1],k_[i]])
             C=(350*q,yr-12,hr-70*fz)
             for a,b in((k_[0],k_[1]),(k_[1],k_[2]),(k_[2],k_[3]),(k_[3],Z),(Z,k_[0])): m.add([a,b,C])
+        elif k=='D': tettuccio(m,cmds,c[1:])
         elif k=='S': # sagoma in piedi (croci): x0 x1 cima base
             x0,x1,yt,yb=map(float,c[1:5]); g=yb+m.q((x0+x1)/2,yb); m.add([(x0,yb,g-yb),(x1,yb,g-yb),(x1,yt,g-yt),(x0,yt,g-yt)],True)
         elif k=='P': # poligono libero: x y gy  (gy = pixel a terra sotto al punto)
