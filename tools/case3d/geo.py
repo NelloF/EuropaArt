@@ -110,17 +110,21 @@ class M:
             dh=a[0]; R2=(R[0],R[1]-dh,R[2]+dh);B2=(B[0],B[1]-dh,B[2]+dh); s.add([L,F,R2,B2]); s.add([F,(R[0]-o,R[1],R[2]),R2])
         elif k=='sr':
             dh=a[0]; L2=(L[0],L[1]-dh,L[2]+dh);B2=(B[0],B[1]-dh,B[2]+dh); s.add([F,R,B2,L2]); s.add([(L[0]+o,L[1],L[2]),F,L2])
-    def camino(s,x,y,w,yt):   # ogni spigolo scende finche' tocca la falda: la base segue il tetto
+    def camino(s,x,y,w,yt,xl=None,xr=None,sl=None,sr=None,vasi=None):   # ogni spigolo scende finche' tocca la falda: la base segue il tetto. vasi: seconda scatola per i comignoli, appoggiata sulla testa
+        xl=x-w/2 if xl is None else xl; xr=x+w/2 if xr is None else xr; sl=s.sl if sl is None else sl; sr=s.sr if sr is None else sr
         d,h=s.giu(x,y); fy=y+d; Q=[]
-        for px,py in((x-w/2,fy-w/2*s.sl),(x,fy),(x+w/2,fy-w/2*s.sr)):
+        for px,py in((xl,fy-(x-xl)*sl),(x,fy),(xr,fy-(xr-x)*sr)):
             t=0
             if px!=x:
                 for i in range(41):
                     z=s.quota(px,py+i)
                     if z is not None and z>=h-i-.3: t=i; break
             Q.append((px,py+t,h-t))
-        T=[(p[0],py-(fy-yt),h+fy-yt) for p,py in zip(Q,(fy-w/2*s.sl,fy,fy-w/2*s.sr))]
+        T=[(p[0],py-(fy-yt),h+fy-yt) for p,py in zip(Q,(fy-(x-xl)*sl,fy,fy-(xr-x)*sr))]
         s.add([Q[0],Q[1],T[1],T[0]]); s.add([Q[1],Q[2],T[2],T[1]]); s.add([T[0],T[1],T[2],(T[0][0]+T[2][0]-T[1][0],T[0][1]+T[2][1]-T[1][1],T[0][2])])
+        if vasi:
+            f,a,b,pb,pt=vasi; g=h+fy-yt; V=[(a,pb-(f-a)*sl),(f,pb),(b,pb-(b-f)*sr)]; k=pb-pt   # solo le due facce davanti: il sopra non si vede
+            for p,q in((V[0],V[1]),(V[1],V[2])): s.add([(*p,g),(*q,g),(q[0],q[1]-k,g+k),(p[0],p[1]-k,g+k)])
     def facciata(s,a,b,A,pz,sp=None):
         if s.fac:   # profilo vero (gradoni, volute): strisce verticali sul piano del muro
             H=lambda x,y:(x,y,a[2]+(b[2]-a[2])*(x-a[0])/(b[0]-a[0])+a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])-y); G=lambda x:H(x,a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])+1.2);   # la base entra un filo nel muro: niente fessure
@@ -447,6 +451,8 @@ def compila(n,cmds,res=True):
             m.noretro=(n,ic) in NORETRO
             m.linguaf=n in('palazzo_me_0','chiesa_piccola_El-Djazair_1')
             v=[float(x) for x in c[1:6]]; m.block(*v,c[6:],0.,e,z) if k!='T' else appoggia(m,v,c[6:],e,z); m.fac=None; m.sl,m.sr=sl,sr
+        elif k=='C':
+            v=[float(q) for q in c[1:]]; m.tag=(ic,'c'); m.camino(v[0],v[4],0,v[3],v[1],v[2],v[5],v[6],v[7:] if len(v)>7 else None)
         elif k=='c':
             x,y,w,yt=map(float,c[1:5]); o=m.o; m.o=0; m.camino(x,y,w,yt); m.o=o
         elif k in('l','L'):

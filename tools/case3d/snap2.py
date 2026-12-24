@@ -95,6 +95,10 @@ for l_ in open(QUI+'/correzioni.txt'):
     l_=l_.split('#')[0].split()
     if l_ and l_[0][0]=='@': k_=COR.setdefault(l_[0][1:],[])
     elif l_: k_.append(l_)
+CAMI={}
+for l_ in open(QUI+'/camini.txt'):
+    l_=l_.split('#')[0].split()
+    if l_: CAMI.setdefault(l_[0],[]).append([float(x) for x in l_[1:]])
 FRO={}
 for l_ in open(QUI+'/frontoni.txt'):
     l_=l_.split('#')[0].split()
@@ -213,6 +217,10 @@ def snap2(n,cmds):
         elif l[0]=='g': q=out[int(l[1])]; q=out[int(l[1])]=list(q); q[2]=float(q[2])+float(l[2])   # sposta in avanti (a terra) un blocco B: la cupola che ci sta sopra lo segue
         else: out[int(l[1])]=c(l[2:]) if l[0]=='=' else None
     out=[c for c in out if c is not None]
+    for q in CAMI.get(n,[]):   # camini con i comignoli: corpo e vasi in due scatole (camini.txt)
+        K=[(abs(float(c[1])-q[0])+abs(float(c[4])-q[1]),i) for i,c in enumerate(out) if c and c[0]=='c']
+        if K and min(K)[0]<6: out[min(K)[1]]=['C']+q[2:]
+        else: print('  camino non trovato',n,q[:2])
     out+=[['X']+q for q in BAL.get(n,[])]
     out+=[['D']+q for q in TET.get(n,[])]
     for l in AGG.get(n,[]): out.append([l[0]]+[float(x) for x in l[1:]])
