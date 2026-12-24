@@ -3,6 +3,9 @@ from multiprocessing import Pool
 from geo import *; from lista import N
 from terra import appoggia_a_terra
 from ritaglia import ritaglia
+from rattoppi import rattoppa
+from salda import salda
+def piene(F,ca): F=salda(F); return F+rattoppa(F,ca)
 import statue; ST=statue.ST; TMP='/tmp/pulite/'; os.makedirs(TMP,exist_ok=True)
 S=pickle.load(open(QUI+'/snap2.pkl','rb')); OUT=QUI+'/../viewer/d/'
 def img(n): 
@@ -32,9 +35,9 @@ def allinea(n):   # trova scala e spostamento estate -> inverno
     return P(bp),best
 def con_statue(n,f,m,box,pri=None):   # f = nome file; toglie le statue dal disegno e aggiunge i quad
     if not box:
-        ca=rid(f)[0].astype(np.uint8) if f!=n else alpha(n); m.residui(ca); m.F0=[list(f) for f in m.F[:m.nf]]; return pack(m.F if n=='mercato' else ritaglia(appoggia_a_terra(m.F,[],ca))),None
+        ca=rid(f)[0].astype(np.uint8) if f!=n else alpha(n); m.residui(ca); m.F0=[list(f) for f in m.F[:m.nf]]; return pack(m.F if n=='mercato' else piene(ritaglia(appoggia_a_terra(m.F,[],ca)),ca)),None
     o,ca,qu,M_=statue.fai_statue(f,img(f),m,box,pri); o.save(TMP+f+'.png'); m.residui(ca); m.F0=[list(f) for f in m.F[:m.nf]]   # allargate ma non ancora ritagliate
-    m.F=ritaglia(appoggia_a_terra(m.F,qu,ca))
+    m.F=piene(ritaglia(appoggia_a_terra(m.F,qu,ca)),ca)
     return pack(m.F)+[[round(float(v),2) for p in q[:4] for v in p]+[round(float(v),2) for v in q[4]] for q in qu],M_
 def fai(n):
     box=ST.get(n); m=compila(n,S[n][1],False); out={'nome':n}; T0=list(m.T[:m.nf])   # l'inverno riparte dalle facce estive non ancora ritagliate (m.F0)
