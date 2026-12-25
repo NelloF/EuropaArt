@@ -74,7 +74,7 @@ FILE = {  # citta' -> file esatto su Commons (ha la precedenza sulla ricerca)
 "Reval": "File:Caspar David Friedrich - Mondaufgang am Meer - Google Art Project.jpg",
 "Helsingfors": "File:Sjöstrid-Svensksund - Sjöhistoriska museet - O 03930.tif",
 "Bergen": "File:Johan Christian Dahl - Fiord Landscape - Landskap - KODE Art Museums and Composer Homes - BB.M.00791.jpg",
-"Göteborg": "File:Färglitografi Elias Martin 1787. STF årsskrift 1978.JPG",   # canali di Göteborg (prima era lo stesso quadro di Stockholm)
+"Göteborg": "File:Kustlandskap - Elias Martin.jpg",   # scelto dall'utente; nel gioco e' tolto il filo bianco in basso (prima era lo stesso quadro di Stockholm)
 "Stockholm": "File:Alexander Roslin - The Lady with the Veil (the Artist's Wife) - Google Art Project.jpg",
 "Messina": "File:Jacob Philipp Hackert - Ansicht des Hafens von Messina (1791).jpg",
 "Fès": "File:Muhammad ben Haddu Alattar.jpg",
