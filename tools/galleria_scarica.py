@@ -37,7 +37,7 @@ Q = {  # citta' -> ricerca su Commons (solo opere fino al 1829) (autore + sogget
 'Firenze':'Zoffany Tribuna of the Uffizi','Livorno':'Benvenuti Elisa Bonaparte','Genova':'Bronzino Andrea Doria as Neptune','Nizza':'Carle Van Loo Grand Turk concert mistress',
 'Chambéry':'Françoise-Louise de Warens portrait','Cagliari':'Carlo Felice re di Sardegna ritratto','Ancona':'David Pope Pius VII',
 'Bologna':'Raphael Ecstasy of Saint Cecilia','København':'Pocock Battle of Copenhagen','Christiania':'Dahl View from Vaekero near Christiania','Bergen':'Roselius Holberg',
-'Trondhjem':'Denner Tordenskjold','Stockholm':'Pilo Coronation of Gustav III','Göteborg':'Roslin Lady with the Veil',
+'Trondhjem':'Denner Tordenskjold','Stockholm':'Pilo Coronation of Gustav III','Göteborg':'Elias Martin Göteborg 1787',
 'Helsingfors':'Schoultz Svensksund','Åbo':'Roslin Gustav III','Vasa':'Gustav Vasa portrait painting','Umeå':'Hilleström kitchen',
 'Luleå':'Hoffman Linnaeus Lapland dress','Amsterdam':'Rembrandt Night Watch','Rotterdam':'Holbein portrait of Erasmus','Groningen':'Avercamp Winter Landscape with Ice Skaters',
 'Bern':'David Napoleon Crossing the Alps','Zürich':'Fuseli The Nightmare','Genève':'Ramsay Jean-Jacques Rousseau',
@@ -74,6 +74,7 @@ FILE = {  # citta' -> file esatto su Commons (ha la precedenza sulla ricerca)
 "Reval": "File:Caspar David Friedrich - Mondaufgang am Meer - Google Art Project.jpg",
 "Helsingfors": "File:Sjöstrid-Svensksund - Sjöhistoriska museet - O 03930.tif",
 "Bergen": "File:Johan Christian Dahl - Fiord Landscape - Landskap - KODE Art Museums and Composer Homes - BB.M.00791.jpg",
+"Göteborg": "File:Färglitografi Elias Martin 1787. STF årsskrift 1978.JPG",   # canali di Göteborg (prima era lo stesso quadro di Stockholm)
 "Stockholm": "File:Alexander Roslin - The Lady with the Veil (the Artist's Wife) - Google Art Project.jpg",
 "Messina": "File:Jacob Philipp Hackert - Ansicht des Hafens von Messina (1791).jpg",
 "Fès": "File:Muhammad ben Haddu Alattar.jpg",
