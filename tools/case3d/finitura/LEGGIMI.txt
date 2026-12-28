@@ -1,0 +1,3 @@
+Finitura delle mesh, da rifare dopo in_art.py (lavora su bmesh/, non cambia la vista a 50 gradi):
+compilare r.c -> /tmp/h3/r e lib.c -> /tmp/h3/lib.so, poi tutto.sh (ritocchi, livella, attacca, ponti, attacca, fessure).
+s.py = fogli degli edifici a visuale bassa; dif50.py = quanto cambia la vista dall'alto; schegge.py = pezzi sospesi.

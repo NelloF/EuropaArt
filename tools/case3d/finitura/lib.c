@@ -1,0 +1,12 @@
+#include <math.h>
+#include <stdlib.h>
+#include <string.h>
+static double S5,C5;static void ini(){S5=sin(50*M_PI/180);C5=cos(50*M_PI/180);}
+#define F3(p) fmax(p[0][0],fmax(p[1][0],p[2][0]))
+// mappa a 50 gradi: per pixel (K) altezza massima e triangolo
+void mappa(int n,float*T,float K,int W,int H,float*Z,int*ID){for(int i=0;i<W*H;i++){Z[i]=-1e9;ID[i]=-1;}for(int t=0;t<n;t++){double p[3][3];for(int i=0;i<3;i++){float*q=T+t*9+i*3;p[i][0]=q[0]*K;p[i][1]=q[1]*K;p[i][2]=q[2];}double D=(p[1][0]-p[0][0])*(p[2][1]-p[0][1])-(p[2][0]-p[0][0])*(p[1][1]-p[0][1]);if(fabs(D)<1e-6)continue;int x0=fmax(0,floor(fmin(p[0][0],fmin(p[1][0],p[2][0])))),x1=fmin(W-1,ceil(F3(p))),y0=fmax(0,floor(fmin(p[0][1],fmin(p[1][1],p[2][1])))),y1=fmin(H-1,ceil(fmax(p[0][1],fmax(p[1][1],p[2][1]))));for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++){double X=x+.5,Y=y+.5,w1=((X-p[0][0])*(p[2][1]-p[0][1])-(p[2][0]-p[0][0])*(Y-p[0][1]))/D,w2=((p[1][0]-p[0][0])*(Y-p[0][1])-(X-p[0][0])*(p[1][1]-p[0][1]))/D;if(w1<-1e-7||w2<-1e-7||w1+w2>1+1e-7)continue;float h=p[0][2]*(1-w1-w2)+p[1][2]*w1+p[2][2]*w2;int k=y*W+x;if(h>Z[k]){Z[k]=h;ID[k]=t;}}}}
+// copertura a el gradi; M: 1 coperto, 2 fuori, 3 vuoto chiuso. y0 = offset in px immagine. ritorna i vuoti
+int copri(int n,float*T,float K,double el,int W,int H,float y0,unsigned char*M){ini();double e=el*M_PI/180,a1=sin(e)/S5,b1=cos(e)/C5;memset(M,0,W*H);for(int t=0;t<n;t++){double p[3][2];for(int i=0;i<3;i++){float*q=T+t*9+i*3;p[i][0]=(q[0]+3)*K;p[i][1]=((q[1]+q[2])*a1-q[2]*b1-y0)*K;}double D=(p[1][0]-p[0][0])*(p[2][1]-p[0][1])-(p[2][0]-p[0][0])*(p[1][1]-p[0][1]);if(fabs(D)<1e-6)continue;int x0=fmax(0,floor(fmin(p[0][0],fmin(p[1][0],p[2][0])))),x1=fmin(W-1,ceil(F3(p))),Y0=fmax(0,floor(fmin(p[0][1],fmin(p[1][1],p[2][1])))),Y1=fmin(H-1,ceil(fmax(p[0][1],fmax(p[1][1],p[2][1]))));for(int y=Y0;y<=Y1;y++)for(int x=x0;x<=x1;x++){double X=x+.5,Y=y+.5,w1=((X-p[0][0])*(p[2][1]-p[0][1])-(p[2][0]-p[0][0])*(Y-p[0][1]))/D,w2=((p[1][0]-p[0][0])*(Y-p[0][1])-(X-p[0][0])*(p[1][1]-p[0][1]))/D;if(w1>=-1e-7&&w2>=-1e-7&&w1+w2<=1+1e-7)M[y*W+x]=1;}}
+ int*S=malloc(W*H*4+16),sp=0;for(int x=0;x<W;x++){if(!M[x]){M[x]=2;S[sp++]=x;}int k=(H-1)*W+x;if(!M[k]){M[k]=2;S[sp++]=k;}}for(int y=0;y<H;y++){int k=y*W;if(!M[k]){M[k]=2;S[sp++]=k;}k+=W-1;if(!M[k]){M[k]=2;S[sp++]=k;}}
+ while(sp){int k=S[--sp],x=k%W,y=k/W;if(x>0&&!M[k-1]){M[k-1]=2;S[sp++]=k-1;}if(x<W-1&&!M[k+1]){M[k+1]=2;S[sp++]=k+1;}if(y>0&&!M[k-W]){M[k-W]=2;S[sp++]=k-W;}if(y<H-1&&!M[k+W]){M[k+W]=2;S[sp++]=k+W;}}
+ free(S);int c=0;for(int i=0;i<W*H;i++)if(!M[i]){M[i]=3;c++;}return c;}
