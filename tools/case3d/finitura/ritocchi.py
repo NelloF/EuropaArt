@@ -11,7 +11,8 @@ for st in {k.replace('_inverno','').split('_')[-2] for k in R}:
         elif l and l[0]!='s' and cur in R:
             t=l.split()
             for (x,y),h in R[cur]:
-                if abs(float(t[0])-x)<.6 and abs(float(t[1])-y)<.6 and len(t)==3*len(h): t[2::3]=h; l=' '.join(t); n+=1
-        out.append(l)
+                if abs(float(t[0])-x)<.6 and abs(float(t[1])-y)<.6 and h==['via'] and len(t)>=9: l=None; n+=1; break
+                elif abs(float(t[0])-x)<.6 and abs(float(t[1])-y)<.6 and len(t)==3*len(h): t[2::3]=h; l=' '.join(t); n+=1
+        if l is not None: out.append(l)
     open(B+st+'.txt','w').write('\n'.join(out))
 print('ritocchi',n)

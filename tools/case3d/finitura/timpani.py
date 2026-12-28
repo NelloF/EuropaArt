@@ -5,7 +5,7 @@ MAX=float(os.environ.get('MAXD','4.5')); OUT=2.0; rep=[]
 def vert(P):
     if len(P)<3: return None
     A=np.c_[P[:,0],P[:,1],np.ones(len(P))]; 
-    q,*_=np.linalg.lstsq(np.c_[P[:,0],np.ones(len(P))],P[:,1]+P[:,2],rcond=None); r=np.abs(np.c_[P[:,0],np.ones(len(P))]@q-(P[:,1]+P[:,2])).max(); return q if r<1.2 and np.ptp(P[:,0])>12 else None
+    q,*_=np.linalg.lstsq(np.c_[P[:,0],np.ones(len(P))],P[:,1]+P[:,2],rcond=None); r=np.abs(np.c_[P[:,0],np.ones(len(P))]@q-(P[:,1]+P[:,2])).max(); return q if r<2.4 and np.ptp(P[:,0])>12 else None
 for f in sorted(glob.glob(B+'*.txt')):
     st=os.path.basename(f)[:-4]
     if st.startswith(('statua','fortezza','mercato','rovine')): continue
@@ -23,18 +23,18 @@ for f in sorted(glob.glob(B+'*.txt')):
                 if abs(E[0]-T[0])>9 and 3<T[2]-E[2]<60: G.append((i,q,T,E))
         for i,P in F:
             if vert(P) is not None: continue
-            ch=False
+            ch=False; pic=max(np.ptp(P[:,0]),np.ptp(P[:,1]))<15   # testata della gronda
             for k in range(len(P)):
                 x,y,h=P[k]
                 for gi,q,T,E in G:
                     s=(x-T[0])/(E[0]-T[0])
-                    if not -.02<=s<=1.1: continue
+                    if not -.02<=s<=(1.35 if pic else 1.6): continue
                     yr=T[1]+s*(E[1]-T[1]); 
-                    if not -1.5<=y-yr<=8: continue
+                    if not -1.5<=y-yr<=(13 if pic else 10): continue
                     hp=q[0]*x+q[1]-y; d=h-hp
                     if MAX<d<22 and (P[:,2].max()-h)<40:
                         # la falda deve proseguire dietro (non e' un balcone o una tettoia davanti)
-                        if (P[:,1]+P[:,2]).min()<hp+y-12: rep.append((round(d,1),nome,i-a-1,k)); P[k,2]=hp+OUT; ch=True; break
+                        if pic and st in ('Roma','Firenze','Venezia') or (P[:,1]+P[:,2]).min()<hp+y-12: rep.append((round(d,1),nome,i-a-1,k)); P[k,2]=hp+OUT; ch=True; break
             if ch: ls[i]=' '.join('%g'%round(v,1) for v in P.ravel())
     if os.environ.get('SCRIVI'): open(f,'w').write('\n'.join(ls))
 print('falde dietro i timpani: vertici',len(rep),'in',len({r[1] for r in rep}),sorted({r[1] for r in rep})); print(sorted(rep,reverse=True)[:40])
