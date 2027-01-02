@@ -29,7 +29,6 @@ Aspetto del 1785 circa (flag_FRR = Francia dal 1795, flag_GBU = Gran Bretagna da
 | ES, e corona di PT, NA, PR | Flag of Spain, Wikimedia Commons (stemma ricomposto: ovale Castiglia-Leon) | pubblico dominio |
 | PT | Coat of arms of Portugal (lesser), Openclipart | pubblico dominio |
 | PR | Flag of Ducal Prussia, Openclipart (cifra FR aggiunta) | pubblico dominio |
-| BV | Flag of Bavaria, Openclipart (colori cambiati) | pubblico dominio |
 | FR, NA | gigli: Oren neu dag, Wikimedia Commons | CC BY-SA 3.0 |
 | HR | David Liuzzo e N3MO, Banner of the Holy Roman Emperor with haloes, Wikimedia Commons | CC BY-SA 3.0 |
 | PL | aquila: Barryob, Wikimedia Commons | CC BY-SA 3.0 |
