@@ -18,3 +18,22 @@ Statue e fontana delle piazze: `bmesh/statua_*.txt` (tools/case3d/piazza.py); l'
 `bmesh/rovine_casa.txt`: montagnola delle case crollate, vale per l'immagine normale e per quella innevata.
 
 Fortezza: `objects/fortezza_fiore*_3d.png` = immagini per la mesh (botti ritagliate a parte in alto a destra), il gioco le usa al posto di quelle senza `_3d`. Campanili delle chiese grandi: `tools/case3d/torri.txt`.
+
+## Bandiere degli Stati (flags/flag_*.png)
+Aspetto del 1785 circa (flag_FRR = Francia dal 1795, flag_GBU = Gran Bretagna dal 1801). Immagini adattate (ritagli, colori, composizione) e ridotte a 192x128. File di partenza dalle raccolte GitHub Andrettin/Metternich (graphics/credits.txt) e cyanidecupcake/openclipart-svg.
+
+| File | Fonte | Licenza |
+|---|---|---|
+| VE | F l a n k e r, Wikimedia Commons | pubblico dominio |
+| PI | FDRMRZUSA, Wikimedia Commons | pubblico dominio |
+| ES, e corona di PT, NA, PR | Flag of Spain, Wikimedia Commons (stemma ricomposto: ovale Castiglia-Leon) | pubblico dominio |
+| PT | Coat of arms of Portugal (lesser), Openclipart | pubblico dominio |
+| PR | Flag of Ducal Prussia, Openclipart (cifra FR aggiunta) | pubblico dominio |
+| BV | Flag of Bavaria, Openclipart (colori cambiati) | pubblico dominio |
+| FR, NA | gigli: Oren neu dag, Wikimedia Commons | CC BY-SA 3.0 |
+| HR | David Liuzzo e N3MO, Banner of the Holy Roman Emperor with haloes, Wikimedia Commons | CC BY-SA 3.0 |
+| PL | aquila: Barryob, Wikimedia Commons | CC BY-SA 3.0 |
+| TO | Euryrel, Flag of the Grand Duchy of Tuscany with Great Coat of arms, Wikimedia Commons | CC BY-SA 4.0 |
+| altre | disegnate per il gioco | - |
+
+FR, NA, HR, PL e TO restano sotto la licenza indicata anche nella versione adattata.
